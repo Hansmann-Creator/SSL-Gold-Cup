@@ -2282,3 +2282,23 @@ td.pv{font-style:italic;color:var(--gold)}
 .s3jer small{font-size:9.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
 .s3hero.hasj .s3h2 .cty,.s3hero.hasj .s3h2 .nk2{margin-inline-end:66px}
 .s3hero.hasj .s3h2 .cty{max-width:calc(100% - 66px)}
+
+/* team page (variant 1): language line, crew, group table, status card */
+.th .tlang{display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:3px;font-size:12px;color:var(--mute);line-height:1.3}
+.th .tlang b{font-weight:600;color:var(--ink)}
+.tsec{margin:16px 2px 8px}
+.tgrp .tgh{padding:10px 14px 2px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.tstat2{margin:12px 0 6px;border-radius:16px;background:var(--card);border:var(--bd);padding:13px 14px;box-shadow:var(--shadow)}
+.tstat2 .tsk{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tstat2 .tsk em{font-style:normal;color:var(--gold)}
+.tstat2 .tsds{display:grid;gap:8px;margin:12px 0 10px}
+.tstat2 .tsd{border-radius:12px;padding:8px 4px;text-align:center;background:var(--qbg)}
+.tstat2 .tsd small{display:block;font-size:10.5px;font-weight:700;color:var(--mute);white-space:nowrap}
+.tstat2 .tsd b{display:block;font-size:20px;line-height:1.25;color:var(--mute)}
+.tstat2 .tsd.dn b{color:var(--ink)}
+.tstat2 .tsd.nx{background:var(--goldbg);box-shadow:inset 0 0 0 1.5px var(--gold)}
+.tstat2 .tsd.nx b{font-size:13px;line-height:1.9;color:var(--gold);white-space:nowrap}
+.tstat2 .tsn{display:flex;align-items:center;gap:10px;font-size:14px}
+.tstat2 .tsn .cdn{margin-inline-start:auto;font-weight:800;font-size:16px;white-space:nowrap}
+.tstat2 .tsd.nx b{line-height:1.15;padding-top:2px}
+.tstat2 .tsd.nx b i{display:block;font-style:normal;font-size:11px;font-weight:700;opacity:.85}
