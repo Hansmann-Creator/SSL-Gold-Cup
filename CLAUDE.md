@@ -52,6 +52,7 @@ Read this first in any new session. Everything needed to keep developing the app
 - The Claude container cannot reach sslgoldcup.com / worldofsailors.com / Georacing / YouTube → fetch those inside a temporary GitHub Actions workflow and push the result to an orphan branch, then remove the workflow.
 - Never commit secrets. OneSignal REST key only as repo secret `ONESIGNAL_REST_KEY` (set by Hansi).
 - RAID production folders are read-only: never modify or delete there.
+- Keep this file current as you go: after every change that alters behaviour, data files, workflows or conventions, update the matching line here in the same commit; agreed-but-unbuilt work and open questions go under 'Open items' right away (not at the end of the session). A new chat must be able to continue from this file alone.
 - New features → add an entry to the changelog (`CHL`/`CHT` in app.js, bump version `v`).
 - Loading states: use `LDR(text)` (compass loader), never a bare "Loading …" text. Page headers: every #pg page has kicker + title in `.th`.
 
