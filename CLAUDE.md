@@ -113,6 +113,7 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 
 ## Open items (waiting for Hansi)
 - Sailor page hero: pick variant A (kit hero), B (giant number) or C (collector card) – see 2.18 notes.
+- External review of 29 Nov (doc "SSL Gold Cup App – externes Review", claude.ai artifact XQZba9dsXw6cqd6WW6GJDg), waiting for Hansi's OK: (1) load profiles.json lazily (370 KB, loaded at every start, only needed on sailor views); (2) drop `maximum-scale=1, user-scalable=no` from the viewport (blocks zoom on Android); (3) dark mode: brighten dimmed eliminated teams (#5f7195, 3.1:1) and darken the green chip; (4) keep 'Race Report' English in all languages or translate; plus after the event: minify/split app.js per language, split into ES modules, consolidate app.css, one shared schedule source, bump actions to Node 24 majors, cap the SW data cache. r16 D1 (27 Nov) has no tk/crs data at Georacing (backfill returned nothing).
 - OneSignal App ID (+ secret `ONESIGNAL_REST_KEY`) → push notifications go live.
 - Feedback: Google Form link (prefilled link with entry IDs) from Hansi → in-app "Wunsch melden".
 
