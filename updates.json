@@ -1,5 +1,27 @@
 [
 {
+"d": "2026-11-29",
+"roster": {
+"added": {
+"RSA": [
+"Georgou Divaris"
+]
+},
+"removed": {}
+},
+"profiles": {
+"before": 458,
+"after": 459,
+"newBios": 0
+},
+"issues": [],
+"notes": [
+"New sailors: RSA: Georgou Divaris",
+"1 sailor(s) missing on a team page today – removed tomorrow if still missing",
+"Profiles: 459 sailors matched, 1 new, 0 bios new or changed"
+]
+},
+{
 "d": "2026-11-28",
 "roster": {
 "added": {},
