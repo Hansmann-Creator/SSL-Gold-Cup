@@ -2777,3 +2777,22 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 .rtke.ex .rtkd{opacity:.55}
 .rtke.ex p{opacity:.85;font-size:.94em}
 .rtke.ex .rtkk{opacity:.6}
+/* 2.22 interviews: row icon left of the Race Report icon, button on the race page, overlay */
+.races li.rc.done .rtab.itv,.races li.rc.done .rtab.itv:not(.inc),.races li.rc.done .rtab.itv.inc{inset-inline-end:42px}
+.rcbtns:has(.itvb){grid-template-columns:repeat(3,minmax(0,1fr))}
+.rcbtns:has(.itvb):not(:has(.trk2)){grid-template-columns:1fr 1fr}
+.rcbtns .rcb.rrep{min-width:0}
+.rcbtns .rcb.rrep b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tmd.ivsh .tb{padding-inline:0}
+.ivw{display:flex;flex-direction:column;align-items:center;gap:22px;padding:6px 18px 22px}
+.ivw.multi{flex-direction:row;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding:6px 11vw 22px;scrollbar-width:none;overscroll-behavior-x:contain}
+.ivw.multi::-webkit-scrollbar{display:none}
+.ivc{margin:0;width:min(78vw,340px);flex:0 0 auto;scroll-snap-align:center}
+.ivv{position:relative;border-radius:22px;overflow:hidden;background:#000;box-shadow:0 18px 40px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08)}
+.ivv video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#000}
+.ivc figcaption{display:flex;align-items:center;gap:10px;margin-top:12px;padding:0 4px}
+.ivc figcaption .flg{width:30px;height:auto;border-radius:4px}
+.ivc figcaption span{display:flex;flex-direction:column;min-width:0;flex:1}
+.ivc figcaption b{font-size:17px;line-height:1.2}
+.ivc figcaption small{opacity:.65;font-size:13px;margin-top:2px}
+.ivc figcaption em{font-style:normal;font-size:12px;font-weight:800;opacity:.55;font-variant-numeric:tabular-nums}
