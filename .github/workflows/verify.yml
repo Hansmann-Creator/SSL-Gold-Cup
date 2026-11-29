@@ -1,0 +1,23 @@
+name: Verify live data path (manual)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  v:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RT_SEED: ${{ secrets.RT_SEED }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: pw-chromium-1
+      - run: |
+          pip install -q playwright cryptography
+          python -m playwright install --with-deps chromium >/dev/null
+          python scripts/verify_live.py

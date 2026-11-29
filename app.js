@@ -4267,7 +4267,7 @@ const estOf=x=>{const k=raceKey(x),e=estDay()[k],n=nowMs(),op=ESTC&&ESTC.OP&&EST
 var FLG={},TIM=null;async function pullFlags(){try{const r=await fetch("timing.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(TIM);TIM=j;ESTC=null;if(ch)try{render(true)}catch(e){}}}catch(e){}try{const r=await fetch("flags.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(FLG);FLG=j;if(ch)try{render(true)}catch(e){}}}catch(e){}}
 pullFlags();setInterval(()=>{if(!document.hidden)pullFlags()},60000);
 /* race status from Georacing's live feed (CORS-open): waiting = boats on the water, none past the start; racing = someone past the start */
-const RST={};
+const RST={};try{window.__rst=RST}catch(e){}
 /* when the start is due: operator's start time in Georacing (timing.json plan) > estimate > schedule */
 function startRef(x){const g=timOf(x),p=g.plan?Date.parse(g.plan):0;return p&&Math.abs(p-at(x))<6*36e5?p:(estOf(x)||at(x))}
 /* Georacing's live feed can look like 'racing' before the gun (28 Nov C3: 'Racing' shown at 11:53 for a 12:05 start) - trust it only from the start time on */
@@ -4506,7 +4506,7 @@ const hotNow2=()=>{try{return hotNow()||Object.entries(RST).some(([k,o])=>{const
 setInterval(async()=>{if(document.hidden)return;const n=Date.now();if(n-LASTPULL<55e3&&!(hotNow2()&&n-LASTPULL>=7e3))return;LASTPULL=n;if(await pullFile()){render(true);pgRefresh()}else stand()},4000);
 document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{pullFlags()}catch(e){}if(await pullFile())render(true)});
 /* ---------- real-time channel: signed results pushed through ntfy.sh the moment the bot sees them (before the Pages deploy); polling stays as fallback ---------- */
-var RTC={es:null,key:null,cfg:null,last:0,n:0};
+var RTC={es:null,key:null,cfg:null,last:0,n:0};try{window.__rtc=RTC}catch(e){}
 const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
 async function rtMsg(txt){try{const m=JSON.parse(txt);if(!m||m.v!==1||!m.f||!m.z||!m.s||!RTC.key)return;
   const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},RTC.key,b64u8(m.s),new TextEncoder().encode(`${m.f}|${m.t}|${m.z}`));if(!ok)return;
