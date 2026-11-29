@@ -1860,7 +1860,8 @@ setInterval(()=>{if(document.hidden)return;document.querySelectorAll("[data-up]"
 function nextCdRace(){const n=nowMs();return SCH.filter(y=>!raceDone(y)&&!timOf(y).s&&!dayOver(y.d)&&(estOf(y)||at(y))>n-60*60e3&&!rsRacing(y)).sort((a,b)=>(estOf(a)||at(a))-(estOf(b)||at(b)))[0]}
 /* finished races show the finish time (first boat in) instead of 'started' */
 var FINL={"en": "finished", "de": "im Ziel", "fr": "arrivée", "es": "llegada", "pt": "chegada", "it": "arrivo", "zh": "完赛", "ar": "انتهى", "hi": "समाप्त", "bn": "শেষ", "ur": "ختم", "id": "selesai", "ms": "tamat", "ja": "フィニッシュ", "th": "เข้าเส้นชัย", "hu": "célba ért", "cs": "v cíli", "uk": "фініш", "pl": "meta"};
-function FINT(x){const g=timOf(x),t=g.f1||g.f;return t?Date.parse(t):0}
+var PRFT={};/* first boat across the line: timing.json, else the app's own Georacing finish check */
+function FINT(x){const g=timOf(x),t=g.f1||g.f;return t?Date.parse(t):(PRFT[raceKey(x)]||0)}
 function raceLi(x,nx,cnt){const st=rState2(x),r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g);
   const fl=g?(st=="done"?[...g.rows].filter(z=>isTeam(z.team)).sort((a,b)=>num(b.r[x.n-1])-num(a.r[x.n-1])).map((z,k)=>`<span class="fpB${k?"":" w"}"><small>${k+1}.</small>${FL(z.team)}</span>`):g.rows.filter(z=>isTeam(z.team)).map(z=>FL(z.team))).join(""):"";
   const lbl=x.rid=="f"?RNm(rnd("f")):x.rid=="pf"?RNm(rnd("pf")):`${T("group")} ${x.g}`;
@@ -3302,7 +3303,7 @@ var PRVL={};async function provPoll(){if(document.hidden)return;const n=nowMs(),
       if(!PRVA[rc]){const a=await geoJ(`trk/${rc}.json?t=${Math.floor(Date.now()/6e4)}`);PRVA[rc]=new Map((a.actors||[]).map(z=>[+z.id,(z.short_name||"").toUpperCase()]))}
       const A=PRVA[rc],F=new Map(),j=await geoJ(`${GEOL}${ev}/${rc}/live.json`);
       (Array.isArray(j)?j:[]).forEach(sn=>(sn.positions||[]).forEach(p=>{const c=A.get(+p.id),ft=p.ftime&&Date.parse(p.ftime);if(c&&ft&&!F.has(c))F.set(c,ft)}));
-      if(tm.every(t=>F.has(t)))ord=[...F].sort((a,b)=>a[1]-b[1]).map(z=>z[0])}}catch(e){}
+      if(tm.every(t=>F.has(t))){ord=[...F].sort((a,b)=>a[1]-b[1]).map(z=>z[0]);PRFT[k]=Math.min(...F.values())}}}catch(e){}
     if(!ord&&g.f)try{const d=await geoJ(`tk/${k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`),m=(d.m||[]).slice(-1)[0];if(m&&m.r=="finish"){const o=m.t.map(z=>z[0]);if(tm.every(t=>o.includes(t)))ord=o}}catch(e){}
     if(ord)provSet(k,ord)}}
 setInterval(provPoll,5000);setTimeout(provPoll,3000);
@@ -4311,9 +4312,9 @@ function nxcPaint(){let b=$("#nxc");const n=nowMs();if(document.documentElement.
   if(!red)big=big.replace(/^(<i class="dg">)0(<\/i>)(<i class="dg">\d<\/i>:)/,"$3");if(!red&&S0.k!="late")big='<span class="tmin" aria-hidden="true">T–</span>'+big;
   const DO=dayOver(today())&&x.d!==today()&&!cur;b.classList.toggle("dayover",DO);
   if(DO){const D0=DOV[lang]||DOV.en;lbl=`<span class="nxi"><small class="dov">✓ ${esc(D0[0])}</small><small>${esc(T("nextRace"))} · ${esc(wday(x.d))} · ${esc(x.t)}</small></span><b class="cdd">${big}</b>`}
-  else if(cur){const rc=CS.k=="racing",g=timOf(cur),t0=g.s?Date.parse(g.s):((RST[raceKey(cur)]||{}).since||0),el=rc&&t0&&n>t0?Math.floor((n-t0)/6e4):-1;
+  else if(cur){const rc=CS.k=="racing",g=timOf(cur),t0=g.s?Date.parse(g.s):(()=>{try{const v=lvStart(cur);return v.go&&v.t<=n?v.t:((RST[raceKey(cur)]||{}).since||0)}catch(e){return (RST[raceKey(cur)]||{}).since||0}})(),el=rc&&t0&&n>t0?Math.floor((n-t0)/1e3):-1;
     const bg=big;
-    lbl=`<span class="nxlv${rc?"":" w"}"><i class="nxdot0"></i><span class="nxlt">${rc?"LIVE · ":""}${esc(rnm(cur))} · ${esc(rc?(({id:"Balapan",ms:"Berlumba"})[lang]||L[4]):(NXW[lang]||NXW.en))}</span>${el>=0?`<span class="nxel"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${Math.floor(el/60)}:${String(el%60).padStart(2,"0")}</span>`:""}</span><span class="nxrow"><span class="nxi">${top?`<small>${top}</small>`:""}${pill}</span><b class="cdd">${bg}</b></span>`}
+    lbl=`<span class="nxlv${rc?"":" w"}"><i class="nxdot0"></i><span class="nxlt">${rc?"LIVE · ":""}${esc(rnm(cur))} · ${esc(rc?(({id:"Balapan",ms:"Berlumba"})[lang]||L[4]):(NXW[lang]||NXW.en))}</span>${el>=0?`<span class="nxel"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 9v4l2.5 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>${el>=3600?Math.floor(el/3600)+":"+String(Math.floor(el/60)%60).padStart(2,"0"):Math.floor(el/60)}:${String(el%60).padStart(2,"0")}</span>`:""}</span><span class="nxrow"><span class="nxi">${top?`<small>${top}</small>`:""}${pill}</span><b class="cdd">${bg}</b></span>`}
   else lbl=`<span class="nxi">${top?`<small>${top}</small>`:""}${pill}</span><b class="cdd">${big}</b>`;
   if(b._h!==lbl){b.innerHTML=lbl;b._h=lbl}b.setAttribute("aria-label",`${cur?rnm(cur)+" · "+L[4]+" · ":""}${rnm(x)} · ${x.t}`)}
 setInterval(()=>{if(!document.hidden)nxcPaint()},1000);
