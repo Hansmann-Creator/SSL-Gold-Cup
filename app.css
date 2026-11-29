@@ -2547,3 +2547,109 @@ html.sotvon,html.sotvon body{overflow:hidden}
  :root[data-theme=light] .tabs button[data-v="more"].dot::after{background:rgba(31,99,214,.1)}
  .tabs button[data-v="more"].dot::before{display:block!important;content:"";position:absolute;top:6px;left:auto;inset-inline-end:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:#ffd21f;transform:none;box-shadow:0 0 0 2px var(--bar,#0b1630);z-index:2;transition:none}
 }
+
+/* ===== 2.16 ===== */
+/* 28 flag pill hugs the flags (it had picked up the favourites card's width:100%) */
+.races li .fls.fvB{width:auto!important;max-width:100%;flex:0 0 auto;align-self:flex-start;display:inline-flex}
+/* 15 'Next race' centred above the status pill */
+header.top>#nxc:not(.dual):not(.dayover) .nxi{align-items:center!important}
+header.top>#nxc:not(.dual):not(.dayover) .nxi small{text-align:center!important}
+/* 12 team filters in one row, 'Sort' right next to its options */
+.tfl2{overflow:visible;flex-wrap:nowrap;gap:5px}
+.tch2{flex:1 1 0;min-width:0;padding:7px 6px;gap:5px;font-size:13px}
+.tch2>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.tch2 b{padding:1px 6px;font-size:11.5px}
+.tch2[data-f="fav"]{flex:0 0 auto;padding:7px 11px}
+.tso2{justify-content:flex-end;gap:8px}
+/* 14 tab bar: pill sits behind the icon only, never over the label */
+@media(max-width:760px){
+ .tabs button{gap:4px;padding:6px 0 4px}
+ .tabs button svg{width:23px;height:23px}
+ .tabs button::after,.tabs button[data-v="more"].dot::after{top:4px;height:27px;border-radius:14px}
+ .tabs button[aria-selected=true]::after,.tabs button[data-v="more"].dot[aria-selected=true]::after{width:52px}
+ .tabs button[aria-selected=true] svg{transform:none}
+ .tabs button span{line-height:1.15}
+}
+/* 23 livestream + tracking: one look everywhere */
+.hcap a{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none;min-width:0}
+.hcap a:active{background:var(--line)}
+.rcbtns:empty{display:none}
+.tb .hcap{margin:0 0 12px}
+.lvx .lvxb2 .hcap{margin-top:14px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.16)}
+.lvx .lvxb2 .hcap button{color:#fff}
+.lvact2{margin-top:12px}
+/* 24/25 latest results header + dividers */
+a.secl{display:flex;align-items:center;justify-content:space-between;gap:10px;text-decoration:none;color:inherit;cursor:pointer}
+a.secl>i{font-style:normal;flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--card);font-size:18px;line-height:1;text-transform:none}
+.sec.dv{border-top:1px solid color-mix(in srgb,var(--ink) 14%,transparent);padding-top:18px;margin-top:22px}
+/* 26 Golden Day: a golden band, not a card */
+.gday{display:none}
+.gdb{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 12px;padding:7px 2px 7px 0;border:0;border-top:1px solid rgba(255,210,31,.55);border-bottom:1px solid rgba(255,210,31,.55);background:linear-gradient(90deg,rgba(255,210,31,.18),rgba(255,210,31,0) 85%);color:var(--ink);font:inherit;text-align:start;cursor:pointer;border-radius:0}
+.gdb .gds{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:#ffd21f;color:#1d2b4f;font-size:13px;margin-inline-start:6px}
+.gdb strong{flex:none;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd21f}
+.gdb .gdt{flex:1;min-width:0;font-size:12.5px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gdb>i{font-style:normal;flex:none;font-size:18px;color:#ffd21f;margin-inline-end:4px}
+:root[data-theme=light] .gdb{background:linear-gradient(90deg,#fff3c9,rgba(255,243,201,0) 85%);border-color:#ecd27c}:root[data-theme=light] .gdb strong,:root[data-theme=light] .gdb>i{color:#8a5a00}
+.dcard.gold{box-shadow:none!important}
+/* sailors of yesterday / divider / round card */
+.sotdh.yd span{opacity:.6}
+.sotd.yd .sot{opacity:.78}
+.sotdv{flex:none;align-self:stretch;display:flex;align-items:center;padding:0 2px}
+.sotdv span{writing-mode:vertical-rl;transform:rotate(180deg);font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);border-inline-start:1px solid color-mix(in srgb,var(--ink) 20%,transparent);padding:0 6px}
+.sot.old{opacity:.7}.sot.old .sotr{background:rgba(255,255,255,.28)}
+.sothint{display:none}
+.sotr2{margin:6px 0 18px;border-radius:18px;background:var(--card);border:var(--bd);overflow:hidden}
+.sotrh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:12px 14px 6px}
+.sotrh b{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd21f}.sotrh span{font-size:12.5px;color:var(--mute)}
+.sorw{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:start;cursor:pointer}
+.sora{flex:none;width:48px;height:48px;border-radius:50%;overflow:hidden;background:#14386f;border:2px solid #ffd21f}
+.sora img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.sora b{display:grid;place-items:center;height:100%}
+.sorn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sorn>b{font-size:15px}.sorn>small{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sorn .flg{width:16px;height:11px;border-radius:2px;margin:0}
+.sost{display:flex;gap:5px;flex-wrap:wrap}.sost i{font-style:normal;font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;background:rgba(255,255,255,.12)}.sost i.up{background:rgba(54,194,140,.2);color:#6ee6b4}
+.sost.big{margin:0 0 12px}.sost.big i{font-size:12.5px;padding:3px 10px}
+.sorw>em{font-style:normal;color:var(--mute);font-size:18px}
+:root[data-theme=light] .sost i{background:#eef2f7}:root[data-theme=light] .sora{background:#e8eef7}
+/* 20/21/22 competition */
+.mbn2 .lvd{display:none}
+.rh23 p{font-size:17px;font-weight:600;margin:4px 0 0}.rh23 .olink{font-size:18px}
+/* 10 matchboard on demand */
+.mbg .mr,.mbg .mb{transition:opacity .2s ease,box-shadow .2s ease}
+.mbg.foc .mb:not(.mbhl) .mr:not(.mhl){opacity:.42}
+.mbg .mr.mhl{box-shadow:0 0 0 2px #ffd21f;border-radius:9px;position:relative;z-index:2}
+.mbg .mb.mbhl{box-shadow:0 0 0 2px #ffd21f}
+.mbg .mb,.mbg .mr{cursor:pointer}
+svg.mbl{opacity:0;transition:opacity .22s ease}svg.mbl.in{opacity:1}
+svg.mbl path.pot{opacity:.75}
+.mblg[hidden]{display:none}
+/* 16 gallery: picture and counter change together */
+.phz img.phsw,img.phsw{animation:phsw .18s ease}@keyframes phsw{from{opacity:.35}to{opacity:1}}
+/* 18 the name never runs into the jersey */
+.s3hero.hasj{position:relative}
+.s3jer{width:58px}.s3jer svg{width:58px;height:54px;display:block;filter:drop-shadow(0 4px 10px rgba(0,0,0,.28))}.s3jer small{display:none!important}
+/* 9 glossary detail */
+.glr[data-gld]{cursor:pointer;position:relative;padding-inline-end:30px}
+.glr .glgo{position:absolute;inset-inline-end:12px;top:14px;font-size:20px;color:var(--mute)}
+.gld .gldim{margin:0 0 14px;border-radius:16px;overflow:hidden}.gld .gldim img{width:100%;display:block}.gld .gldim figcaption{font-size:11px;padding:6px 10px;color:var(--mute)}.gld .gldim figcaption a{color:inherit}
+.gld .gldsvg{margin:0 0 14px;padding:10px;border-radius:16px;background:var(--card);border:var(--bd)}
+.gld .gldic{display:flex;justify-content:center;margin:6px 0 10px}
+.glda{margin:0 0 4px;color:var(--mute);font-size:14px}
+.gldd{font-size:17px;line-height:1.5;margin:0 0 12px;font-weight:500}
+.gldx{font-size:15.5px;line-height:1.6;margin:0 0 12px;opacity:.95}
+.gldb{padding:12px 14px;border-radius:14px;background:var(--card);border:var(--bd);margin-bottom:8px}.gldb b{display:block;margin-bottom:4px}.gldb p{margin:0 0 8px;line-height:1.5;font-size:14.5px}
+.gldl{border:0;background:none;color:#ffd21f;font:inherit;font-weight:700;font-size:13.5px;padding:0;cursor:pointer}
+:root[data-theme=light] .gldl{color:#8a5a00}
+.gldr{display:flex;flex-wrap:wrap;gap:6px}.gldr button{border:var(--bd);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font:inherit;font-size:13.5px;cursor:pointer}
+/* 8 race photos in the report */
+.rpph{display:grid;grid-template-columns:2fr 1fr;grid-auto-rows:84px;gap:6px;margin:0 0 14px}
+.rpph figure{margin:0;position:relative;border-radius:12px;overflow:hidden}.rpph figure:first-child{grid-row:span 2}
+.rpph img{width:100%;height:100%;object-fit:cover;display:block}.rpph figcaption{position:absolute;bottom:0;left:0;right:0;font-size:9.5px;padding:2px 6px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff}
+.svph.act{aspect-ratio:4/3;width:min(86vw,420px)}.svph.act img{object-position:center}
+a.secl{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,.88);margin:22px 4px 8px}
+:root[data-theme=light] a.secl{color:var(--ink)}
+.gdb{flex-wrap:wrap;row-gap:2px}.gdb .gdt{white-space:normal;flex-basis:100%;order:3;padding-inline-start:36px;font-size:12.5px;line-height:1.3}.gdb>i{margin-inline-start:auto}
+.s3hero.hasj h2.snh{padding-inline-end:60px;overflow-wrap:anywhere}
+.tch2{padding:7px 4px;gap:4px;font-size:12.5px}
+.tch2 b{background:none!important;padding:0;font-size:12px;opacity:.85}
+.tch2.on b{opacity:.7}
+.tch2[data-f="fav"]{padding:7px 10px}
+.tch2{flex:1 1 auto}

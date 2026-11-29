@@ -49,7 +49,8 @@
       "cs": "Mid-bow Peru spadla ve třetí rozjížďce přes palubu, týmové kolegyně ji okamžitě vytáhly zpět a ona hned zase visela venku. Peru pak po větru vlevo uteklo a vyhrálo o víc než 30 sekund – skupina D je před Zlatou nedělí zcela otevřená.",
       "uk": "Мід-боу Перу в третій гонці впала за борт, команда одразу витягла її назад, і вона відразу знову відкренювала. Потім Перу полетіло за вітром лівим краєм і виграло понад 30 секунд – група D перед Золотою неділею цілком відкрита.",
       "pl": "Mid-bow Peru wypadła za burtę w trzecim wyścigu, koledzy natychmiast wciągnęli ją z powrotem i od razu znów balastowała. Potem Peru pomknęło z wiatrem lewą stroną i wygrało o ponad 30 sekund – grupa D przed Złotą Niedzielą jest całkowicie otwarta."
-     }
+     },
+     "k": "r16|D|3"
     },
     {
      "c": "CHI",
@@ -96,7 +97,8 @@
       "cs": "Kormidelník Chile využil sílící vlny v zálivu Guanabara v souhře se svými trimry a dostal se na druhé místo. V posledním úseku po větru našlo Chile vlevo tlak i proud a předjelo Malajsii k vítězství – ve skupině B jsou teď tři týmy v rozmezí jednoho bodu.",
       "uk": "Стерновий Чилі використав хвилю, що зростала в затоці Гуанабара, злагоджено з трімерами, і піднявся на друге місце. На останньому курсі за вітром Чилі знайшло вітер і течію зліва та обійшло Малайзію – у групі B три команди в межах одного очка.",
       "pl": "Sternik Chile wykorzystał rosnącą falę w zatoce Guanabara, w zgodzie ze swoimi trymerami, by awansować na drugie miejsce. Na ostatnim odcinku z wiatrem Chile złapało wiatr i prąd po lewej i minęło Malezję, wygrywając – w grupie B trzy drużyny dzieli teraz jeden punkt."
-     }
+     },
+     "k": "r16|B|3"
     },
     {
      "c": "HUN",
@@ -143,7 +145,8 @@
       "cs": "Kapitán obhájců titulu vedl Maďarsko zepředu: Shamans přečetli stočení větru, obepluli návětrnou bóji s 20sekundovým náskokem a vedení už nepustili. S pětibodovým náskokem mají osmifinále skoro jisté.",
       "uk": "Капітан чинних чемпіонів вів Угорщину попереду: Shamans прочитали зміни вітру, обігнули навітряний знак із перевагою 20 секунд і більше не віддали лідерство. З п'ятьма очками переваги 1/8 фіналу вже близько.",
       "pl": "Kapitan obrońców tytułu prowadził Węgry z przodu: Shamans odczytali skręty wiatru, okrążyli boję nawietrzną z 20-sekundową przewagą i nie oddali prowadzenia. Z pięcioma punktami przewagi 1/8 finału jest blisko."
-     }
+     },
+     "k": "r16|A|3"
     },
     {
      "c": "LTU",
@@ -190,9 +193,11 @@
       "cs": "Kapitán Litvy a Ambers byli u první bóje za Japonskem, chytrá halze je ale dostala dopředu a vedení udrželi. Tři výhry ze tří rozjížděk – jediná stoprocentní bilance v 1/16 finále.",
       "uk": "Капітан Литви та Ambers на першому знаку йшли за Японією, але вдалий поворот фордевінд вивів їх уперед, і вони втримали лідерство. Три перемоги з трьох гонок – єдиний бездоганний результат в 1/16 фіналу.",
       "pl": "Kapitan Litwy i Ambers byli za Japonią na pierwszym znaku, ale sprytny zwrot przez rufę wyprowadził ich na prowadzenie, które utrzymali. Trzy zwycięstwa w trzech wyścigach – jedyny komplet w 1/16 finału."
-     }
+     },
+     "k": "r16|C|3"
     }
    ]
   }
- ]
+ ],
+ "rounds": []
 }
