@@ -78,10 +78,47 @@ Read this first in any new session. Everything needed to keep developing the app
 - Race in numbers LIVE (`rxlFeed`/`rxlHtml`/`rxlMap`, strings `RXLS`, slot `#rxl` on the race page while `st=="now"`): fed by the live leaderboard loop (`lbRun`, Georacing live.json every 3 s: `s`/`vmg` m/s, `gap_t` s, `r`, `cl`, `lt`/`lg`), plus `crs/` (marks, earlier tracks) and `tk/` (wind, mark roundings). Tiles, speed/VMG/top table, live map (bold = last 60 s), gap bars with 2-min trend, moments (lead change, closing in ≥3 s, losing ≥5 s, duel ≤10 s, new race top speed). Tested only with a simulated feed (28 Nov) – check against the first real race; no finish prediction yet (needs remaining distance).
 - Race in numbers (`rnxHtml` in app.js, data `tk/` + `crs/`): tiles, one table (lead %, avg speed, top speed, manoeuvres), place/gap chart, team cards, course picture. Top speed = own value from `crs/` (falls back to Georacing `max_speed` only when plausible). Next, only once verified on several races against replay/video, remind Hansi and add: tacks vs gybes separately, VMG upwind/downwind, speed upwind/downwind, start (seconds after the signal – the 27 Nov C1 'JPN ±0 s' looks like an artefact), time-in-lead computed ourselves (Georacing's % starts later than the start), side of the course / tack share, manoeuvre speed loss.
 
-## To do (agreed with Hansi, not built yet)
-- **Jerseys on the sailor page (`jerHtml`) must match each nation's real Rio jersey** – today the shirt is just filled with the flag, which is inaccurate/wrong for several teams. Take colours/design from the official RAID portraits (`img/…` crew photos show the jerseys) per team; drop the 'Jersey' label under the shirt; no heavy white outline (at most a thin, subtle one); must look polished. (Hansi, 28 Nov)
-- **Race list (Home/rounds): the result pill with the flags (`.fls.fvB` on finished races) is wider than its content** – the frame runs on to the right with empty space after the 4th flag; make it hug the flags / look cleaner. (Hansi, 28 Nov, screenshot of Home 'Today')
-- **Panini cards (idea, check first):** scan a QR code on a sailor's Panini card → stored locally like favourites → gold 'collected' sticker on the sailor page. Open: do printed cards with QR codes exist, OK from Panini and SSL. (Hansi, 28 Nov)
+## To do (agreed with Hansi, not built yet) – list of 28 Nov, work through in one pass
+Process: one batch → one smoke test → one deploy; show screenshots of visual changes (several widths/languages/themes); changelog entry; tick items off here.
+**Urgent**
+1. Teams tab → overview (e.g. "current round"): tapping a team shows the press effect but does NOT open the team page. Fix first.
+**Sailors of the Day**
+2. Re-evaluate after every finished race (not once a day) – the list grows race by race.
+3. Before the day's first race: show yesterday's sailors under "Sailors of yesterday" (small date, slightly dimmed); after the first finish switch to "Sailors of the Day". Swiping: after today's cards a small divider card "Yesterday", then yesterday's sailors – the list is never empty.
+4. Remove the hint "Tap a sailor for the story".
+5. "Sailors of the round": when a round (e.g. 1/16) is complete, evaluate all its race days → own card below Sailors of the Day, with key figures (points, wins, places gained …). First time after the 1/16 finals (29 Nov evening).
+**Photos (SSL approval exists – the app is becoming official; only technical access missing)**
+6. Tell Hansi exactly which access is needed: PhotoShelter API key or shared gallery link of the SSL photographers, or a RAID folder that receives race photos continuously.
+7. Auto-pick fitting photos for Sailors of the Day/round: must match the moment (e.g. cheering after the last race of THAT round, sailor in the water) – via capture time + race data + checking the image. Certain matches automatic; uncertain → ask Hansi to confirm; otherwise portrait. As automatic as possible.
+8. 2–3 photos per race in the Race Report of that race (start, mark rounding, finish).
+9. Glossary: every term tappable → detail page with a thorough explanation + a fitting photo (SSL photo or Sailing School still).
+**Matchboard**
+10. Too many lines, hard to follow. Make it interactive like big tournament apps: lines hidden by default; 1st tap on a team highlights it and shows its path; tap on a group shows that group's lines; 2nd tap on the team opens the team page; tap on empty space resets.
+**Teams**
+11. Japan's nickname "Red Fury" is missing; compare all nicknames with Hansi's earlier screenshot of the names (ask him to resend if needed).
+12. Teams overview: filter pills (All, Still in, Out, ★) must fit in one row without horizontal scrolling (the ★ is cut off); "Sort" moves right next to its options (Status, Ranking …).
+**Header / navigation**
+13. Scroll animation: the rectangular banner fading into the main logo is not smooth (logo grows and jumps up/sideways). Couple size and position to the scroll position; check frame by frame in slow motion.
+14. Tab bar: alignment slightly off; the highlight oval overlaps the label (e.g. "Sailors"). Measure spacing/icon centres pixel-exact.
+15. Top banner: "Next race" centred above "On schedule".
+**Sailor page**
+16. Photo gallery with several photos: swiping sometimes doesn't change the photo or is slow while the counter (1/2, 2/2) already changes → preload, counter never ahead of the image.
+17. Jersey (`jerHtml`) must match each team's current SSL Rio jersey exactly (take design/colours from the RAID portraits) – not just the flag; no "Jersey" label; no heavy white outline (at most thin and subtle); polished.
+18. The name must never run into the jersey: fixed area left of the jersey, long names wrap cleanly or shrink slightly; test with the longest names.
+19. Remove the fact box "Jersey #14" (the jersey graphic shows it); replace with something useful – proposal "Races in Rio" (races sailed, points for the team).
+**Competition tab**
+20. Remove the orange dot next to "Final Series Rio" (meaning unclear).
+21. Remove the duplicate title parallelogram under the selected segment (Final Series, Look back: Qualifying, Gold Cup 2023) – the highlighted segment already says where you are.
+22. Gold Cup 2023 · Gran Canaria: "champion" → "Champion".
+**Home**
+23. One design language for Livestream and Tracking: exactly the two buttons from Home "Today" (Livestream with red YouTube button, Tracking with yellow pin) everywhere they appear.
+24. Latest results "1/16 Finals": header clearly tappable (arrow); remove the yellow "Open round".
+25. Thin, subtle divider lines above Sailors of the Day, Latest Results and Highlights & Videos.
+26. Golden Day box looks like a race card → distinct design (e.g. slim golden band with star, no card frame); tap → glossary detail page on the Golden Day and the special SSL rules.
+27. "×2" on races → try "×2 Pts"; show Hansi variants (×2 P / ×2 Pts) to compare.
+28. Race list: the result pill with the flags on finished races (`.fls.fvB`) is wider than its content (empty space after the 4th flag) → hug the flags, look clean.
+**Idea, check first**
+- Panini cards: QR code on a sailor's card → stored locally like favourites → gold "collected" sticker on the sailor page. Open: do cards with QR codes exist, OK from Panini.
 
 ## Open items (waiting for Hansi)
 - OneSignal App ID (+ secret `ONESIGNAL_REST_KEY`) → push notifications go live.
