@@ -1,6 +1,60 @@
 {
  "days": [
   {
+   "d": "2026-11-29",
+   "r": "r16",
+   "it": [
+    {
+     "c": "MAS",
+     "no": "10",
+     "n": "Khairulnizam Mohd Afendy",
+     "k": "r16|B|4",
+     "h": {
+      "en": "Penalty, then attack",
+      "de": "Strafe, dann Angriff",
+      "fr": "Pénalité, puis attaque",
+      "es": "Penalización y al ataque",
+      "pt": "Punição, depois ataque",
+      "it": "Penalità, poi attacco",
+      "zh": "受罚后反击",
+      "ar": "عقوبة ثم هجوم",
+      "hi": "पेनल्टी, फिर हमला",
+      "bn": "পেনাল্টি, তারপর আক্রমণ",
+      "ur": "پنالٹی، پھر حملہ",
+      "id": "Penalti, lalu menyerang",
+      "ms": "Penalti, kemudian menyerang",
+      "ja": "ペナルティから反撃",
+      "th": "โดนลงโทษ แล้วบุกกลับ",
+      "hu": "Büntetés, aztán támadás",
+      "cs": "Trest, pak útok",
+      "uk": "Штраф, а потім атака",
+      "pl": "Kara, potem atak"
+     },
+     "w": {
+      "en": "Malaysia's captain and helm took a penalty at the leeward gate and dropped to last. He told his crew to reset and attack; the team went straight to the left, caught a shift of about 15 degrees, passed Chile on the second upwind and South Africa on the final run – second place and a ticket to the 1/8 Finals.",
+      "de": "Malaysias Kapitän und Steuermann kassierte am Leetor eine Strafe und fiel auf den letzten Platz. Er rief die Crew zum Neustart und Angriff auf; das Team ging sofort nach links, erwischte einen Dreher von etwa 15 Grad, überholte Chile auf der zweiten Kreuz und Südafrika auf dem letzten Vorwindkurs – Platz zwei und das Ticket für das Achtelfinale.",
+      "fr": "Le capitaine et barreur malaisien a écopé d’une pénalité à la porte sous le vent et est tombé à la dernière place. Il a demandé à l’équipage de repartir à l’attaque ; l’équipe est partie aussitôt à gauche, a profité d’une bascule d’environ 15 degrés, a dépassé le Chili dans le deuxième près puis l’Afrique du Sud dans le dernier portant – deuxième et qualifiée pour les huitièmes.",
+      "es": "El capitán y timonel de Malasia recibió una penalización en la puerta de sotavento y cayó al último puesto. Pidió a su tripulación reiniciar y atacar; el equipo fue directo a la izquierda, aprovechó un role de unos 15 grados, superó a Chile en la segunda ceñida y a Sudáfrica en la última popa: segundo puesto y billete a octavos.",
+      "pt": "O capitão e timoneiro da Malásia levou uma punição no portão de sotavento e caiu para o último lugar. Pediu à tripulação para recomeçar e atacar; a equipe foi direto para a esquerda, pegou um giro de uns 15 graus, passou o Chile na segunda contravento e a África do Sul no último popa – segundo lugar e vaga nas oitavas.",
+      "it": "Il capitano e timoniere della Malesia ha preso una penalità al cancello di poppa ed è sceso all’ultimo posto. Ha chiesto all’equipaggio di ripartire all’attacco; il team è andato subito a sinistra, ha preso un salto di vento di circa 15 gradi, ha superato il Cile nella seconda bolina e il Sudafrica nell’ultima poppa: secondo posto e accesso agli ottavi.",
+      "zh": "马来西亚队长兼舵手在下风门被罚，跌至最后一名。他让船员重新调整、转入进攻；全队立刻转向左侧，抓住约15度的风向偏转，在第二个迎风段超过智利，又在最后顺风段超过南非——获得第二名，晋级八分之一决赛。",
+      "ar": "تلقّى قائد ماليزيا وموجّه دفتها عقوبة عند بوابة ظهر الريح وتراجع إلى المركز الأخير. طلب من طاقمه إعادة التركيز والهجوم؛ اتجه الفريق فورًا إلى اليسار، واستفاد من تحوّل في الريح بنحو 15 درجة، وتجاوز تشيلي في الصعود الثاني وجنوب أفريقيا في المسار الأخير مع الريح – المركز الثاني وبطاقة إلى دور الستة عشر.",
+      "hi": "मलेशिया के कप्तान और हेल्म को लीवर्ड गेट पर पेनल्टी मिली और टीम आख़िरी स्थान पर चली गई। उन्होंने क्रू से रीसेट कर हमला करने को कहा; टीम तुरंत बाईं ओर गई, लगभग 15 डिग्री का शिफ़्ट पकड़ा, दूसरे अपविंड में चिली और आख़िरी डाउनविंड में दक्षिण अफ़्रीका को पीछे छोड़ा – दूसरा स्थान और 1/8 फ़ाइनल का टिकट।",
+      "bn": "মালয়েশিয়ার অধিনায়ক ও হেল্ম লিওয়ার্ড গেটে পেনাল্টি পান এবং দল শেষে নেমে যায়। তিনি ক্রুকে নতুন করে শুরু করে আক্রমণে যেতে বলেন; দল সঙ্গে সঙ্গে বাঁ দিকে যায়, প্রায় ১৫ ডিগ্রির শিফট ধরে, দ্বিতীয় আপউইন্ডে চিলি এবং শেষ ডাউনউইন্ডে দক্ষিণ আফ্রিকাকে পেরিয়ে যায় – দ্বিতীয় স্থান ও ১/৮ ফাইনালের টিকিট।",
+      "ur": "ملائیشیا کے کپتان اور ہیلم کو لی وارڈ گیٹ پر پنالٹی ملی اور ٹیم آخری نمبر پر چلی گئی۔ انہوں نے کریو سے دوبارہ سنبھل کر حملہ کرنے کو کہا؛ ٹیم فوراً بائیں جانب گئی، تقریباً 15 ڈگری کی شفٹ پکڑی، دوسرے اپ ونڈ میں چلی اور آخری ڈاؤن ونڈ میں جنوبی افریقہ کو پیچھے چھوڑا – دوسری پوزیشن اور 1/8 فائنلز کا ٹکٹ۔",
+      "id": "Kapten sekaligus juru mudi Malaysia terkena penalti di gerbang bawah angin dan turun ke posisi terakhir. Ia meminta krunya bangkit dan menyerang; tim langsung ke kiri, menangkap perubahan angin sekitar 15 derajat, menyalip Chili di upwind kedua dan Afrika Selatan di downwind terakhir – posisi kedua dan tiket ke babak 1/8 final.",
+      "ms": "Kapten merangkap juru mudi Malaysia dikenakan penalti di pintu bawah angin dan jatuh ke tempat terakhir. Beliau meminta krew bangkit semula dan menyerang; pasukan terus ke kiri, menangkap anjakan angin kira-kira 15 darjah, memintas Chile pada upwind kedua dan Afrika Selatan pada downwind terakhir – tempat kedua dan tiket ke pusingan 1/8 akhir.",
+      "ja": "マレーシアのキャプテン兼ヘルムは風下ゲートでペナルティを受け、最下位に後退。クルーに気持ちを切り替えて攻めるよう指示し、チームはすぐ左へ。約15度のシフトをつかみ、2本目の上りでチリを、最後の追い風でも南アフリカを抜いて2位。1/8ファイナル進出を決めた。",
+      "th": "กัปตันและผู้ถือหางเสือของมาเลเซียโดนลงโทษที่ประตูใต้ลมและหล่นไปอันดับสุดท้าย เขาบอกลูกเรือให้ตั้งหลักใหม่แล้วบุก ทีมไปทางซ้ายทันที ได้ลมเปลี่ยนทิศราว 15 องศา แซงชิลีในช่วงทวนลมที่สองและแอฟริกาใต้ในช่วงตามลมสุดท้าย – อันดับสองและตั๋วเข้ารอบ 1/8",
+      "hu": "Malajzia kapitánya és kormányosa büntetést kapott a hátszél felőli kapunál, és az utolsó helyre esett vissza. Azt kérte a legénységtől, hogy álljanak újra támadásba; a csapat azonnal balra ment, elkapott egy nagyjából 15 fokos szélfordulást, a második kreuzon megelőzte Chilét, az utolsó hátszeles szakaszon Dél-Afrikát – második hely és jegy a nyolcaddöntőbe.",
+      "cs": "Kapitán a kormidelník Malajsie dostal trest u závětrné brány a spadl na poslední místo. Vyzval posádku k novému startu a útoku; tým okamžitě zamířil doleva, chytil stočení větru asi o 15 stupňů, na druhé křižovačce předjel Chile a na posledním úseku po větru Jihoafrickou republiku – druhé místo a postup do osmifinále.",
+      "uk": "Капітан і стерновий Малайзії отримав штраф біля підвітряних воріт і опустився на останнє місце. Він закликав екіпаж зібратися й атакувати; команда одразу пішла ліворуч, спіймала зміну вітру приблизно на 15 градусів, обійшла Чилі на другій лавірувці й Південну Африку на останньому повному курсі — друге місце і путівка до 1/8 фіналу.",
+      "pl": "Kapitan i sternik Malezji dostał karę przy bramie zawietrznej i spadł na ostatnie miejsce. Wezwał załogę do resetu i ataku; zespół od razu poszedł w lewo, złapał skręt wiatru o około 15 stopni, wyprzedził Chile na drugiej halsówce i RPA na ostatnim kursie z wiatrem – drugie miejsce i awans do 1/8 finału."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-11-28",
    "r": "r16",
    "it": [
