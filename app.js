@@ -3342,11 +3342,10 @@ function lvtTk(me){const x=raceBy(me.k);if(!x)return;if(!(SPOIL&&at(x)>SPCUT)&&n
     const id=e=>e.t+"|"+e.k,prev=me.tkid,last=id(ev[ev.length-1]);if(prev===last&&me.tkh)return;me.tkid=last;
     me.tkh=lvtFeed(ev,false);const el=document.querySelector(".lvx [data-lvtk]");if(!el)return;el.hidden=false;
     if(!prev||matchMedia("(prefers-reduced-motion: reduce)").matches){el.innerHTML=me.tkh;return}
-    /* a new entry: it slides in at the bottom, the older ones move up */
-    el.innerHTML=lvtFeed(ev,true);const R=el.querySelector(".lvfr"),n=R&&R.lastElementChild;if(!R||!n)return;const h=n.offsetHeight+6;
-    R.style.transition="none";R.style.transform=`translateY(${h}px)`;void R.offsetHeight;R.style.transition="transform .55s cubic-bezier(.2,.9,.3,1)";R.style.transform="";
-    setTimeout(()=>{if(LVT===me)el.innerHTML=me.tkh},900)}).catch(()=>{})}}
-function lvtFeed(ev,anim){return `<div class="lvfl"></div><div class="lvfr">${ev.map((e,i)=>`<div class="lvfe${i==ev.length-1?" cur":""}${anim&&i==ev.length-1?" in":""}"><span class="lvfd"></span><span class="lvft"><span class="lvxkt">${esc(rioHM(e.t))}</span><span class="lvxkk">${esc(e.k)}</span>${e.txt}</span></div>`).join("")}</div>`}
+    /* a new entry fades in below the previous one (into the place of the hollow 'next' dot) */
+    el.innerHTML=lvtFeed(ev,true);setTimeout(()=>{if(LVT===me)el.innerHTML=me.tkh},900)}).catch(()=>{})}}
+/* newest first entry sits at the top, later ones follow below; a hollow dot hints at the next one until the finish */
+function lvtFeed(ev,anim){const fin=ev.length&&ev[ev.length-1].cls=="fin";return `<div class="lvfl"></div><div class="lvfr">${ev.map((e,i)=>`<div class="lvfe${i==ev.length-1?" cur":""}${anim&&i==ev.length-1?" in":""}"><span class="lvfd"></span><span class="lvft"><span class="lvxkt">${esc(rioHM(e.t))}</span><span class="lvxkk">${esc(e.k)}</span>${e.txt}</span></div>`).join("")}${fin?"":`<div class="lvfe nx" aria-hidden="true"><span class="lvfd"></span><span class="lvft"><i></i></span></div>`}</div>`}
 async function lvtTick(){const me=LVT;if(me&&!document.hidden&&document.querySelector(".lvx"))lvtTk(me);if(!me||!me.act||document.hidden||!document.querySelector(".lvx"))return;
   try{const j=await geoJ(`${GEOL}${me.ev}/${me.rc}/live.json`);(Array.isArray(j)?j:[]).forEach(sn=>{const tt=Date.parse(sn.time);(sn.positions||[]).forEach(p=>{const id=+p.id,o=me.P.get(id);if(me.act.has(id)&&(!o||o.t<=tt)){me.P.set(id,{...p,t:tt});const ft=p.ftime&&Date.parse(p.ftime);if(ft)me.fin.set(id,ft)}})})}catch(e){return}
   if(LVT!==me)return;const x=raceBy(me.k);if(!x)return;

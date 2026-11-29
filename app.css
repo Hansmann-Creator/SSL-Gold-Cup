@@ -2758,3 +2758,10 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 .svcal.on small{color:#10203f;opacity:.85}
 /* 2.20: upcoming race – group table first, then forecast/matchboard, then livestream */
 .rcstd+.rcbtns{margin-top:14px}.rcstd .need{margin-bottom:0}
+/* 2.21: home live ticker – first entry at the top, grows downward, hollow dot hints at the next entry */
+.lvx .lvxk.lvxf{height:auto;max-height:none;padding:8px 10px;-webkit-mask:none;mask:none}
+.lvx .lvxk.lvxf .lvfr{position:relative;left:auto;right:auto;bottom:auto;top:auto}
+.lvx .lvxk.lvxf .lvfl{top:14px;bottom:18px}
+.lvfe.nx{opacity:.55}
+.lvfe.nx .lvfd{background:transparent!important;border:1.5px dashed rgba(255,255,255,.55);width:9px;height:9px;animation:none!important}
+.lvfe.nx .lvft i{display:block;width:46%;height:9px;margin-top:4px;border-radius:5px;background:rgba(255,255,255,.12)}
