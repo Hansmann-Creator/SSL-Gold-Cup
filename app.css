@@ -2756,3 +2756,5 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 .sotd.sdc .svcal:not(:first-child){margin-inline-start:10px}
 .svcal{scroll-snap-align:start}
 .svcal.on small{color:#10203f;opacity:.85}
+/* 2.20: upcoming race – group table first, then forecast/matchboard, then livestream */
+.rcstd+.rcbtns{margin-top:14px}.rcstd .need{margin-bottom:0}
