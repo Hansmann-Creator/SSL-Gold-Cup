@@ -73,16 +73,16 @@ jobs:
               PUSH_STATE=/tmp/push_state.json timeout 60 python scripts/push_extra.py live || true
               if ! git diff --quiet live.json; then git add live.json; git commit -qm "live video $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
             fi
-            # tracking: rebuild the site's race mirror when Georacing sets up course/boats/finishes (every 3 min)
-            if [ $(( $(date +%s) / 60 % 3 )) -eq 1 ]; then
+            # tracking: rebuild the site's race mirror when Georacing sets up course/boats/finishes (every minute – the app needs it for the live leaderboard)
+            if true; then
               if timeout 60 python scripts/trk_watch.py | grep -q '^changed'; then gh workflow run deploy.yml --ref main || true; fi
             fi
-            # race timing learned from Georacing (actual starts/finishes, operator start times), every 2 min
-            if [ $(( $(date +%s) / 60 % 2 )) -eq 1 ] || [ "$(timeout 10 python scripts/hot.py)" = "hot" ]; then
+            # race timing learned from Georacing (actual starts/finishes, operator start times), every minute
+            if true; then
               if timeout 90 python scripts/timing.py | grep -q '^changed'; then git add timing.json; git commit -qm "timing $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
             fi
-            # race ticker (mark roundings, lead changes, finish, Georacing race stats → tk/*.json), every 2 min, every minute while a race finishes
-            if [ $(( $(date +%s) / 60 % 2 )) -eq 0 ] || [ "$(timeout 10 python scripts/hot.py)" = "hot" ]; then
+            # race ticker (mark roundings, lead changes, finish, Georacing race stats → tk/*.json), every minute
+            if true; then
               if timeout 90 python scripts/ticker.py | tee /tmp/tk.txt | grep -q '^changed'; then git add tk; git commit -qm "ticker $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
               cat /tmp/tk.txt
             fi
@@ -101,7 +101,7 @@ jobs:
           done
 
   # Results run as their own job, so slow steps of the live loop (tracking, reports, timing) never delay them.
-  # Every minute once the first race can be over; every 10 s while a race is about to finish / has finished
+  # Every minute once the first race can be over; every 5 s while a race is about to finish / has finished
   # and its official result is not online yet (scripts/hot.py, from Georacing start/finish in timing.json).
   results:
     runs-on: ubuntu-latest
@@ -163,5 +163,5 @@ jobs:
                 ALERT=$(gh issue create -t "⚠ Gold Cup app: results not updating" -b "@Hansmann-Creator The official results page could not be read for 10 minutes in a row (since about $(TZ=America/Sao_Paulo date -d @$FAILSINCE +%H:%M) Rio time). The app keeps showing the last good results and tells users that results may be delayed. This issue closes itself as soon as reading works again." | grep -oE '[0-9]+$' || true)
               fi
             fi
-            if [ "$HOT" = "hot" ]; then sleep 10; else tomin; fi
+            if [ "$HOT" = "hot" ]; then sleep 5; else tomin; fi
           done

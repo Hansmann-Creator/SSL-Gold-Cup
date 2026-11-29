@@ -3294,8 +3294,8 @@ function provApply(d){const ks=Object.keys(PROV);if(!ks.length)return d;let c=nu
 function provTxt(g){return (g.prov||[]).map(i=>`R${i+1}: ${PRVT[lang]||PRVT.en}`).join("  ")}
 function provSet(k,ord){if(!ord||!ord.length||JSON.stringify(PROV[k])==JSON.stringify(ord))return;PROV[k]=ord;setD(RAWD);try{render(true);pgRefresh()}catch(e){}}
 /* every 15 s while a race is finishing: Georacing live feed (finish time per boat), fallback tk/ (finish rounding) */
-async function provPoll(){if(document.hidden)return;const n=nowMs();
-  for(const x of SCH){const k=raceKey(x),g=tmClean((TIM&&TIM.races&&TIM.races[k])||{});if(!g.s||rawDone(x))continue;const s0=Date.parse(g.s);if(n<s0+15*6e4||n>s0+5*36e5)continue;
+var PRVL={};async function provPoll(){if(document.hidden)return;const n=nowMs(),DM=((TIM&&TIM.dmin)||Math.max(20,((TIM&&TIM.dur)||45)-8))*6e4;
+  for(const x of SCH){const k=raceKey(x),g=tmClean((TIM&&TIM.races&&TIM.races[k])||{});if(!g.s||rawDone(x))continue;const s0=Date.parse(g.s);if(n<s0+15*6e4||n>s0+5*36e5)continue;if(n<s0+DM-5*6e4&&n-(PRVL[k]||0)<15e3)continue;PRVL[k]=n;
     const r=RAWD.rounds.find(y=>y.id==x.rid),grp=r&&r.groups.find(y=>y.id==x.g);if(!grp)continue;const tm=grp.rows.map(z=>z.team).filter(isTeam);if(tm.length<2)continue;
     let ord=null;const u=trkUrl(x);
     try{if(u){const q=new URL(u).searchParams,ev=q.get("event"),rc=q.get("race");
@@ -3305,7 +3305,7 @@ async function provPoll(){if(document.hidden)return;const n=nowMs();
       if(tm.every(t=>F.has(t)))ord=[...F].sort((a,b)=>a[1]-b[1]).map(z=>z[0])}}catch(e){}
     if(!ord&&g.f)try{const d=await geoJ(`tk/${k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`),m=(d.m||[]).slice(-1)[0];if(m&&m.r=="finish"){const o=m.t.map(z=>z[0]);if(tm.every(t=>o.includes(t)))ord=o}}catch(e){}
     if(ord)provSet(k,ord)}}
-setInterval(provPoll,15000);setTimeout(provPoll,3000);
+setInterval(provPoll,5000);setTimeout(provPoll,3000);
 function hiddenRace(x){if(!SPOIL||at(x)<=SPCUT)return false;const r=RAWD.rounds.find(y=>y.id==x.rid),g=r&&r.groups.find(y=>y.id==x.g);return !!(g&&g.rows.some(z=>String(z.r[x.n-1]??"").trim()!==""))}
 function anyHidden(){return SPOIL&&JSON.stringify(D.rounds)!==JSON.stringify(RAWD.rounds)}
 function spoilSet(on,cut){SPOIL=on;if(cut!=null)SPCUT=cut;LS.set("spoil",on?1:0);LS.set("spcut",SPCUT);setD(RAWD);
@@ -4275,7 +4275,9 @@ function rsGo(x){return nowMs()>=startRef(x)-60e3}
 function rsRacing(x){const o=RST[raceKey(x)];return !!(o&&o.s=="racing"&&rsGo(x))}
 /* started? -> {go, t}: t = actual start (or the expected one while not started) */
 function lvStart(x){const g=timOf(x),n=nowMs();if(g.s&&Date.parse(g.s)<=n)return{go:1,t:Date.parse(g.s)};const r=startRef(x);if(rsRacing(x))return{go:1,t:r<=n?r:((RST[raceKey(x)]||{}).since||n)};return{go:0,t:r}}
-function rsPoll(x){const k=raceKey(x),o=RST[k]||(RST[k]={s:"",at:0,busy:false}),n=nowMs();if(o.busy||n-o.at<30e3)return o;const u=trkUrl(x);if(!u)return o;let ev,rc;try{const q=new URL(u).searchParams;ev=q.get("event");rc=q.get("race")}catch(e){return o}
+/* how often to ask Georacing: every 5 s around the start (gun ±4 min) and while a race is on the water, else every 30 s */
+function rsIv(x,o){const n=nowMs();if(o.s=="racing"||o.s=="waiting"&&Math.abs(n-startRef(x))<15*60e3)return 5e3;return Math.abs(n-startRef(x))<4*60e3?5e3:30e3}
+function rsPoll(x){const k=raceKey(x),o=RST[k]||(RST[k]={s:"",at:0,busy:false}),n=nowMs();if(o.busy||n-o.at<rsIv(x,o))return o;const u=trkUrl(x);if(!u)return o;let ev,rc;try{const q=new URL(u).searchParams;ev=q.get("event");rc=q.get("race")}catch(e){return o}
   o.busy=true;const prv=o.s;geoJ(`${GEOL}${ev}/${rc}/live.json`).then(j=>{const P=[];(Array.isArray(j)?j:[]).forEach(s=>(s.positions||[]).forEach(p=>P.push(+p.cl||0)));
     o.s=!P.length?"":P.every(c=>c==255)?"done":P.some(c=>c>=2&&c!=255)||P.some(c=>c==255)?"racing":"waiting";if(o.s=="racing"&&!o.since)o.since=nowMs();if(o.s=="done"&&!o.doneAt&&o.seenOpen)o.doneAt=nowMs();if(o.s&&o.s!="done")o.seenOpen=1;if(o.s!=prv&&(o.s=="racing"||prv=="racing"))setTimeout(()=>{try{render(true)}catch(e){}},0)}).catch(()=>{o.s=""}).finally(()=>{o.at=nowMs();o.busy=false});return o}
 function rioHM(ms){try{return new Date(ms).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo",hourCycle:"h23"})}catch(e){return""}}
@@ -4499,8 +4501,10 @@ setInterval(()=>{stand();if((view=="board"||view=="home")&&!$("#tmd").open&&!doc
 /* results: every minute; every 20 s while a race is about to finish or its result is due (learned timing) */
 let LASTPULL=Date.now();
 function hotNow(){try{const n=nowMs(),d=((TIM&&TIM.dur)||45)*60e3;return Object.entries((TIM&&TIM.races)||{}).some(([k,o])=>{const x=SCH.find(y=>raceKey(y)==k);o=tmClean(o);if(!x||rawDone(x)||!o.s)return false;const s=Date.parse(o.s),f=o.f?Date.parse(o.f):0;return f?n-f<30*6e4:n>=s+d-8*6e4&&n<=s+d+60*6e4})}catch(e){return false}}
-setInterval(async()=>{if(document.hidden)return;const n=Date.now();if(n-LASTPULL<55e3&&!hotNow())return;LASTPULL=n;if(await pullFile()){render(true);pgRefresh()}else stand()},20000);
-document.addEventListener("visibilitychange",async()=>{if(!document.hidden&&await pullFile())render(true)});
+/* official results: every 8 s while a race is finishing / finished without its official result (Georacing via timing.json or the app's own live check), else every minute */
+const hotNow2=()=>{try{return hotNow()||Object.entries(RST).some(([k,o])=>{const x=SCH.find(y=>raceKey(y)==k);return x&&!rawDone(x)&&(o.s=="done"||o.doneAt&&nowMs()-o.doneAt<30*6e4)})}catch(e){return false}};
+setInterval(async()=>{if(document.hidden)return;const n=Date.now();if(n-LASTPULL<55e3&&!(hotNow2()&&n-LASTPULL>=7e3))return;LASTPULL=n;if(await pullFile()){render(true);pgRefresh()}else stand()},4000);
+document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{pullFlags()}catch(e){}if(await pullFile())render(true)});
 await pullFile();live=true;loadWx();setInterval(loadWx,30*6e4);
 round=current();
 if(!location.hash){const v=LS.get("view","");if(v&&!/^team-/.test(v))try{location.hash=v}catch(e){}}
