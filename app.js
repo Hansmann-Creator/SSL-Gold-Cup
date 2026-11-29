@@ -1632,11 +1632,26 @@ function itvFor(c,n,k){if(!ITV||!ITV.races)return null;const tk=s=>String(s||"")
 const ICITV='<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21M8.5 21h7"/>';
 const ITVL={en:"Interviews",de:"Interviews",fr:"Interviews",es:"Entrevistas",pt:"Entrevistas",it:"Interviste",zh:"赛后采访",ar:"مقابلات",hi:"इंटरव्यू",bn:"সাক্ষাৎকার",ur:"انٹرویوز",id:"Wawancara",ms:"Temu bual",ja:"インタビュー",th:"สัมภาษณ์",hu:"Interjúk",cs:"Rozhovory",uk:"Інтерв’ю",pl:"Wywiady"};
 /* Interviews overlay: one big 9:16 card per interview, swipe sideways when there are several; only one plays at a time */
+var IVSND=true;
 function itvSheet(x,only){if(!x)return;const L=only?[only]:itvOf(raceKey(x));if(!L.length)return;const r=rnd(x.rid),mm=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
-  const body=`<div class="ivw${L.length>1?" multi":""}">${L.map((v,i)=>`<figure class="ivc"><div class="ivv"><video src="${esc(v.s)}" poster="${esc(v.p||"")}" controls playsinline preload="${i?"none":"metadata"}"></video></div><figcaption>${FL(v.c)}<span><b>${esc(v.n)}</b><small>${esc(NM(v.c))}${v.d?` · <bdi dir="ltr">${mm(v.d)}</bdi>`:""}</small></span>${L.length>1?`<em>${i+1}/${L.length}</em>`:""}</figcaption></figure>`).join("")}</div>`;
+  const PL=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>`,SND=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="ivx" d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+  const body=`<div class="ivw${L.length>1?" multi":""}">${L.map((v,i)=>`<figure class="ivc" data-i="${i}"><div class="ivv"><video src="${esc(v.s)}" poster="${esc(v.p||"")}" playsinline preload="metadata"></video><button type="button" class="ivpl" aria-label="Play">${PL}</button><button type="button" class="ivsn" aria-label="Sound">${SND}</button><div class="ivpr"><i></i></div></div><figcaption>${FL(v.c)}<span><b>${esc(v.n)}</b><small>${esc(NM(v.c))}${v.d?` · <bdi dir="ltr">${mm(v.d)}</bdi>`:""}</small></span>${L.length>1?`<em>${i+1}/${L.length}</em>`:""}</figcaption></figure>`).join("")}</div>`;
   const d=sheetWrap(`${r?RNm(r):""} · ${x.rid=="f"||x.rid=="pf"?"":T("group")+" "+x.g+" · "}${T("race")} ${x.n}`,ITVL[lang]||ITVL.en,body);d.classList.add("ivsh");
-  const V=[...d.querySelectorAll(".ivw video")];V.forEach(v=>v.addEventListener("play",()=>V.forEach(o=>{if(o!==v)o.pause()})));
-  const stop=()=>{V.forEach(v=>v.pause());d.classList.remove("ivsh");d.removeEventListener("close",stop)};d.addEventListener("close",stop);gcEvent("interviews")}
+  const W=d.querySelector(".ivw"),C=[...d.querySelectorAll(".ivc")],V=C.map(c=>c.querySelector("video"));let cur=-1,open=true;
+  const ui=()=>C.forEach((c,i)=>{const v=V[i];c.classList.toggle("pl",!v.paused&&!v.ended);c.classList.toggle("mu",v.muted)});
+  const go=i=>{if(!open)return;V.forEach((o,k)=>{if(k!==i&&!o.paused)o.pause()});const v=V[i];if(!v)return;cur=i;if(v.ended)v.currentTime=0;v.muted=!IVSND;
+    const p=v.play();if(p&&p.catch)p.catch(()=>{if(!open||cur!==i)return;v.muted=true;v.play().catch(()=>{}).finally(ui)});ui()};
+  V.forEach((v,i)=>{["play","pause","ended","volumechange"].forEach(t=>v.addEventListener(t,ui));
+    v.addEventListener("timeupdate",()=>{const b=C[i].querySelector(".ivpr i");if(v.duration)b.style.transform=`scaleX(${v.currentTime/v.duration})`});
+    v.addEventListener("click",()=>{if(v.paused)go(i);else v.pause()});
+    C[i].querySelector(".ivpl").addEventListener("click",e=>{e.stopPropagation();go(i)});
+    C[i].querySelector(".ivsn").addEventListener("click",e=>{e.stopPropagation();v.muted=!v.muted;IVSND=!v.muted;if(v.paused)go(i);ui()});
+    C[i].querySelector(".ivpr").addEventListener("click",e=>{e.stopPropagation();const R=e.currentTarget.getBoundingClientRect();if(v.duration){let f=(e.clientX-R.left)/R.width;if(getComputedStyle(W).direction=="rtl")f=1-f;v.currentTime=Math.max(0,Math.min(1,f))*v.duration}})});
+  /* the card that sits in the middle after a swipe starts playing, every other one stops */
+  let st=null;const mid=()=>{const R=W.getBoundingClientRect(),cx=R.left+R.width/2;let b=0,bd=1e9;C.forEach((c,i)=>{const q=c.getBoundingClientRect(),dd=Math.abs(q.left+q.width/2-cx);if(dd<bd){bd=dd;b=i}});return b};
+  if(C.length>1)W.addEventListener("scroll",()=>{clearTimeout(st);st=setTimeout(()=>{const i=mid();if(i!==cur)go(i)},140)},{passive:true});
+  go(0);
+  const stop=()=>{open=false;clearTimeout(st);V.forEach(v=>v.pause());d.classList.remove("ivsh");d.removeEventListener("close",stop)};d.addEventListener("close",stop);gcEvent("interviews")}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-itv]");if(b){e.preventDefault();const x=raceBy(b.dataset.itv);if(x)itvSheet(x)}});
 var PHO=null;(async()=>{try{const r=await fetch("photos.json?t="+Math.floor(Date.now()/3e5),{cache:"no-cache"});if(r.ok)PHO=await r.json()}catch(e){}})();
 function rpPhotos(k){const L=(PHO&&PHO.races&&PHO.races[k])||[];if(!L.length)return"";const G=JSON.stringify(L.map(p=>({s:p.s,f:p.s})));return `<div class="rpph">${L.slice(0,3).map((p,i)=>`<figure><img src="${esc(p.s)}" alt="" loading="lazy" data-zoom="${esc(p.s)}" data-zg="${esc(G)}" data-cap="${esc(L10(p.c)||"")}">${p.by?`<figcaption>© ${esc(p.by)}</figcaption>`:""}</figure>`).join("")}</div>`}
@@ -1719,9 +1734,8 @@ function sotdHomeV(){const td=today(),sn=LS.get("sotdK",[]),D0=sdvDays(),tdE=D0.
   if(races.length||A.length){h+=sdvCal(td,true)+A.map((it,i)=>sotRing(it,i,sn)).join("");if(pend.length)h+=sdvPend(pend[0])}
   if(P.length)h+=sdvCal(prev.d,false)+P.map((it,i)=>sotRing(it,A.length+i,sn)).join("");
   return h+`</div>`}
-function sotdHomeR(){let h="";
-  const R=sotdRound();if(R){const L=sotdItems({d:"",it:R.it});if(L.length)h+=`<div class="sotr2"><div class="sotrh"><b>${esc(T("sotdR"))}</b><span>${esc(RNm(rnd(R.r)))}</span></div>${L.map((it,i)=>`<button type="button" class="sorw" data-sotr="${i}"><span class="sora">${it.p&&it.p.img?`<img src="${esc(it.p.img)}" alt="" loading="lazy">`:`<b>${esc(ini(it.n))}</b>`}</span><span class="sorn"><b>${esc(it.p?it.p.name:it.n)}</b><small>${FL(it.c)} ${esc(NM(it.c))} · ${esc(L10(it.h))}</small><span class="sost">${it.st&&it.st.p!=null?`<i>${esc(it.st.p)} ${esc(T("pts"))}</i>`:""}${it.st&&it.st.w!=null?`<i>${esc(T("stW")(it.st.w))}</i>`:""}${it.st&&it.st.g?`<i class="up">${esc(T("stG")(it.st.g))}</i>`:""}</span></span><em aria-hidden="true">›</em></button>`).join("")}</div>`}
-  return h}
+function sotdHomeR(){const R=sotdRound();if(!R)return"";const L=sotdItems({d:"",it:R.it});if(!L.length)return"";const sn=LS.get("sotdK",[]);
+  return `<h3 class="sec dv sotdh sorh">${esc(T("sotdR"))} <span>${esc(RNm(rnd(R.r)))}</span></h3><div class="sotd sorb" role="list">${L.map((it,i)=>sotRing(it,i,sn).replace('data-sotd=','data-sotr=')).join("")}</div>`}
 function sotdHome(){{let h=sotdHomeV();const x=sotdHomeR();if(x)h+=x;return h}SDVL=null;const S0=sotdSets();let h="";const sn=LS.get("sotdK",[]);
   if(S0){const A=sotdItems(S0.main),B=S0.y?sotdItems(S0.y):[];if(A.length){const td=today();
     h+=`<h3 class="sec dv sotdh${S0.mode=="yest"?" yd":""}">${esc(sotdLbl(S0.main.d))}${sotdDt(S0.main.d)?` <span>${esc(sotdDt(S0.main.d))}</span>`:""}</h3><div class="sotd${S0.mode=="yest"?" yd":""}" role="list">${A.map((it,i)=>sotRing(it,i,sn)).join("")}${B.length?`<div class="sotdv" aria-hidden="true"><span>${esc(wday(S0.y.d))}</span></div>${B.map((it,i)=>sotRing(it,A.length+i,sn).replace('class="sot','class="sot old')).join("")}`:""}</div>`}}

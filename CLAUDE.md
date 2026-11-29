@@ -133,6 +133,11 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - Service worker `gcmb-v17`: .mp4/.webm bypass the SW.
 - Home live card order (`lvtOrd`): actor list `trk/<race>.json` is retried every 15 s until it has boats (`lvtAct`; before 29 Nov one failed fetch left the card without order for the whole race). Without the live feed the card shows the order at the last mark from `tk/` (`LVT.tko`), only then the plain team list. Before the start (`!lvStart(x).go`) never a numbered order and no 'Updated' line – just the flags (Georacing ranks boats already in the pre-start).
 
+## UI behaviour notes (2.23)
+- Sailors of the round on Home = same ring band as Sailors of the Day (`sotdHomeR`: header `.sotdh.sorh` with round name, rings via `sotRing` with `data-sotr` → `sotdOpen(i,"round")`); the old row list `.sorw` with stat pills is no longer rendered.
+- Race in numbers table: header cells stretch to the row height (bottom-aligned text inside), so the lines run straight across.
+- Interview overlay (`itvSheet`): no native controls; own centred play button `.ivpl`, sound toggle `.ivsn`, thin progress bar `.ivpr` (tap to seek). The first interview starts on open; after a swipe the card in the middle starts and all others pause (scroll end, 140 ms). If the browser blocks sound, it plays muted (sound button shows ✕); the sound choice carries over to the next card (`IVSND`).
+
 ## Live data path (reviewed 29 Nov)
 - Straight from Georacing in the browser (CORS-open `data-live.georacing.com/datas/<ev>/<race>/live.json`): race status `rsPoll` (every 5 s around the gun ±4 min and while waiting/racing, else 30 s), live leaderboard `lbRun` (3 s, race page), provisional finish order `provPoll` (every 5 s once a race can be finishing, else 15 s). Needs the mirrored actor list `trk/<race>.json` (trk_watch, now every minute).
 - Through GitHub (commit → deploy ≈ 35–45 s, p90 ≈ 75 s): results.json (official; SSL publishes ~3–7 min after the finish – measured 26–28 Nov), timing.json, tk/, crs/, live.json, reports.json. App polls results every 8 s while a race is finishing (`hotNow2`: timing.json or its own Georacing check says finished), else every minute.
