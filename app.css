@@ -2653,3 +2653,15 @@ a.secl{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:upperc
 .tch2.on b{opacity:.7}
 .tch2[data-f="fav"]{padding:7px 10px}
 .tch2{flex:1 1 auto}
+
+/* ===== 2.17 ===== */
+.th{z-index:6}.s3jer{z-index:1}
+.s3jer svg{width:60px!important;height:56px!important}
+.tso2{justify-content:flex-start!important;gap:10px}.tso2 .sgc{flex:1 1 auto!important;width:auto}.tso2 .sgc button{flex:1}
+.mbtl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:-2px 2px 10px;min-height:32px}
+.mbtl .mblg{margin:0}
+.mbzc{display:flex;margin-inline-start:auto;border-radius:99px;overflow:hidden;border:var(--bd);background:var(--card)}
+.mbzc button{border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:15px;min-width:34px;height:32px;padding:0 8px;cursor:pointer}
+.mbzc button[data-mbz="0"]{font-size:12px;min-width:48px;border-inline:1px solid var(--line)}
+.mbw{touch-action:pan-x pan-y}
+.rcbtns .rcb.trk2 .hci{height:22px}
