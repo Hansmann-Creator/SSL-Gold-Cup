@@ -1,11 +1,20 @@
 {
- "https://data-live.georacing.com/datas/102235/103555/live.json": {
+ "https://hansmann-creator.github.io/SSL-Gold-Cup/trk/103555.json": {
   "status": 200,
   "cors": "*",
-  "len": 2798,
-  "head": "[{\"time\":\"2026-11-29T19:44:35.000Z\",\"positions\":[{\"id\":10366270,\"type\":1,\"r\":1,\"d\":8484.8,\"lt\":-22.90748,\"lg\":-43.151535,\"s\":4.5,\"h\":293,\"cl\":4,\"gap\":\"0\",\"gap_d\":\"0\",\"gap_t\":\"0\",\"quality\":\"5\",\"ftime\":\"\",\"last_raw_data_time\":\"2026-11-29T19:44:35.000Z\"},{\"id\":10366268,\"type\":1,\"r\":2,\"d\":8294.2,\"lt\":-22.9097784,\"lg\":-43.1522532,\"s\":4.8,\"h\":295,\"cl\":4,\"gap\":\"191\",\"gap_d\":\"190.6\",\"gap_t\":\"33\",\"quality\":\"5\",\"ftime\":\"\",\"last_raw_data_time\":\"2026-11-29T19:44:35.000Z\"},{\"id\":10366271,\"type\":1,\"r\":3,\"d\":8243.5,\"lt\":-22.910293,\"lg\":-43.151893,\"s\":4.7,\"h\":38,\"cl\":4,\"gap\":\"241\",\"gap_d\":\"241.3\",\"gap_t\":\"43\",\"quality\":\"5\",\"ftime\":\"\",\"last_raw_data_time\":\"2026-11-29T19:44:35.000Z\"},{\"id\":10366269,\"type\":1,\"r\":4,\"d\":7873.5,\"lt\":-22.9139233,\"lg\":-43.1525,\"s\":4.6,\"h\":297,\"cl\":4,\"gap\":\"611\",\"gap_d\":\"611.3\",\"gap_t\":\"108\",\"quality\":\"5\",\"ftime\":\"\",\"last_raw_data_time\":\"2026-11-29T19:44:35.000Z\"},{\"id\":1107352,\"type\":2,\"r\":9999,\"d\":0,\"lt\":-22.903474,\"lg\":-43.160312,\"s\":0,\"h\":0,\"cl\":255,\"gap\":\"0\",\"gap_d\":\"0\",\"gap_t\":\"0\",\"quality\":\"\",\"ftime\":\"\",\"last_raw_data_time\":\"\"},{\"id\":1107353,\"type\":2,\"r\":9999,\"d\":0,\"lt\":-22.902676,\"lg\":-43.158541,\"s\":0,\"h\":0,\"cl\":255,\"gap\":\"0\",\"gap_d\":\"0\",\"gap_t\":\"0\",\"quality\":\"\",\"ftime\":\"\",\"last_raw_data_time\":\"\"},{\"id\":1107355,\"type\":2,\"r\":9999,\"d\":0,\"lt\":-22.903148,\"lg\":-43.159987,\"s\":0,\"h\":0,\"cl\":255,\"gap\":\"0\",\"gap_d\":\"0\",\"gap_t\":\"0\",\"quality\":\"\",\"ftime\":\"\",\"last_raw_data_time\":\"\"},{\"id\":1107354,\"type\":2,\"r\":9999,\"d\":0,\"lt\":-22.903148,\"lg\":-43.159997,\"s\":0,\"h\":0,\"cl\":255,\""
+  "len": 8174,
+  "head": "{\"race\":{\"id\":103555,\"name\":\"Race 4 - Group A\",\"start_time\":\"2026-11-29T19:10:00Z\",\"end_time\":\"2026-11-30T02:00:00Z\",\"available_time\":\"2026-11-29T18:58:00Z\",\"time_delay_2d\":8,\"format_data\":\"bin\"},\"actors\":[{\"id\":\"10366268\",\"short_name\":\"ECU\",\"name\":\"ECUADOR\",\"color\":\"#ffee00\"},{\"id\":\"10366269\",\"short_name\":\"EST\",\"name\":\"ESTONIA\",\"color\":\"#00b9ff\"},{\"id\":\"10366270\",\"short_name\":\"HUN\",\"name\":\"HUNGAR"
  },
- "https://player.georacing.com/datas/102235/103555/live.json": {
-  "err": "HTTP Error 404: Not Found"
+ "https://hansmann-creator.github.io/SSL-Gold-Cup/tracking.json": {
+  "status": 200,
+  "cors": "*",
+  "len": 2593,
+  "head": "{\"r16\":{\"A\":{\"4\":\"https://player.georacing.com/?event=102235&race=103555&application_id=46\",\"3\":\"https://player.georacing.com/?event=102235&race=103548&application_id=46\",\"2\":\"https://player.georacing.com/?event=102235&race=103540&application_id=46\",\"1\":\"https://player.georacing.com/?event=102235&race=103528&application_id=46\"},\"D\":{\"4\":\"https://player.georacing.com/?event=102235&race=103554&appli"
+ },
+ "https://player.georacing.com/datas/102235/103555/all.json": {
+  "status": 200,
+  "cors": "*",
+  "len": 48897,
+  "head": "{\"states\":null,\"message\":null,\"news\":null,\"race\":{\"id\":103555,\"name\":\"Race 4 - Group A\",\"short_name\":null,\"short_description\":\"\",\"time_zone\":\"America/Sao_Paulo\",\"start_longitude\":-43.561567088491,\"start_latitude\":-22.505989694452,\"end_longitude\":-42.803510447866,\"end_latitude\":-23.143925476634,\"circle_size\":20,\"upwind_angle_layline\":42,\"downwind_angle_layline\":147,\"pastille_ratio\":1,\"billboard_wid"
  }
 }
