@@ -10,22 +10,13 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           python3 - <<'PY'
-          import json,urllib.request,re
+          import json,urllib.request
           H={"User-Agent":"Mozilla/5.0 Chrome/131","Referer":"https://player.georacing.com/","Origin":"https://hansmann-creator.github.io"}
-          def g(u):
-              r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30);return r.status,dict(r.headers),r.read()
           out={}
-          _,_,b=g("https://player.georacing.com/datas/applications/app_46.json")
-          for e in json.loads(b)["events"]:
-              if "1/16" not in e["name"] or "2026" not in e["name"]: continue
-              _,_,rb=g(f"https://player.georacing.com/datas/{e['id']}/races.json")
-              for x in json.loads(rb):
-                  if re.match(r"Race\s*4\s*-\s*Group\s*A",x.get("name") or ""):
-                      for u in [f"https://data-live.georacing.com/datas/{e['id']}/{x['id']}/live.json",f"https://player.georacing.com/datas/{e['id']}/{x['id']}/live.json"]:
-                          try:
-                              s,h,body=g(u);out[u]={"status":s,"cors":h.get("Access-Control-Allow-Origin"),"len":len(body),"head":body[:1500].decode("utf8","replace")}
-                          except Exception as ex: out[u]={"err":str(ex)}
+          for u in ["https://hansmann-creator.github.io/SSL-Gold-Cup/trk/103555.json","https://hansmann-creator.github.io/SSL-Gold-Cup/tracking.json","https://player.georacing.com/datas/102235/103555/all.json"]:
+              try:
+                  r=urllib.request.urlopen(urllib.request.Request(u,headers=H),timeout=30);b=r.read();out[u]={"status":r.status,"cors":r.headers.get("Access-Control-Allow-Origin"),"len":len(b),"head":b[:400].decode("utf8","replace")}
+              except Exception as ex: out[u]={"err":str(ex)}
           open("out.json","w").write(json.dumps(out,indent=1))
-          print(json.dumps(out,indent=1)[:3000])
           PY
           git config user.name x; git config user.email x@x; git add out.json; git commit -qm out; git push -q origin HEAD:probe-live
