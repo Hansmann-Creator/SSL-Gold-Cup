@@ -111,6 +111,11 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - `photos.json` exists as an empty skeleton (avoids a 404 on every start) – fill it as described under To do → Photos.
 - Sailor hero design variants A/B/C (`s3Var`, `jAcc`, CSS `.s3va/.s3vb/.s3vc`): preview only, off by default; try with `?s3v=a|b|c` (stored in LS `s3v`, `?s3v=` resets). Waiting for Hansi's choice → then make the chosen one the default and delete the others.
 
+## UI behaviour notes (2.19)
+- Matchboard views `MBV` = bracket, gc2023, qualifying: all use `.mbw > .mbg > .mc[data-rid] > .mb[data-g] > .mr[data-t]`, the zoom bar `mbTool()` and the tap logic (`MBS` carries `v` = view and resets on view change). Look-back boards set `.mbg[data-lk="id"]`: `mbLines` then links a team row marked `.w` to the same team in the next column (no MBC/placeholder logic). Qualifying = QS column (region labels `.mcr`) → Rio 1/32 column; GC 2023 = the six G23 rounds.
+- Home countdown banner: 'Next race' + status pill left-aligned on the left again, timer right.
+- Upcoming race page: compact countdown (32 px), no team tiles (kept only while racing for the live leaderboard), Forecast/Matchboard as small tiles (46 px), then the group table + 'what it takes' (`<!--STD-->` marker → `.rcstd`); before any result the plain team list (`rcTeams`).
+
 ## Open items (waiting for Hansi)
 - Sailor page hero: pick variant A (kit hero), B (giant number) or C (collector card) – see 2.18 notes.
 - External review of 29 Nov (doc "SSL Gold Cup App – externes Review", claude.ai artifact XQZba9dsXw6cqd6WW6GJDg), waiting for Hansi's OK: (1) load profiles.json lazily (370 KB, loaded at every start, only needed on sailor views); (2) drop `maximum-scale=1, user-scalable=no` from the viewport (blocks zoom on Android); (3) dark mode: brighten dimmed eliminated teams (#5f7195, 3.1:1) and darken the green chip; (4) keep 'Race Report' English in all languages or translate; plus after the event: minify/split app.js per language, split into ES modules, consolidate app.css, one shared schedule source, bump actions to Node 24 majors, cap the SW data cache. r16 D1 (27 Nov) has no tk/crs data at Georacing (backfill returned nothing).

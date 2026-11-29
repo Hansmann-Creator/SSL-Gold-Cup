@@ -2712,3 +2712,20 @@ a.secl{font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:upperc
 /* ---------- 2.18: review fixes – light theme contrast (WCAG AA for small text) ---------- */
 :root[data-theme=light]{--gold:#8f5e00;--tbInk:#66718f}
 [data-theme=light] .sotdh span{opacity:1;color:var(--mute)}
+/* ---------- 2.19: look-back matchboards (Qualifying, GC 2023) ---------- */
+.mbg .mcr{margin:10px 2px 4px;font-size:11px;line-height:1.25}.mbg .mcr:first-child{margin-top:0}
+.mbg .mcr b{display:block;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--gold)}
+.mbg .mcr small{opacity:.7}
+.mbg .mc.qmc .mcb{gap:6px}
+/* ---------- 2.19: countdown banner – label + status left-aligned again ---------- */
+header.top>#nxc:not(.dual):not(.dayover) .nxi{align-items:flex-start!important;flex:0 1 auto!important;margin-inline-end:auto!important}
+header.top>#nxc:not(.dual):not(.dayover) .nxi small{text-align:start!important}
+header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important}
+/* ---------- 2.19: upcoming race page – compact timer, small tiles, group table first ---------- */
+.rhero:not(.now){padding:11px 14px 10px;margin-bottom:10px}
+.rhero:not(.now) .rhcd{font-size:32px;margin:2px 0 1px}
+.rhero:not(.now) .rhsub{font-size:12.5px}
+.rcg>button{min-height:46px;border-radius:13px;padding:7px 10px;gap:8px;font-size:14px}
+.rcg>button svg{width:18px;height:18px}
+.rcbtns.rcg{gap:8px;margin:0 0 6px}
+.rcstd>h3:first-child{margin-top:12px}
