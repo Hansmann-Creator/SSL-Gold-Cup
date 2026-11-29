@@ -3374,9 +3374,11 @@ function liveBar(){const n0=nowMs(),L=SCH.filter(x=>!dayOver(x.d)&&(rState2(x)==
 /* live order + leg for the home card: Georacing live feed, every 5 s while the card is on screen */
 var LVT=null;
 function lvtStart(x){const k=raceKey(x);if(LVT&&LVT.k==k)return;const u=trkUrl(x);let ev,rc;try{const q=new URL(u).searchParams;ev=q.get("event");rc=q.get("race")}catch(e){}
-  LVT={k,ev,rc,act:null,legs:0,P:new Map(),fin:new Map()};if(!ev||!rc)return;const me=LVT;
-  geoJ(`trk/${rc}.json?t=${Math.floor(Date.now()/6e4)}`).then(a=>{if(LVT!==me)return;me.act=new Map((a.actors||[]).map(z=>[+z.id,(z.short_name||"").toUpperCase()]));const c=(a.courses||[]).find(z=>+z.active)||(a.courses||[])[0];me.legs=c?(c.course_objects||[]).filter(o=>+o.order>0).length-1:0;lvtTick()}).catch(()=>{})}
-function lvtTk(me){const x=raceBy(me.k);if(!x)return;if(!(SPOIL&&at(x)>SPCUT)&&nowMs()-(me.tkt||0)>6e4){me.tkt=nowMs();geoJ(`tk/${me.k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`).then(dd=>{if(LVT!==me||!dd||!(dd.m||[]).length)return;me.tkev=tkEv(x,dd);lvtShow(me)}).catch(()=>{})}}
+  LVT={k,ev,rc,act:null,legs:0,P:new Map(),fin:new Map()};if(!ev||!rc)return;lvtAct(LVT)}
+/* actor list of the race (mirrored trk/<race>.json); retried every 15 s until it has boats – it can be missing at first (boats set up late, or a deploy in progress) */
+function lvtAct(me){if(me.act&&me.act.size)return;const n=Date.now();if(n-(me.actT||0)<15e3)return;me.actT=n;
+  geoJ(`trk/${me.rc}.json?t=${Math.floor(n/15e3)}`).then(a=>{if(LVT!==me)return;const m=new Map((a.actors||[]).map(z=>[+z.id,(z.short_name||"").toUpperCase()]));if(!m.size)return;me.act=m;const c=(a.courses||[]).find(z=>+z.active)||(a.courses||[])[0];me.legs=c?(c.course_objects||[]).filter(o=>+o.order>0).length-1:0;lvtTick()}).catch(()=>{})}
+function lvtTk(me){const x=raceBy(me.k);if(!x)return;if(!(SPOIL&&at(x)>SPCUT)&&nowMs()-(me.tkt||0)>6e4){me.tkt=nowMs();geoJ(`tk/${me.k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`).then(dd=>{if(LVT!==me||!dd||!(dd.m||[]).length)return;me.tkev=tkEv(x,dd);const lm=dd.m[dd.m.length-1];me.tko=(lm.t||[]).map(z=>z[0]);lvtShow(me);const o=document.querySelector(".lvx [data-lvord]");if(o)o.innerHTML=lvtOrd(x)}).catch(()=>{})}}
 /* merge the tracking ticker (tk/) with live lead changes seen in the Georacing feed; newest 4 entries */
 function lvtShow(me){{const ev=[...(me.tkev||[]),...(me.lx||[]).filter(e=>!(me.tkev||[]).some(f=>Math.abs(f.t-e.t)<9e4&&f.cls=="lc"))].sort((a,b)=>a.t-b.t).slice(-4);if(!ev.length)return;
     const id=e=>e.t+"|"+e.k,prev=me.tkid,last=id(ev[ev.length-1]);if(prev===last&&me.tkh)return;me.tkid=last;
@@ -3390,7 +3392,7 @@ function lvtLead(me,x){if(SPOIL&&at(x)>SPCUT)return;const R=lvtRows();if(!R||!R.
   const X=TKE[lang]||TKE.en,L=TKR[lang]||TKR.en;(me.lx=me.lx||[]).push({t:me.ld.t,k:L.lc,txt:X.lv(`<b>${esc(NM(c))}</b>`),chips:"",cls:"ex lv",dot:"★"});lvtShow(me)}
 /* newest first entry sits at the top, later ones follow below; a hollow dot hints at the next one until the finish */
 function lvtFeed(ev,anim){const fin=ev.some(e=>e.cls=="fin");return `<div class="lvfl"></div><div class="lvfr">${ev.map((e,i)=>`<div class="lvfe${i==ev.length-1?" cur":""}${anim&&i==ev.length-1?" in":""}"><span class="lvfd"></span><span class="lvft"><span class="lvxkt">${esc(rioHM(e.t))}</span><span class="lvxkk">${esc(e.k)}</span>${e.txt}</span></div>`).join("")}${fin?"":`<div class="lvfe nx" aria-hidden="true"><span class="lvfd"></span><span class="lvft"><i></i></span></div>`}</div>`}
-async function lvtTick(){const me=LVT;if(me&&!document.hidden&&document.querySelector(".lvx"))lvtTk(me);if(!me||!me.act||document.hidden||!document.querySelector(".lvx"))return;
+async function lvtTick(){const me=LVT;if(me&&!document.hidden&&document.querySelector(".lvx")){lvtTk(me);if(me.ev&&me.rc)lvtAct(me)}if(!me||!me.act||document.hidden||!document.querySelector(".lvx"))return;
   try{const j=await geoJ(`${GEOL}${me.ev}/${me.rc}/live.json`);(Array.isArray(j)?j:[]).forEach(sn=>{const tt=Date.parse(sn.time);(sn.positions||[]).forEach(p=>{const id=+p.id,o=me.P.get(id);if(me.act.has(id)&&(!o||o.t<=tt)){me.P.set(id,{...p,t:tt});const ft=p.ftime&&Date.parse(p.ftime);if(ft)me.fin.set(id,ft)}})})}catch(e){return}
   if(LVT!==me)return;const x=raceBy(me.k);if(!x)return;lvtLead(me,x);
   const o=document.querySelector(".lvx [data-lvord]");if(o)o.innerHTML=lvtOrd(x);const l=document.querySelector(".lvx [data-lvleg]");if(l)l.innerHTML=lvtLeg();const rn=document.querySelector(".lvx [data-lvrun]");if(rn)rn.innerHTML=lvtRun(raceBy(rn.dataset.k)||x);
@@ -3409,6 +3411,8 @@ function lvtRun(x){const W=LVX[lang]||LVX.en,R=lvtRows(),S0=lvStart(x),t0=S0.t;
   const e=nowMs()-t0;return `<span class="lvxcl">${esc(W[0])}</span> <b class="lvxc${e>=36e5?" h":""}" data-up="${t0}">${upFmt(e)}</b>`}
 function lvtLeg(){const R=lvtRows();if(!R)return"";const p=R[0].p,W=LVX[lang]||LVX.en;if(R.every(o=>o.f))return "";const cl=p&&p.cl!=null&&p.cl!=255&&p.cl>0?p.cl:0;return cl?esc(W[1].replace("{a}",cl).replace("{b}",LVT.legs||"?")):""}
 function lvtOrd(x){const R=lvtRows(),W=LVX[lang]||LVX.en;
+  /* no live feed: order at the last mark from the ticker data, else the plain team list */
+  if(!R&&LVT&&LVT.k==raceKey(x)&&(LVT.tko||[]).length&&!(SPOIL&&at(x)>SPCUT))return `<span class="fls">${LVT.tko.map((c,i)=>`<span class="fpB${i?"":" w"}"><small>${i+1}.</small>${FL(c)}</span>`).join("")}</span>`;
   if(!R){const r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g);return g?`<span class="fls">${g.rows.filter(z=>isTeam(z.team)).map(z=>FL(z.team)).join("")}</span>`:""}
   return `<span class="fls">${R.map((o,i)=>`<span class="fpB${i?"":" w"}"><small>${i+1}.</small>${FL(o.code)}</span>`).join("")}</span>`}
 
