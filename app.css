@@ -2813,3 +2813,6 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 dialog.tmd:not(.full)>.th{position:sticky;top:0;z-index:6;background:var(--sheet);background-attachment:local;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
 :root[data-theme=mb] dialog.tmd:not(.full)>.th,:root:not([data-theme]) dialog.tmd:not(.full)>.th{background:#1a4486}
 dialog.tmd:not(.full)>.tb{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+/* race page, three buttons in a row: no › arrow (it collided with 'Interviews'), greyed = not there yet (no 'Incoming' text) */
+.rcbtns:has(.itvb) .rcb .rra{display:none}
+.rcbtns:has(.itvb) .rcb{justify-content:center}

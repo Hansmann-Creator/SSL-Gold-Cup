@@ -1,0 +1,42 @@
+name: Race reports (evening catch-up)
+
+# The live loop polls the Drive folder only inside the race window (until ~2 h after the last race).
+# Race reports are often marked '(done)' later in the evening (29 Nov: A4) – this job keeps checking
+# every 15 min from 18:00 to 23:45 Rio time in Nov/Dec, and runs once whenever this file changes.
+on:
+  schedule:
+    - cron: "*/15 21-23,0-2 * 11,12 *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/reports.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: reports
+  cancel-in-progress: false
+
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Check the Race-Reports folder
+        run: |
+          pip install -q beautifulsoup4 python-docx
+          sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
+          git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
+          timeout 180 python scripts/reports.py | tee /tmp/rep.txt || true
+          if grep -q '^changed' /tmp/rep.txt; then
+            git add reports.json; git commit -qm "race report (evening) $(date -u +%H:%M)"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+            gh workflow run deploy.yml --ref main || true
+          fi
