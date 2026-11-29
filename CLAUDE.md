@@ -69,6 +69,7 @@ Read this first in any new session. Everything needed to keep developing the app
 
 ## To do (agreed with Hansi, not built yet)
 - **Jerseys on the sailor page (`jerHtml`) must match each nation's real Rio jersey** – today the shirt is just filled with the flag, which is inaccurate/wrong for several teams. Take colours/design from the official RAID portraits (`img/…` crew photos show the jerseys) per team; drop the 'Jersey' label under the shirt; no heavy white outline (at most a thin, subtle one); must look polished. (Hansi, 28 Nov)
+- **Race list (Home/rounds): the result pill with the flags (`.fls.fvB` on finished races) is wider than its content** – the frame runs on to the right with empty space after the 4th flag; make it hug the flags / look cleaner. (Hansi, 28 Nov, screenshot of Home 'Today')
 - **Panini cards (idea, check first):** scan a QR code on a sailor's Panini card → stored locally like favourites → gold 'collected' sticker on the sailor page. Open: do printed cards with QR codes exist, OK from Panini and SSL. (Hansi, 28 Nov)
 
 ## Open items (waiting for Hansi)
