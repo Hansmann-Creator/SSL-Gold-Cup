@@ -53,7 +53,7 @@ Read this first in any new session. Everything needed to keep developing the app
 - `live.yml` – race days, window from `scripts/plan.py` (60 min before the first race until 2 h after the last can finish; results polled from first start + race length − 15 min; attempts every 20 min, runs queue, 6-h handover), job `results` (own runner, so slow live-loop steps never delay it): every minute in the results phase, every 10 s while `hot.py` says a race is finishing/finished without official result, + push (`notify.py`); job `live` minute loop: live stream (`live_video.py`), start reminders and live push (`push_extra.py`), tracking watcher (`trk_watch.py`), race ticker (`ticker.py` → `tk/`), course data (`course.py` → `crs/`).
 - `ranking.yml` – mirrors the nations ranking twice a day.
 - `daily.yml` – every night 03:07 Rio: `scripts/daily.py` rebuilds roster.json from the team pages (plausibility checks, removals only after 2 days missing, `overrides.json` wins), then `scripts/sailors.py all` (profiles.json, `sp/<slug>.json` per sailor, `rank/ind.json` men/women rankings). Anomalies/squad changes → GitHub issue (mail to Hansi). Log in `updates.json`. Bots only write data JSON, never app code.
-- `update.yml` – results backup every 10 min (only in the plan.py results phase, when live.yml isn't running). Schedule logic exists 3× (app.js SCH, build_extras.py, plan.py) – keep in sync. `extras.yml` – highlight-video push every 30 min. `profiles.yml` – manual run only (daily.yml does it every night).
+- `update.yml` – results backup every 10 min (only in the plan.py results phase, when live.yml isn't running). Schedule logic exists 3× (app.js SCH, build_extras.py, plan.py) – keep in sync. `extras.yml` – highlight-video push every 30 min. `profiles.yml` – manual run only (daily.yml does it every night). `course.yml` (manual) – rebuilds all `crs/` and backfills missing `tk/` files (`ticker.py all`). `ext.yml` – sailor facts from Wikidata/Wikipedia/Olympedia (Mondays + manual) → `ext.json`. `glimg.yml` (manual) – Wikimedia glossary pictures → `school/gl_img.json`.
 
 ## Conventions
 - Commit as `Hansi (via Claude) <hansmann-creator@users.noreply.github.com>`; push with `git pull -q --rebase --depth=20 origin main && git -c push.negotiate=true push -q origin main`.
@@ -87,7 +87,7 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 
 ## UI behaviour notes (2.16)
 - Teams tab rows are `.tm2` (click handler `.team,.tm,.tm2,.tmx,.tlink`). Filter chips fit one row (content-width flex), 'Sort' sits right next to its options.
-- Sailors of the Day: `sotd.json` items carry `k` (race key); the scheduled task (hourly 12:41–19:41 Rio) adds 0–2 sailors per finished race and writes `rounds` when a round is complete. Home (`sotdSets`): before today's first finish → yesterday's entry titled 'Sailors of yesterday' (dimmed); after it → today's sailors, then a divider with the day name and yesterday's sailors in the same swipe row; the story viewer runs through both. 'Sailors of the round' card (`sotdRound`) below with points / wins / places gained (`st:{p,w,g}`). No hint text.
+- Sailors of the Day: `sotd.json` items carry `k` (race key); the scheduled task (hourly 12:41–19:41 Rio) adds 0–2 sailors per finished race and writes `rounds` when a round is complete. Home (`sotdSets`): before today's first finish → the previous day's entry (dimmed), titled 'Sailors of the Day' + its date (never 'yesterday', Hansi 29 Nov; today's entry = title only, no date); after it → today's sailors, then a divider with the previous day's date and its sailors in the same swipe row; the story viewer runs through both. 'Sailors of the round' card (`sotdRound`) below with points / wins / places gained (`st:{p,w,g}`). No hint text.
 - Matchboard: no lines by default (`MBS`); tap a team = its path (actual lines, or both possible lines while its group is open), tap a group = its outgoing + incoming lines, tap the team again = team page, tap empty space = reset (capture-phase click handler on `#main .mbw`). Hint string `mbHint2`; legend only while lines show.
 - Livestream + tracking everywhere use `capBar()` (the Home 'Today' look: red YouTube icon, yellow pin): Home, live card, race page, live sheet.
 - Golden Day = golden band `.gdb` (tap → glossary detail `golden-day`); double-point races show `×2 Pts` (`x2txt()`, LS `x2v` = x | p | pts for the variants).
@@ -104,7 +104,15 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - Teams 'Sort' row `.tso2` left-aligned, full width. Home: `.sec.dv` dividers above News and Explore.
 - Glossary: every one of the 95 terms has a long text `x` in all 19 `school/<lang>.json` (shown as `.gldx` on `pGlossD`).
 
+## UI behaviour notes (2.18)
+- Sailors of the Day header: today's entry = 'Sailors of the Day' only; any other day = same title + date (`sotdDt`), never 'yesterday' (string `sotdYd` is unused now). Divider in the swipe row shows the date too.
+- Light theme contrast raised to WCAG AA for small text: `--gold:#8f5e00`, tab ink `--tbInk:#66718f`.
+- Service worker `gcmb-v16`: app shell (navigation, .js, .css) falls back to the cached copy after 4 s on a slow network; data JSON stays network-first (no index.html fallback for JSON any more).
+- `photos.json` exists as an empty skeleton (avoids a 404 on every start) – fill it as described under To do → Photos.
+- Sailor hero design variants A/B/C (`s3Var`, `jAcc`, CSS `.s3va/.s3vb/.s3vc`): preview only, off by default; try with `?s3v=a|b|c` (stored in LS `s3v`, `?s3v=` resets). Waiting for Hansi's choice → then make the chosen one the default and delete the others.
+
 ## Open items (waiting for Hansi)
+- Sailor page hero: pick variant A (kit hero), B (giant number) or C (collector card) – see 2.18 notes.
 - OneSignal App ID (+ secret `ONESIGNAL_REST_KEY`) → push notifications go live.
 - Feedback: Google Form link (prefilled link with entry IDs) from Hansi → in-app "Wunsch melden".
 

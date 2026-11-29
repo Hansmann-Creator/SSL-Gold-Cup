@@ -1,6 +1,7 @@
-name: Course pictures (crs/)
+name: Course pictures (crs/) and race ticker backfill (tk/)
 # Mark positions, boat tracks and own top speed per race from Georacing's position files (scripts/course.py).
-# Today's races also run in the live loop; this workflow (manual) rebuilds all past races.
+# Today's races also run in the live loop; this workflow (manual) rebuilds all past races,
+# and backfills missing ticker files (scripts/ticker.py all never replaces a file with fewer roundings).
 on:
   workflow_dispatch:
 permissions:
@@ -14,8 +15,9 @@ jobs:
         with: {python-version: "3.12"}
       - run: |
           python scripts/course.py all
+          python scripts/ticker.py all || true
           git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
-          git add crs
+          git add crs tk
           if ! git diff --cached --quiet; then git commit -qm "course pictures $(date -u +%FT%TZ)"
             for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
             gh workflow run deploy.yml --ref main || true; fi
