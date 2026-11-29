@@ -2765,3 +2765,15 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 .lvfe.nx{opacity:.55}
 .lvfe.nx .lvfd{background:transparent!important;border:1.5px dashed rgba(255,255,255,.55);width:9px;height:9px;animation:none!important}
 .lvfe.nx .lvft i{display:block;width:46%;height:9px;margin-top:4px;border-radius:5px;background:rgba(255,255,255,.12)}
+/* 2.21 race report interviews (9:16) */
+.rpivh{margin-top:22px}
+.rpiv{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:8px 0 6px}
+.rpiv figure{margin:0}
+.rpiv video{width:100%;aspect-ratio:9/16;border-radius:14px;background:#000;object-fit:cover;display:block}
+.rpiv figcaption{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:13px;line-height:1.2}
+.rpiv figcaption b{flex:1;min-width:0}
+.rpiv figcaption small{opacity:.6;font-variant-numeric:tabular-nums}
+/* 2.21 extra ticker entries: quieter than mark roundings */
+.rtke.ex .rtkd{opacity:.55}
+.rtke.ex p{opacity:.85;font-size:.94em}
+.rtke.ex .rtkk{opacity:.6}
