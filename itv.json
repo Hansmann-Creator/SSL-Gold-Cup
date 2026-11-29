@@ -90,6 +90,22 @@
 "n": "Hernán Umpierre",
 "d": 130
 }
+],
+"r16|A|4": [
+{
+"s": "itv/261129/HUN_BERECZ.mp4",
+"p": "itv/261129/HUN_BERECZ.webp",
+"c": "HUN",
+"n": "Zsombor Berecz",
+"d": 65
+},
+{
+"s": "itv/261129/ECU_MARTINETTI.mp4",
+"p": "itv/261129/ECU_MARTINETTI.webp",
+"c": "ECU",
+"n": "Jonathan Martinetti",
+"d": 74
+}
 ]
 }
 }
