@@ -2807,3 +2807,9 @@ header.top>#nxc:not(.dual):not(.dayover){justify-content:space-between!important
 .svbt{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
 .svgo.sviv{background:rgba(255,255,255,.16);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
 .svgo.sviv svg{width:18px;height:18px}
+
+/* sheets (Race Report etc.) on iPhone: header with ✕ stays visible while scrolling and never slides under the status bar */
+@media(max-width:600px){dialog.tmd:not(.full){max-height:calc(100dvh - max(24px, env(safe-area-inset-top) + 12px))}}
+dialog.tmd:not(.full)>.th{position:sticky;top:0;z-index:6;background:var(--sheet);background-attachment:local;border-radius:inherit;border-bottom-left-radius:0;border-bottom-right-radius:0}
+:root[data-theme=mb] dialog.tmd:not(.full)>.th,:root:not([data-theme]) dialog.tmd:not(.full)>.th{background:#1a4486}
+dialog.tmd:not(.full)>.tb{padding-bottom:calc(16px + env(safe-area-inset-bottom))}

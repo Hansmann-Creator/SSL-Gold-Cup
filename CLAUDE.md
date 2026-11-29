@@ -43,6 +43,7 @@ Read this first in any new session. Everything needed to keep developing the app
 
 ## UI behaviour notes (2.15)
 - Race rows: finished rows show only 'finished' (no '✓ done'); tracking chip/button appears only from 30 min before the planned start (or when racing). Every row is framed; last group race gets a `×2` chip (`isX2`); a day where every race is ×2 shows the 'Golden Day' banner (`gdBox`, label kept in English on purpose) and the day card gets class `gold`.
+- Sheets (`#tmd`, e.g. Race Report): header with ✕ is sticky and the sheet keeps clear of the iPhone status bar (`env(safe-area-inset-top)`); tap on the backdrop closes.
 - Header countdown has a `T–` prefix (`.tmin`). Competition 'Rounds' no longer shows My Teams; 'needT' = 'What it takes in the final race · points ×2'.
 - Global press feedback via CSS `scale` on `:active` (`:where(button,…)`); tab bar: sliding indicator (`.tabs::after`, `--ti` set in `tabSync`), tinted active icon + pill; tab change slides `#main` (`tbl`/`tbr`); round chips pop (`LPOP`); sheets/pages glide in slower (`up2`/`up3`/`pgin2`).
 - Slim header bar (#cbar) morphs into the big lockup when scrolling back to the top (scroll-driven, `cbmor`, `--mp`).
