@@ -4505,6 +4505,18 @@ function hotNow(){try{const n=nowMs(),d=((TIM&&TIM.dur)||45)*60e3;return Object.
 const hotNow2=()=>{try{return hotNow()||Object.entries(RST).some(([k,o])=>{const x=SCH.find(y=>raceKey(y)==k);return x&&!rawDone(x)&&(o.s=="done"||o.doneAt&&nowMs()-o.doneAt<30*6e4)})}catch(e){return false}};
 setInterval(async()=>{if(document.hidden)return;const n=Date.now();if(n-LASTPULL<55e3&&!(hotNow2()&&n-LASTPULL>=7e3))return;LASTPULL=n;if(await pullFile()){render(true);pgRefresh()}else stand()},4000);
 document.addEventListener("visibilitychange",async()=>{if(document.hidden)return;try{pullFlags()}catch(e){}if(await pullFile())render(true)});
+/* ---------- real-time channel: signed results pushed through ntfy.sh the moment the bot sees them (before the Pages deploy); polling stays as fallback ---------- */
+var RTC={es:null,key:null,cfg:null,last:0,n:0};
+const b64u8=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function rtMsg(txt){try{const m=JSON.parse(txt);if(!m||m.v!==1||!m.f||!m.z||!m.s||!RTC.key)return;
+  const ok=await crypto.subtle.verify({name:"ECDSA",hash:"SHA-256"},RTC.key,b64u8(m.s),new TextEncoder().encode(`${m.f}|${m.t}|${m.z}`));if(!ok)return;
+  const ds=new DecompressionStream("gzip"),d=JSON.parse(await new Response(new Blob([b64u8(m.z)]).stream().pipeThrough(ds)).text());
+  if(m.f=="results"&&okData(d)&&(!RAWD.updatedAt||Date.parse(d.updatedAt)>=Date.parse(RAWD.updatedAt))){const ch=JSON.stringify(d.rounds)!==JSON.stringify(RAWD.rounds);setD(d);if(d.checkedAt)checkedAt=d.checkedAt;RTC.last=Date.now();RTC.n++;LASTPULL=Date.now();if(ch){render(true);try{pgRefresh()}catch(e){}}else try{stand()}catch(e){}}}catch(e){}}
+function rtOpen(){const c=RTC.cfg;if(!c||!RTC.key||document.hidden)return;if(RTC.es&&RTC.es.readyState!=2)return;try{if(RTC.es)RTC.es.close()}catch(e){}
+  try{const es=new EventSource(`${c.srv||"https://ntfy.sh"}/${encodeURIComponent(c.topic)}/sse?since=10m`);es.onmessage=e=>{try{const j=JSON.parse(e.data);if(j&&j.event=="message"&&j.message)rtMsg(j.message)}catch(_){}};RTC.es=es}catch(e){}}
+(async()=>{try{if(!window.crypto||!crypto.subtle||typeof DecompressionStream=="undefined"||typeof EventSource=="undefined")return;const c=await bootJ("rt.json?t="+Math.floor(Date.now()/36e5),null);if(!c||!c.topic||!c.key)return;
+  RTC.cfg=c;RTC.key=await crypto.subtle.importKey("raw",b64u8(c.key),{name:"ECDSA",namedCurve:"P-256"},false,["verify"]);rtOpen();
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden)rtOpen()});addEventListener("online",rtOpen);setInterval(rtOpen,30e3)}catch(e){}})();
 await pullFile();live=true;loadWx();setInterval(loadWx,30*6e4);
 round=current();
 if(!location.hash){const v=LS.get("view","");if(v&&!/^team-/.test(v))try{location.hash=v}catch(e){}}

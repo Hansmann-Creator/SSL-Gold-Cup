@@ -109,6 +109,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+      RT_SEED: ${{ secrets.RT_SEED }}
     steps:
       - uses: actions/checkout@v4
       - name: Race day in Rio / inside the live window?
@@ -127,8 +128,12 @@ jobs:
       - name: Results
         if: steps.day.outputs.run == 'true'
         run: |
-          pip install -q beautifulsoup4
+          pip install -q beautifulsoup4 cryptography
           git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
+          # real-time channel (ntfy.sh, signed): publish the public key once, then every results change goes out at once
+          if [ -n "$RT_SEED" ] && python scripts/rt_pub.py key | grep -q '^changed'; then
+            git add rt.json; git commit -qm "real-time channel key" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
+          [ -n "$RT_SEED" ] && timeout 15 python scripts/rt_pub.py results.json || true
           START=$(date +%s)
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then END=$((START + ${{ inputs.minutes || 5 }} * 60)); else
             END=$((START + 345 * 60)); fi
@@ -149,6 +154,7 @@ jobs:
             cp results.json /tmp/old.json
             if timeout 40 python scripts/update_results.py $STAMP; then
               if ! git diff --quiet results.json; then
+                timeout 15 python scripts/rt_pub.py results.json || true
                 git add results.json; git commit -qm "results $(date -u +%FT%TZ)$([ "$HOT" = hot ] && echo " (hot)")"
                 if git push -q origin main || { git pull -q --rebase origin main && git push -q origin main; }; then
                   gh workflow run deploy.yml --ref main; LAST=$NOW; PULL=$(date +%s)
