@@ -43,6 +43,7 @@ Read this first in any new session. Everything needed to keep developing the app
 
 ## UI behaviour notes (2.15)
 - Race rows: finished rows show only 'finished' (no '✓ done'); tracking chip/button appears only from 30 min before the planned start (or when racing). Every row is framed; last group race gets a `×2` chip (`isX2`); a day where every race is ×2 shows the 'Golden Day' banner (`gdBox`, label kept in English on purpose) and the day card gets class `gold`.
+- Race page while on the water: no team tiles; `#rlb` starts with a leaderboard-shaped list (`lbSeed`), filled from the last mark rounding in `tk/` (`lbTk`, every minute) until the live feed (`lbRun`, sets `data-live`) takes over. `tracking.json` is re-read every 2 min / on resume (`trkRefresh`) – a PWA open since the morning otherwise had no tracking link for races Georacing created later (29 Nov A4).
 - Sheets (`#tmd`, e.g. Race Report): header with ✕ is sticky and the sheet keeps clear of the iPhone status bar (`env(safe-area-inset-top)`); tap on the backdrop closes.
 - Header countdown has a `T–` prefix (`.tmin`). Competition 'Rounds' no longer shows My Teams; 'needT' = 'What it takes in the final race · points ×2'.
 - Global press feedback via CSS `scale` on `:active` (`:where(button,…)`); tab bar: sliding indicator (`.tabs::after`, `--ti` set in `tabSync`), tinted active icon + pill; tab change slides `#main` (`tbl`/`tbr`); round chips pop (`LPOP`); sheets/pages glide in slower (`up2`/`up3`/`pgin2`).

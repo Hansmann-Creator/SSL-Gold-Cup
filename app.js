@@ -2906,9 +2906,8 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
     /* on the water: one slim line (status + wind), then leaderboard, map, ticker, numbers; buttons at the end */
     if(st=="now")h+=`<div class="rlive"><span class="rlvl"><i class="ldot"></i>${esc(T("onWater"))}</span>${wpi?`<span class="rlvw">${wpi}</span>`:""}</div>`;
     else h+=`<div class="rhero${st=="now"?" now":""}"><div class="rhlab">${st=="now"?`<i class="ldot"></i>${esc(T("onWater"))}`:esc(HRO[lang]||HRO.en)}</div>${st=="now"?`<div class="rhcd">${AS0?esc(rioHM(AS0)):esc(x.t)}</div>`:`<div class="rhcd" data-lat="${tgt}">${mono(cdLong(tgt))}</div>`}<div class="rhsub">${when}</div>${dl?`<div class="rhdl">${esc(dl)}</div>`:""}${wp}</div>`;
-    if(g&&st=="now"&&u)h+=`<div id="rlb" data-k="${esc(raceKey(x))}">`;
-    if(g&&st=="now"){const rows=g.rows;h+=`<div class="rhteams">${rows.map(z=>{if(!isTeam(z.team))return `<div class="rht ph"><b>${esc(ph(z.team)||z.team)}</b></div>`;const I=INFO[z.team]||{},nk=(squad(z.team).n||I.nick||"").replace(/^The\s+/i,""),tot=String(z.total??"").trim();return `<button class="rht" data-tm="${esc(z.team)}">${FL(z.team)}<b>${esc(NM(z.team))}</b><small>${esc([nk,I.rank?"#"+I.rank:""].filter(Boolean).join(" · "))}</small>${tot!==""?`<em>${esc(tot)} ${esc(T("rcPts"))}</em>`:""}</button>`}).join("")}</div>`}
-    if(g&&st=="now"&&u)h+=`</div>`}
+    /* on the water: leaderboard-shaped list at once (tk order / group), live data replaces it – no team tiles */
+    if(g&&st=="now")h+=`<div id="rlb" data-k="${esc(raceKey(x))}">${lbSeed(x,g)}</div>`}
   let BTN="";{const fc=at(x)>nowMs()-36e5*12&&at(x)-nowMs()<15*864e5;const TRK0=u&&(!PRE||st=="now"||at(x)-nowMs()<=30*6e4);const CAPB=PRE?capBar('data-lvx="1"',TRK0?'data-trkin="1"':null):"",UPC=PRE&&st!="now";BTN=(UPC?"<!--STD-->":CAPB)+`<div class="rcbtns${PRE?" rcg":""}">${!PRE&&TRK0?`<button class="rcb trk2" data-trkin="1">${ICTR}<b>${esc(T("trkReplayS"))}</b></button>`:""}${st=="done"?`<button class="rcb rrep itvb${itvOf(raceKey(x)).length?"":" inc"}"${itvOf(raceKey(x)).length?` data-itv="${esc(raceKey(x))}"`:" disabled aria-disabled=\"true\""}>${svg(ICITV)}<b>${esc(ITVL[lang]||ITVL.en)}</b>${itvOf(raceKey(x)).length?`<span class="rra">›</span>`:""}</button>`:""}${st=="done"?`<button class="rcb rrep${REPS[raceKey(x)]?"":" inc"}"${REPS[raceKey(x)]?` data-rrep="${esc(raceKey(x))}"`:" disabled aria-disabled=\"true\""}>${svg('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')}<b>Race Report</b>${REPS[raceKey(x)]?`<span class="rra">›</span>`:`<i class="rrinc">${esc(RINC[lang]||RINC.en)}</i>`}</button>`:fc?`<button class="rcb fc2" data-wxo="1">${svg('<path d="M3 8h10.5a3 3 0 1 0-3-3"/><path d="M3 12h15.5a3 3 0 1 1-3 3"/><path d="M3 16h7"/>')}<b>${esc(T("fcBtn"))}</b></button>`:""}${PRE?`<button class="rcb" data-go="round-${esc(x.rid)}">${svg('<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5z"/><path d="M9 7.5h3v9H9M12 12h3"/>')}<b>${esc(T("bracket"))}</b></button>`:""}</div>${UPC?CAPB:""}${u?"":`<p class="warn">${esc(T("trkNone"))}</p>`}`;}
   const LIVE=st=="now";
   if(LIVE){const rx=rxlSlot(x,st);h+=(rx?`<div id="rxm" data-k="${esc(raceKey(x))}"></div>`:"")+tkSlot(x,st,true)+rx}
@@ -2932,13 +2931,29 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   d.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{sel=null;jump=true;go(e.currentTarget.dataset.go)});
   const lx=d.querySelector("[data-lvx]");if(lx)lx.onclick=()=>openLive(x);
   const hv=d.querySelector("[data-hlv]");if(hv)hv.onclick=()=>hlPlay(hv);
-  if(d.querySelector("#rlb"))lbRun(x);
+  if(d.querySelector("#rlb")){lbRun(x);lbTk(x)}
   if(d.querySelector("#rtk"))tkRun(x);
   pgShow(d)}
 /* live leaderboard on the page of a race that is on the water: Georacing live feed (rank, leg, speed, distance)
    every 3 s while the page is open; the team tiles stay as fallback until tracking data arrives */
 const LBT={en:["Live leaderboard","Live tracking · unofficial, results may still change"],de:["Live-Leaderboard","Live-Tracking · inoffiziell, Ergebnis kann sich noch ändern"],fr:["Classement en direct","Suivi en direct · non officiel, le résultat peut encore changer"],es:["Clasificación en vivo","Seguimiento en vivo · no oficial, el resultado aún puede cambiar"],pt:["Classificação ao vivo","Rastreamento ao vivo · não oficial, o resultado ainda pode mudar"],it:["Classifica live","Tracking live · non ufficiale, il risultato può ancora cambiare"],zh:["实时排名","实时追踪 · 非官方，结果仍可能变化"],ar:["الترتيب المباشر","تتبع مباشر · غير رسمي، قد تتغير النتيجة"],hi:["लाइव लीडरबोर्ड","लाइव ट्रैकिंग · अनौपचारिक, नतीजा अभी बदल सकता है"],bn:["লাইভ লিডারবোর্ড","লাইভ ট্র্যাকিং · অনানুষ্ঠানিক, ফল এখনও বদলাতে পারে"],ur:["لائیو لیڈر بورڈ","لائیو ٹریکنگ · غیر سرکاری، نتیجہ ابھی بدل سکتا ہے"],id:["Klasemen langsung","Pelacakan langsung · tidak resmi, hasil masih bisa berubah"],ms:["Kedudukan langsung","Penjejakan langsung · tidak rasmi, keputusan masih boleh berubah"],ja:["ライブ順位","ライブトラッキング · 非公式、結果は変わる可能性あり"],th:["อันดับสด","ติดตามสด · ไม่เป็นทางการ ผลอาจยังเปลี่ยน"],hu:["Élő állás","Élő követés · nem hivatalos, az eredmény még változhat"],cs:["Živé pořadí","Živé sledování · neoficiální, výsledek se může ještě změnit"],uk:["Живий рейтинг","Живе відстеження · неофіційно, результат ще може змінитися"],pl:["Klasyfikacja na żywo","Śledzenie na żywo · nieoficjalnie, wynik może się jeszcze zmienić"]};
 let LBK=0;
+/* live race page before/without live data: same leaderboard look, order from the last mark rounding (tk/) or the group */
+function lbRows(x,codes,info){const L=LBT[lang]||LBT.en;return `<div class="lbh"><b><i class="ldot"></i>${esc(L[0])}</b><small></small></div><div class="grp lbl">${codes.map(c=>{const o=info&&info[c]||{};return `<button class="lbr" data-tm="${esc(c)}"><span class="rcp${o.r?" p"+o.r:""}">${o.r||"–"}</span>${FL(c)}<span class="lbn"><b>${esc(NM(c))}</b><small>${esc(o.s||"")}</small></span><span class="lbv">${o.g?`<em>${esc(o.g)}</em>`:""}</span></button>`}).join("")}</div><p class="lbn2">${esc(L[1])}</p>`}
+function lbSeed(x,g){return lbRows(x,g.rows.map(z=>z.team).filter(isTeam),null)}
+let LBTK=0;
+async function lbTk(x){const tok=++LBTK,k=raceKey(x),box=()=>{const b=document.getElementById("rlb");return tok==LBTK&&b&&b.isConnected&&b.dataset.k==k&&b.dataset.live!="1"?b:null};
+  const run=async()=>{if(!box())return;let d=null;try{d=await geoJ(`tk/${k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`)}catch(e){}
+    const b=box();if(!b)return;const M=(d&&d.m||[]).filter(m=>m.r!="start"&&m.t&&m.t.length),m=M[M.length-1];
+    if(m){const W=TKR[lang]||TKR.en,q=/(mark|gate)\s*(\d+)/i.exec(m.n||""),mn=m.r=="finish"?W.fi:q?`${q[1].toLowerCase()=="gate"?W.gt:W.mk} ${q[2]}`:String(m.n||""),t0=Date.parse(m.t[0][1]);
+      const r=RAWD.rounds.find(y=>y.id==x.rid),g=r&&r.groups.find(y=>y.id==x.g),all=g?g.rows.map(z=>z.team).filter(isTeam):[];const ord=[...m.t.map(z=>z[0]),...all.filter(c=>!m.t.some(z=>z[0]==c))],info={};
+      m.t.forEach(([c,t],i)=>{const s2=(Date.parse(t)-t0)/1e3;info[c]={r:i+1,s:mn,g:i?`+${s2<60?new Intl.NumberFormat(LOC(),{minimumFractionDigits:1,maximumFractionDigits:1}).format(s2)+" s":Math.floor(s2/60)+":"+String(Math.round(s2%60)).padStart(2,"0")}`:""}});
+      b.innerHTML=lbRows(x,ord,info);b.querySelectorAll("[data-tm]").forEach(e=>e.onclick=()=>{if(isTeam(e.dataset.tm))openTeam(e.dataset.tm)})}
+    setTimeout(run,6e4)};
+  run()}
+/* tracking links: a PWA can stay open for hours – reload tracking.json so races created later in Georacing get their live data */
+async function trkRefresh(){if(document.hidden)return;try{const r=await fetch("tracking.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(j&&typeof j=="object"&&JSON.stringify(j)!==JSON.stringify(TRK)){TRK=j;try{render(true);pgRefresh()}catch(e){}}}catch(e){}}
+setInterval(trkRefresh,12e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)trkRefresh()});
 async function lbRun(x){const tok=++LBK,u=trkUrl(x);let ev,rc;try{const q=new URL(u).searchParams;ev=q.get("event");rc=q.get("race")}catch(e){return}if(!ev||!rc)return;
   const box=()=>{const b=document.getElementById("rlb");return tok==LBK&&b&&b.isConnected&&b.dataset.k==raceKey(x)?b:null};
   let all=null;try{all=await geoJ(`trk/${rc}.json?t=${Math.floor(Date.now()/6e4)}`)}catch(e){}if(!all||!(all.actors||[]).length||!box())return;
@@ -2950,7 +2965,7 @@ async function lbRun(x){const tok=++LBK,u=trkUrl(x);let ev,rc;try{const q=new UR
   const render=()=>{const b=box();if(!b||!P.size)return;
     const rows=[...ACT].map(([id,code])=>({id,code,p:P.get(id),f:fin.get(id)})).sort((a,c)=>(a.f||Infinity)-(c.f||Infinity)||((a.p&&a.p.r)||99)-((c.p&&c.p.r)||99)||((c.p&&c.p.d)||0)-((a.p&&a.p.d)||0));
     const lead=rows[0]&&rows[0].p,ts=Math.max(...[...P.values()].map(p=>p.t||0));
-    b.innerHTML=`<div class="lbh"><b><i class="ldot"></i>${esc(L[0])}</b><small>${ts?esc(rioClock(ts)):""}</small></div><div class="grp lbl">${rows.map((o,i)=>{const p=o.p,leg=p&&p.cl!=null&&p.cl!=255&&p.cl>0?p.cl:null;
+    b.dataset.live="1";b.innerHTML=`<div class="lbh"><b><i class="ldot"></i>${esc(L[0])}</b><small>${ts?esc(rioClock(ts)):""}</small></div><div class="grp lbl">${rows.map((o,i)=>{const p=o.p,leg=p&&p.cl!=null&&p.cl!=255&&p.cl>0?p.cl:null;
       const gt=p&&+p.gap_t,gap=!o.f&&i&&p?(gt>0?`+${gt>=60?mmss(gt*1e3):gt+" s"}`:lead&&lead.d!=null&&p.d!=null?`−${Math.max(0,Math.round(lead.d-p.d))} m`:""):"";
       return `<button class="lbr" data-tm="${esc(o.code)}"><span class="rcp p${i+1}">${o.f||p&&p.r?i+1:"–"}</span>${FL(o.code)}<span class="lbn"><b>${esc(NM(o.code))}</b><small>${o.f?`✓ ${esc(T("done"))} · ${mmss(o.f-S0)}`:leg?`${esc(T("tkLeg"))} ${leg}/${legs||"?"}`:""}</small></span><span class="lbv">${gap?`<em>${gap}</em>`:""}${o.f?"":`<b>${kn(p&&p.s)}</b><small>${esc(uW())}</small>`}</span></button>`}).join("")}</div><p class="lbn2">${esc(L[1])}</p>`;
     b.querySelectorAll("[data-tm]").forEach(e=>e.onclick=()=>{if(isTeam(e.dataset.tm))openTeam(e.dataset.tm)})};
