@@ -84,6 +84,14 @@ List of 28 Nov done in 2.16 (29 Nov) except the items below.
 - **Nicknames (11)**: KOR is "Red Fury" (roster + SSL qualifier reports); Japan has no roster nickname – official race reports call them the "Rising Sun" team, so `teaminfo.json` JPN.nick = "Rising Sun". Hansi's earlier screenshot of all nicknames is not in the repo → ask him to resend it and compare every nickname.
 - **Glossary long texts (9)**: detail page shows the short definition, the Sailing School paragraphs that use the term (all 19 languages), related terms and a picture/diagram. An extra long text field `x` exists so far only for `golden-day` (all 19 languages); 44 of 95 terms are not used in any lesson and show only the short definition → write `x` for those (all languages).
 - **Jerseys (17)**: `JERS` in app.js = vector jerseys for the 24 teams with RAID portraits (drawn after `img/` crew photos). The 16 teams entering later (ARG AUS BRA CAN DEN ESP FRA GBR GER ITA NED NZL POL SUI SWE USA) still get the flag shirt → draw theirs as soon as their RAID portraits arrive.
+- **List of 28 Nov evening (Hansi, not built yet):**
+  1. Sailor page: the jersey (`.s3jer`, z-index 2) slides over the sticky page header/buttons when scrolling up (screenshot: shirt on top of ☆ ‹ › buttons) → keep it below the header.
+  2. Jerseys must match the Rio jerseys on the RAID portraits EXACTLY – highest accuracy (patterns, panels, sleeves, collars, trims, colours sampled from the photos), team by team, checked side by side with the photos.
+  3. Photo zoom (`photoZoom`): the system/back button must close the enlarged photo; today it navigates the page behind while the photo stays open.
+  4. Home: thin divider (like `.sec.dv`) above News and above Explore.
+  5. Matchboard: pinch-zoomable for a better overview.
+  6. Teams tab: 'Sort' and its buttons left-aligned and spanning the full width.
+  7. Race page: Race Report and Replay (tracking) side by side in boxes again, as before 2.16 (the `capBar` change put tracking in its own bar).
 - **Panini cards (idea, check first):** QR code on a sailor's card → stored locally like favourites → gold 'collected' sticker on the sailor page. Open: do cards with QR codes exist, OK from Panini.
 
 ## UI behaviour notes (2.16)
