@@ -116,8 +116,11 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - Home countdown banner: 'Next race' + status pill left-aligned on the left again, timer right.
 - Upcoming race page: compact countdown (32 px), no team tiles (kept only while racing for the live leaderboard), Forecast/Matchboard as small tiles (46 px), then the group table + 'what it takes' (`<!--STD-->` marker → `.rcstd`); before any result the plain team list (`rcTeams`).
 
+- Sailors of the Day design variants (preview, off by default; `?sv=a|b|c`, LS `sv`, `?sv=` resets; code `sotdHomeV`, strings `SDVT` only en/de so far): A = today only, dashed placeholder ring per race still to come (`sdvPend`), previous day behind one stacked-avatar tile; B = day chips (Today selected on race days, empty-state card until the first race is done, `SDVB`); C = one band, each day starts with a calendar tile (`sdvCal`, today gold), placeholder for the first race. Stories run over `SDVL`. Waiting for Hansi's pick → translate `SDVT` into all 19 languages, make it the default, delete the other two.
+
 ## Open items (waiting for Hansi)
 - Sailor page hero: pick variant A (kit hero), B (giant number) or C (collector card) – see 2.18 notes.
+- Sailors of the Day on Home: pick variant A, B or C – see 2.19 notes.
 - External review of 29 Nov (doc "SSL Gold Cup App – externes Review", claude.ai artifact XQZba9dsXw6cqd6WW6GJDg), waiting for Hansi's OK: (1) load profiles.json lazily (370 KB, loaded at every start, only needed on sailor views); (2) drop `maximum-scale=1, user-scalable=no` from the viewport (blocks zoom on Android); (3) dark mode: brighten dimmed eliminated teams (#5f7195, 3.1:1) and darken the green chip; (4) keep 'Race Report' English in all languages or translate; plus after the event: minify/split app.js per language, split into ES modules, consolidate app.css, one shared schedule source, bump actions to Node 24 majors, cap the SW data cache. r16 D1 (27 Nov) has no tk/crs data at Georacing (backfill returned nothing).
 - OneSignal App ID (+ secret `ONESIGNAL_REST_KEY`) → push notifications go live.
 - Feedback: Google Form link (prefilled link with entry IDs) from Hansi → in-app "Wunsch melden".

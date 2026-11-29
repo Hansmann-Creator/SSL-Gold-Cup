@@ -1683,15 +1683,49 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 function sotdSets(){const td=today(),D0=((SOTD&&SOTD.days)||[]).filter(x=>x&&x.it&&x.it.length&&x.d<=td).sort((a,b)=>a.d<b.d?1:-1),tdE=D0.find(x=>x.d==td),prev=D0.find(x=>x.d<td),fin=SCH.some(x=>x.d==td&&raceDone(x));
   if(tdE&&(fin||!prev))return{main:tdE,y:prev||null,mode:"today"};if(prev)return{main:prev,y:null,mode:"yest"};return null}
 function sotdItems(d){return (d.it||[]).map(o=>{let p=null;try{const sq=squad(o.c),b=tok(o.n);p=sq.ppl.find(x=>String(x.no)==String(o.no)&&tok(x.name).some(w=>b.includes(w)))||sq.ppl.find(x=>{const a=tok(x.name);return b.filter(w=>a.includes(w)).length>=Math.min(2,b.length)})||null}catch(e){}return Object.assign({},o,{p,d:d.d})}).filter(o=>INFO[o.c])}
-function sotdList(){const S0=sotdSets();if(!S0)return[];return [...sotdItems(S0.main),...(S0.y?sotdItems(S0.y):[])]}
+function sotdList(){if(SDV&&SDVL)return SDVL;const S0=sotdSets();if(!S0)return[];return [...sotdItems(S0.main),...(S0.y?sotdItems(S0.y):[])]}
 function sotdRound(){const R=((SOTD&&SOTD.rounds)||[]).filter(x=>x&&x.it&&x.it.length&&rnd(x.r));return R[R.length-1]||null}
 function sotdLbl(d){return T("sotdT")}
 const sotdDt=d=>d==today()?"":wday(d);
 function sotRing(it,i,sn){return `<button type="button" class="sot${sn.includes(it.d+"|"+it.c+"|"+it.no)?" seen":""}" data-sotd="${i}" role="listitem"><span class="sotr"><span class="sota">${it.p&&it.p.img?`<img src="${esc(it.p.img)}" alt="" loading="lazy">`:`<b>${esc(ini(it.n))}</b>`}</span><span class="sotf">${FL(it.c)}</span></span><b class="sotn">${esc(surname(it.p?it.p.name:it.n))}</b><small>${esc(L10(it.h))}</small></button>`}
-function sotdHome(){const S0=sotdSets();let h="";const sn=LS.get("sotdK",[]);
+/* ---------- Sailors of the Day – design variants (preview, LS sv = a | b | c, URL ?sv=) ---------- */
+var SDV=LS.get("sv","");try{const q=new URLSearchParams(location.search).get("sv");if(q!=null){SDV=/^[abc]$/.test(q)?q:"";LS.set("sv",SDV)}}catch(e){}
+var SDVL=null,SDVB=null;
+const SDVT={en:{today:"Today",after:"after the race",none:"No sailors yet today – the first appear right after the first race.",first:"First race",prevD:"Previous day",soon:"after each race"},
+ de:{today:"Heute",after:"nach dem Rennen",none:"Heute noch keine Segler – die ersten erscheinen direkt nach dem ersten Rennen.",first:"Erstes Rennen",prevD:"Vortag",soon:"nach jedem Rennen"}};
+const sdvt=k=>(SDVT[lang]||SDVT.en)[k]||SDVT.en[k];
+function sdvDays(){const td=today();return((SOTD&&SOTD.days)||[]).filter(x=>x&&x.it&&x.it.length&&x.d<=td).sort((a,b)=>a.d<b.d?1:-1)}
+function sdvCal(d,on){let w="",n="",m="";try{const D1=new Date(d+"T12:00:00-03:00");w=D1.toLocaleDateString(LOC(),{weekday:"short",timeZone:"America/Sao_Paulo"});n=D1.toLocaleDateString(LOC(),{day:"numeric",timeZone:"America/Sao_Paulo"});m=D1.toLocaleDateString(LOC(),{month:"short",timeZone:"America/Sao_Paulo"})}catch(e){}
+  return `<div class="svcal${on?" on":""}" aria-hidden="true"><small>${esc(on?sdvt("today"):w)}</small><b>${esc(n)}</b><small>${esc(m)}</small></div>`}
+function sdvPend(x){return `<div class="sot svp" role="listitem"><span class="sotr"><span class="sota"><b>${esc(x.ap?"~"+x.t:x.t)}</b></span></span><b class="sotn">${esc(T("group"))} ${esc(x.g)}</b><small>${esc(sdvt("after"))}</small></div>`}
+function sotdHomeV(){const td=today(),sn=LS.get("sotdK",[]),D0=sdvDays(),tdE=D0.find(x=>x.d==td),prev=D0.find(x=>x.d<td),races=SCH.filter(x=>x.d==td).sort((a,b)=>at(a)-at(b));
+  const A=tdE?sotdItems(tdE):[],P=prev?sotdItems(prev):[],done=new Set(A.map(o=>o.k)),pend=races.filter(x=>!raceDone(x)&&!done.has(raceKey(x)));let h="";
+  if(SDV=="a"){/* today only; placeholders for the races still to come; previous day behind one tile */
+    if(!races.length&&!A.length){if(!P.length)return"";SDVL=P;return `<h3 class="sec dv sotdh">${esc(T("sotdT"))} <span>${esc(wday(prev.d))}</span></h3><div class="sotd" role="list">${P.map((it,i)=>sotRing(it,i,sn)).join("")}</div>`}
+    SDVL=[...A,...P];
+    h=`<h3 class="sec dv sotdh">${esc(T("sotdT"))}</h3><div class="sotd sva" role="list">${A.map((it,i)=>sotRing(it,i,sn)).join("")}${pend.map(sdvPend).join("")}${P.length?`<button type="button" class="sot svprev" data-sotd="${A.length}" role="listitem"><span class="svst">${P.slice(0,3).map(it=>`<i>${it.p&&it.p.img?`<img src="${esc(it.p.img)}" alt="" loading="lazy">`:esc(ini(it.n))}</i>`).join("")}</span><b class="sotn">${esc(wday(prev.d))}</b><small>${esc(sdvt("prevD"))} ›</small></button>`:""}</div>`;return h}
+  if(SDV=="b"){/* day chips: today selected on race days, empty state until the first race is done */
+    const dates=[...new Set([...(races.length?[td]:[]),...D0.map(x=>x.d)])].sort().reverse().slice(0,4).reverse();if(!dates.length)return"";
+    if(!SDVB||!dates.includes(SDVB))SDVB=dates.includes(td)?td:dates[dates.length-1];const E=D0.find(x=>x.d==SDVB),L=E?sotdItems(E):[];SDVL=L;
+    h=`<h3 class="sec dv sotdh">${esc(T("sotdT"))}</h3><div class="svchips" role="tablist">${dates.map(d=>`<button type="button" role="tab" class="svch${d==SDVB?" on":""}" aria-selected="${d==SDVB}" data-svd="${d}">${esc(d==td?sdvt("today"):wday(d))}</button>`).join("")}</div>`;
+    if(L.length)h+=`<div class="sotd" role="list">${L.map((it,i)=>sotRing(it,i,sn)).join("")}</div>`;
+    else{const nx=pend[0];h+=`<div class="svempty"><div class="svei" aria-hidden="true">★</div><div><b>${esc(sdvt("none"))}</b>${nx?`<small>${esc(sdvt("first"))}: ${esc(T("group"))} ${esc(nx.g)} · ${esc(nx.ap?"~"+nx.t:nx.t)}</small>`:""}${prev?`<button type="button" class="sdgo" data-svd="${prev.d}">${esc(wday(prev.d))} ›</button>`:""}</div></div>`}
+    return h}
+  if(SDV=="c"){/* one band, every day starts with a calendar tile; today's tile first, with a placeholder until its first sailor */
+    SDVL=[...A,...P];if(!A.length&&!P.length)return"";
+    h=`<h3 class="sec dv sotdh">${esc(T("sotdT"))}</h3><div class="sotd sdc" role="list">`;
+    if(races.length||A.length){h+=sdvCal(td,true)+A.map((it,i)=>sotRing(it,i,sn)).join("");if(!A.length&&pend.length)h+=sdvPend(pend[0])}
+    if(P.length)h+=sdvCal(prev.d,false)+P.map((it,i)=>sotRing(it,A.length+i,sn)).join("");
+    return h+`</div>`}
+  return ""}
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-svd]");if(!b)return;e.preventDefault();SDVB=b.dataset.svd;const y=scrollY;render(true);scrollTo(0,y)});
+function sotdHomeR(){let h="";
+  const R=sotdRound();if(R){const L=sotdItems({d:"",it:R.it});if(L.length)h+=`<div class="sotr2"><div class="sotrh"><b>${esc(T("sotdR"))}</b><span>${esc(RNm(rnd(R.r)))}</span></div>${L.map((it,i)=>`<button type="button" class="sorw" data-sotr="${i}"><span class="sora">${it.p&&it.p.img?`<img src="${esc(it.p.img)}" alt="" loading="lazy">`:`<b>${esc(ini(it.n))}</b>`}</span><span class="sorn"><b>${esc(it.p?it.p.name:it.n)}</b><small>${FL(it.c)} ${esc(NM(it.c))} · ${esc(L10(it.h))}</small><span class="sost">${it.st&&it.st.p!=null?`<i>${esc(it.st.p)} ${esc(T("pts"))}</i>`:""}${it.st&&it.st.w!=null?`<i>${esc(T("stW")(it.st.w))}</i>`:""}${it.st&&it.st.g?`<i class="up">${esc(T("stG")(it.st.g))}</i>`:""}</span></span><em aria-hidden="true">›</em></button>`).join("")}</div>`}
+  return h}
+function sotdHome(){if(SDV){let h=sotdHomeV();const x=sotdHomeR();if(x)h+=x;return h}SDVL=null;const S0=sotdSets();let h="";const sn=LS.get("sotdK",[]);
   if(S0){const A=sotdItems(S0.main),B=S0.y?sotdItems(S0.y):[];if(A.length){const td=today();
     h+=`<h3 class="sec dv sotdh${S0.mode=="yest"?" yd":""}">${esc(sotdLbl(S0.main.d))}${sotdDt(S0.main.d)?` <span>${esc(sotdDt(S0.main.d))}</span>`:""}</h3><div class="sotd${S0.mode=="yest"?" yd":""}" role="list">${A.map((it,i)=>sotRing(it,i,sn)).join("")}${B.length?`<div class="sotdv" aria-hidden="true"><span>${esc(wday(S0.y.d))}</span></div>${B.map((it,i)=>sotRing(it,A.length+i,sn).replace('class="sot','class="sot old')).join("")}`:""}</div>`}}
-  const R=sotdRound();if(R){const L=sotdItems({d:"",it:R.it});if(L.length)h+=`<div class="sotr2"><div class="sotrh"><b>${esc(T("sotdR"))}</b><span>${esc(RNm(rnd(R.r)))}</span></div>${L.map((it,i)=>`<button type="button" class="sorw" data-sotr="${i}"><span class="sora">${it.p&&it.p.img?`<img src="${esc(it.p.img)}" alt="" loading="lazy">`:`<b>${esc(ini(it.n))}</b>`}</span><span class="sorn"><b>${esc(it.p?it.p.name:it.n)}</b><small>${FL(it.c)} ${esc(NM(it.c))} · ${esc(L10(it.h))}</small><span class="sost">${it.st&&it.st.p!=null?`<i>${esc(it.st.p)} ${esc(T("pts"))}</i>`:""}${it.st&&it.st.w!=null?`<i>${esc(T("stW")(it.st.w))}</i>`:""}${it.st&&it.st.g?`<i class="up">${esc(T("stG")(it.st.g))}</i>`:""}</span></span><em aria-hidden="true">›</em></button>`).join("")}</div>`}
+  {const x=sotdHomeR();if(x)h+=x}
   return h}
 function sotdOpen(i,mode){const R=mode=="round"?sotdRound():null,L=R?sotdItems({d:"",it:R.it}):sotdList();if(!L.length)return;let k=Math.max(0,Math.min(L.length-1,i)),closed=false;
   const v=document.createElement("div");v.className="sotv";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",R?T("sotdR"):T("sotdT"));document.body.appendChild(v);document.documentElement.classList.add("sotvon");
