@@ -1,0 +1,16 @@
+name: probe teamsites
+on:
+  push:
+    branches: [probe-ts]
+permissions:
+  contents: write
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/probe2/probe.py
+      - run: |
+          cd /tmp/out && git init -q && git checkout -q -b ts-out && git add . && git -c user.name=bot -c user.email=bot@x commit -qm out
+          git push -f -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ts-out
