@@ -2855,3 +2855,14 @@ dialog.tmd:not(.full)>.tb{padding-bottom:calc(16px + env(safe-area-inset-bottom)
 .ig .igapp img{width:68px;height:68px}.ig .ighero h2{font-size:26px;margin-top:10px}.ig .ighero{margin-bottom:10px}
 .inst .ipath{display:block;margin-top:7px;font-style:normal;font-size:14px;font-weight:700;line-height:1.35}
 .inst .ipath small{display:block;font-size:11.5px;font-weight:500;opacity:.65;margin-bottom:1px}
+.dwrap.dfin .dcard.dsel{animation:dfin .26s ease-out}
+@keyframes dfin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* share card ~12 % larger (Hansi 30 Nov) */
+.xsh{padding:17px 18px;gap:16px;border-radius:24px}
+.xsh b{font-size:19px}.xsh small{font-size:14px}
+.xsh .xi{transform:scale(1.12);margin-inline:3px}
+.xsh .xshq{width:54px;height:54px}
+/* the current race day (today, or the next race day) – subtle gold tint, the selection ring stays on top */
+.dchips button.now{background:color-mix(in srgb,var(--gold) 15%,var(--card));border-color:color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
+.dchips button.now b{color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.dchips button.on.now{background:color-mix(in srgb,var(--gold) 20%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 75%,transparent);border-color:color-mix(in srgb,var(--gold) 70%,transparent)}
