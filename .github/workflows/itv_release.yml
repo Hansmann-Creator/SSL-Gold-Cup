@@ -9,7 +9,7 @@ on:
     paths: ["itv/**.mp4"]
   workflow_dispatch:
   schedule:
-    - cron: "17 * 11,12 *"   # hourly catch-up in case a push did not trigger the upload
+    - cron: "17 * * 11,12 *"   # hourly catch-up in case a push did not trigger the upload
 
 permissions:
   contents: write

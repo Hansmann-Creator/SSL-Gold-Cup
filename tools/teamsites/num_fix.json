@@ -1,14 +1,32 @@
 {
  "_": "Checked 30 Nov against the captain's jerseys (contact sheet). num = where/which colour the sailor number goes on the official jersey; 'none' = official jersey shown without a number (captain's jersey has no chest number or is missing); 'svg' = keep the app's own drawn jersey (official picture already carries a number or no plain jersey exists).",
- "STD": {"cx": 0.497, "cy": 0.395, "h": 0.12},
- "OMA": {"col": "#ffffff"},
- "POL": {"col": "#ffffff"},
- "FRA": {"col": "#ffffff"},
- "PER": {"cx": 0.497, "cy": 0.395, "h": 0.12, "col": "#1d1d1b"},
- "URU": {"cx": 0.497, "cy": 0.395, "h": 0.12, "col": "#1d1d1b"},
+ "STD": {
+  "cx": 0.497,
+  "cy": 0.395,
+  "h": 0.12
+ },
+ "OMA": {
+  "col": "#ffffff"
+ },
+ "POL": {
+  "col": "#ffffff"
+ },
+ "FRA": {
+  "col": "#ffffff"
+ },
+ "PER": {
+  "cx": 0.497,
+  "cy": 0.395,
+  "h": 0.12,
+  "col": "#1d1d1b"
+ },
+ "URU": {
+  "cx": 0.497,
+  "cy": 0.395,
+  "h": 0.12,
+  "col": "#1d1d1b"
+ },
  "LTU": "none",
- "GRE": "none",
- "SEY": "none",
  "MYA": "svg",
  "COL": "svg",
  "SGP": "svg"

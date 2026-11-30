@@ -83,9 +83,11 @@ def team(code, local):
     s = open(f"{local}/{code}.html", encoding="utf-8").read() if local else get(f"https://{code.lower()}.sslgoldcup.com/")
     if not s: return None
     T = {"url": f"https://{code.lower()}.sslgoldcup.com/"}
-    lg = re.search(r'class="custom-logo-link"[^>]*>\s*<img[^>]+src="([^"]+)"', s)
+    # team emblem = first picture of the 'The Captain' block (images-infos); the header 'custom-logo' is the SSL47 sail graphic
+    ib = re.search(r'images-infos[^>]*>\s*<img[^>]+src="([^"]+)"', s)
+    lg = ib if ib and "front" not in ib.group(1) else None
     if lg and not local:
-        im = img_open(full(lg.group(1)))
+        im = img_open(full(lg.group(1))) or img_open(lg.group(1))
         if im:
             T["logo"] = "img/ts/" + code + "-logo.webp"; T["logo_wh"] = save(im, T["logo"], h=420)
     # shop slider of the team site
@@ -93,9 +95,10 @@ def team(code, local):
     for m in re.finditer(r'ssl-shop-product.*?url\(([^)]+)\).*?ssl-product-title[^>]*>([^<]*)<.*?ssl-product-price[^>]*>([^<]*)<.*?href="([^"]*)"', s, re.S):
         prods.append({"img": H.unescape(m.group(1)).strip("'\""), "t": txt(m.group(2)), "p": txt(m.group(3)), "u": m.group(4)})
     T["shop"] = prods
-    jm = next((p for p in prods if re.search(r"\bmen jersey\b", p["t"], re.I) and "women" not in p["t"].lower()), None) \
-        or next((p for p in prods if re.search(r"women jersey", p["t"], re.I)), None)
-    jc = next((p for p in prods if re.search(r"captain", p["t"], re.I)), None)
+    jm = next((p for p in prods if re.search(r"\bmen'?s? (?:jersey|shirt)", p["t"], re.I) and "women" not in p["t"].lower()), None) \
+        or next((p for p in prods if re.search(r"women'?s? (?:jersey|shirt)", p["t"], re.I)), None) \
+        or next((p for p in prods if re.search(r"jersey|shirt", p["t"], re.I) and not re.search(r"captain", p["t"], re.I)), None)
+    jc = next((p for p in prods if re.search(r"captain", p["t"], re.I) and re.search(r"jersey|shirt", p["t"], re.I)), None)
     info = re.findall(r'class="d-block img-info img-sm" src="([^"]+)"', s)
     cpt_u = full(jc["img"]) if jc else next((u for u in info if "cpt" in u.lower()), None)
     if jm and not local:

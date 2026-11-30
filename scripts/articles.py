@@ -181,7 +181,10 @@ def main():
     for a in A["a"].values():
         for x in a.get("img", []): cache[x["o"]] = {"s": x["s"], "wh": x.get("wh")}
     now = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    t0 = time.time()
     for i, x in enumerate(L):
+        if time.time() - t0 > 420:                              # stay inside the job timeout; the next run continues
+            print("time budget reached at", i); break
         slug = x["u"].rstrip("/").split("/")[-1]
         # only articles of the Rio Final Series
         if "ssl-gold-cup-finals-2026" not in x["cls"] and "sslgoldcup2026" not in x["cls"]: continue
