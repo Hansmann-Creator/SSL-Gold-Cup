@@ -1,0 +1,11 @@
+name: tmp release playback check
+on: workflow_dispatch
+jobs:
+  t:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          U=https://github.com/Hansmann-Creator/SSL-Gold-Cup/releases/download/itv-media/261128_CHI_R-ROBLES.mp4
+          curl -sIL -r 0-1023 "$U" | grep -i -E "^HTTP|content-type|content-range|accept-ranges|access-control|location" | cut -c1-120
+          curl -sL -r 0-1023 -o /tmp/a "$U"; wc -c /tmp/a; head -c 12 /tmp/a | od -c | head -2
+          curl -sL -o /dev/null -w "full: %{http_code} %{size_download} bytes %{time_total}s\n" "$U"
