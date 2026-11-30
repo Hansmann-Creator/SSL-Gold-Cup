@@ -48,6 +48,9 @@ jobs:
         run: |
           V=$(cat index.html config.js app.js app.css sw.js manifest.webmanifest teaminfo.json people.json roster.json | sha256sum | cut -c1-12)
           echo "{\"v\":\"$V\"}" > version.json && cat version.json
+          # content stamps: the app polls this tiny file and fetches the big data files only when they changed
+          h(){ [ -f "$1" ] && sha256sum "$1" | cut -c1-10 || echo ""; }
+          echo "{\"r\":\"$(h reports.json)\",\"n\":\"$(h news.json)\",\"i\":\"$(h itv.json)\",\"s\":\"$(h sotd.json)\"}" > stamp.json && cat stamp.json
           # versioned asset URLs, so an update is never served from a stale CDN/browser cache
           sed -i "s#src=\"app.js\"#src=\"app.js?v=$V\"#; s#href=\"app.css\"#href=\"app.css?v=$V\"#; s#<meta name=\"app-ver\" content=\"\">#<meta name=\"app-ver\" content=\"$V\">#" index.html
           grep -c "app.js?v=$V" index.html

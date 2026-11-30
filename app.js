@@ -1622,8 +1622,8 @@ function jerSvg(code,no,id){const J=JERS2[code],i=(iso(code)||"").toLowerCase();
 
 /* ---------- 2.15: golden day, more sections, how-it-works, matchboard lines, sailors of the day ---------- */
 /* post-race interviews (9:16, re-encoded 540p) per race key → bottom of the Race Report */
-var ITV=null;async function pullItv(){try{const r=await fetch("itv.json?t="+Math.floor(Date.now()/6e4),{cache:"no-cache"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(ITV);ITV=j;if(ch)try{render(true);pgRefresh()}catch(e){}}}catch(e){}}
-setTimeout(pullItv,300);setInterval(()=>{if(!document.hidden)pullItv()},3e5);
+var ITV=null;async function pullItv(h){try{const r=await fetch("itv.json"+(h?"?h="+h:"?t="+Math.floor(Date.now()/6e4)),{cache:h?"default":"no-cache"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(ITV);ITV=j;if(ch)try{render(true);pgRefresh()}catch(e){}}}catch(e){}}
+setTimeout(pullItv,300);setInterval(()=>{if(!document.hidden&&!STOK())pullItv()},3e5);
 const itvOf=k=>(ITV&&ITV.races&&ITV.races[k])||[];
 /* interview given by a sailor (team code + name tokens); prefers the race key of the Sailors-of-the-Day item */
 function itvFor(c,n,k){if(!ITV||!ITV.races)return null;const tk=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().split(/[^a-z]+/).filter(w=>w.length>2),A=tk(n);
@@ -1633,15 +1633,22 @@ const ICITV='<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 1
 const ITVL={en:"Interviews",de:"Interviews",fr:"Interviews",es:"Entrevistas",pt:"Entrevistas",it:"Interviste",zh:"赛后采访",ar:"مقابلات",hi:"इंटरव्यू",bn:"সাক্ষাৎকার",ur:"انٹرویوز",id:"Wawancara",ms:"Temu bual",ja:"インタビュー",th:"สัมภาษณ์",hu:"Interjúk",cs:"Rozhovory",uk:"Інтерв’ю",pl:"Wywiady"};
 /* Interviews overlay: one big 9:16 card per interview, swipe sideways when there are several; only one plays at a time */
 var IVSND=true;
+/* interview videos are served from the GitHub release 'itv-media' (does not count against the Pages bandwidth); asset name = path without 'itv/', '/' → '_'.
+   The copy on Pages stays as fallback: any error, or no data after 6 s, switches the video to it. */
+const ITVREL="https://github.com/Hansmann-Creator/SSL-Gold-Cup/releases/download/itv-media/";
+const itvRel=s=>/^itv\/.+\.mp4$/.test(s||"")?ITVREL+s.slice(4).replace(/\//g,"_"):s;
+function itvFb(v,again){const fb=v.dataset.fb;if(!fb||v.dataset.fbd)return;v.dataset.fbd=1;try{gcEvent("itv-fallback")}catch(e){}v.src=fb;v.load();if(again)again()}
 function itvSheet(x,only){if(!x)return;const L=only?[only]:itvOf(raceKey(x));if(!L.length)return;const r=rnd(x.rid),mm=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
   const PL=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>`,SND=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 8.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="ivx" d="M15 9l6 6M21 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const body=`<div class="ivw${L.length>1?" multi":""}">${L.map((v,i)=>`<figure class="ivc" data-i="${i}"><div class="ivv"><video src="${esc(v.s)}" poster="${esc(v.p||"")}" playsinline preload="metadata"></video><button type="button" class="ivpl" aria-label="Play">${PL}</button><button type="button" class="ivsn" aria-label="Sound">${SND}</button><div class="ivpr"><i></i></div></div><figcaption>${FL(v.c)}<span><b>${esc(v.n)}</b><small>${esc(NM(v.c))}${v.d?` · <bdi dir="ltr">${mm(v.d)}</bdi>`:""}</small></span>${L.length>1?`<em>${i+1}/${L.length}</em>`:""}</figcaption></figure>`).join("")}</div>`;
+  const body=`<div class="ivw${L.length>1?" multi":""}">${L.map((v,i)=>`<figure class="ivc" data-i="${i}"><div class="ivv"><video src="${esc(itvRel(v.s))}" data-fb="${esc(v.s)}" poster="${esc(v.p||"")}" playsinline preload="metadata"></video><button type="button" class="ivpl" aria-label="Play">${PL}</button><button type="button" class="ivsn" aria-label="Sound">${SND}</button><div class="ivpr"><i></i></div></div><figcaption>${FL(v.c)}<span><b>${esc(v.n)}</b><small>${esc(NM(v.c))}${v.d?` · <bdi dir="ltr">${mm(v.d)}</bdi>`:""}</small></span>${L.length>1?`<em>${i+1}/${L.length}</em>`:""}</figcaption></figure>`).join("")}</div>`;
   const d=sheetWrap(`${r?RNm(r):""} · ${x.rid=="f"||x.rid=="pf"?"":T("group")+" "+x.g+" · "}${T("race")} ${x.n}`,ITVL[lang]||ITVL.en,body);d.classList.add("ivsh");
   const W=d.querySelector(".ivw"),C=[...d.querySelectorAll(".ivc")],V=C.map(c=>c.querySelector("video"));let cur=-1,open=true;
   const ui=()=>C.forEach((c,i)=>{const v=V[i];c.classList.toggle("pl",!v.paused&&!v.ended);c.classList.toggle("mu",v.muted)});
   const go=i=>{if(!open)return;V.forEach((o,k)=>{if(k!==i&&!o.paused)o.pause()});const v=V[i];if(!v)return;cur=i;if(v.ended)v.currentTime=0;v.muted=!IVSND;
-    const p=v.play();if(p&&p.catch)p.catch(()=>{if(!open||cur!==i)return;v.muted=true;v.play().catch(()=>{}).finally(ui)});ui()};
+    const p=v.play();if(p&&p.catch)p.catch(()=>{if(!open||cur!==i)return;v.muted=true;v.play().catch(()=>{}).finally(ui)});ui();
+    if(!v.dataset.fbd)setTimeout(()=>{if(open&&cur===i&&v.readyState<1&&!v.error)itvFb(v,()=>go(i))},6000)};
   V.forEach((v,i)=>{["play","pause","ended","volumechange"].forEach(t=>v.addEventListener(t,ui));
+    v.addEventListener("error",()=>itvFb(v,()=>{if(open&&cur===i)go(i)}));
     v.addEventListener("timeupdate",()=>{const b=C[i].querySelector(".ivpr i");if(v.duration)b.style.transform=`scaleX(${v.currentTime/v.duration})`});
     v.addEventListener("click",()=>{if(v.paused)go(i);else v.pause()});
     C[i].querySelector(".ivpl").addEventListener("click",e=>{e.stopPropagation();go(i)});
@@ -1766,7 +1773,7 @@ function sotdOpen(i,mode){const R=mode=="round"?sotdRound():null,L=R?sotdItems({
   v.addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(dy>90&&Math.abs(dy)>Math.abs(dx)*1.3){close();return}if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)){const rt=document.documentElement.dir=="rtl";go((dx<0)!=rt?1:-1)}},{passive:true});
   paint(0);try{gcEvent(R?"sotr-open":"sotd-open")}catch(e){}}
 
-var SOTD=null;(async()=>{try{const r=await fetch("sotd.json?t="+Math.floor(Date.now()/3e5),{cache:"no-cache"});if(r.ok){SOTD=await r.json();if(typeof view!="undefined"&&view=="home")render(true)}}catch(e){}})();
+var SOTD=null;async function pullSotd(h){try{const r=await fetch("sotd.json"+(h?"?h="+h:"?t="+Math.floor(Date.now()/3e5)),{cache:h?"default":"no-cache"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(SOTD);SOTD=j;if(ch&&typeof view!="undefined"&&view=="home")render(true)}}catch(e){}}pullSotd();
 const ord=n=>ORD[lang](n);
 
 /* ---------- names & flags ---------- */
@@ -3517,8 +3524,8 @@ function openVideo(id){const v=VIDS.find(x=>x.id==id);if(!v)return;const d=$("#t
 const VENUE={lat:-22.9196,lng:-43.1700,q:"AXIA Marina da Glória, Av. Infante Dom Henrique, Rio de Janeiro"};
 const NWS={"en":"News","de":"News","fr":"Actualités","es":"Noticias","pt":"Notícias","zh":"新闻","ar":"الأخبار","hi":"समाचार","bn":"খবর","ur":"خبریں","id":"Berita","ms":"Berita","ja":"ニュース","th":"ข่าว","hu":"Hírek","cs":"Zprávy","uk":"Новини","pl":"Aktualności",it:"Notizie"},NSRC={"en":"Source: worldofsailors.com (Star Sailors League)","de":"Quelle: worldofsailors.com (Star Sailors League)","pt":"Fonte: worldofsailors.com (Star Sailors League)","es":"Fuente: worldofsailors.com (Star Sailors League)","fr":"Source : worldofsailors.com (Star Sailors League)",it:"Fonte: worldofsailors.com (Star Sailors League)","zh":"来源：worldofsailors.com（Star Sailors League）","ar":"المصدر: worldofsailors.com (Star Sailors League)","hi":"स्रोत: worldofsailors.com (Star Sailors League)","bn":"সূত্র: worldofsailors.com (Star Sailors League)","ur":"ماخذ: worldofsailors.com (Star Sailors League)","id":"Sumber: worldofsailors.com (Star Sailors League)","ms":"Sumber: worldofsailors.com (Star Sailors League)","ja":"出典：worldofsailors.com（Star Sailors League）","th":"ที่มา: worldofsailors.com (Star Sailors League)","hu":"Forrás: worldofsailors.com (Star Sailors League)","cs":"Zdroj: worldofsailors.com (Star Sailors League)","uk":"Джерело: worldofsailors.com (Star Sailors League)","pl":"Źródło: worldofsailors.com (Star Sailors League)"};
 /* news mirrored from worldofsailors.com (news.json, workflow news.yml) */
-var NEWS=null;async function pullNews(){try{const r=await fetch("news.json?t="+Math.floor(Date.now()/3e5),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(NEWS);NEWS=j;if(ch&&view=="home")try{render(true)}catch(e){}}}catch(e){}}
-pullNews();setInterval(()=>{if(!document.hidden)pullNews()},5*6e4);
+var NEWS=null;async function pullNews(h){try{const r=await fetch("news.json"+(h?"?h="+h:"?t="+Math.floor(Date.now()/3e5)),{cache:h?"default":"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(NEWS);NEWS=j;if(ch&&view=="home")try{render(true)}catch(e){}}}catch(e){}}
+pullNews();setInterval(()=>{if(!document.hidden&&!STOK())pullNews()},5*6e4);
 function newsHome(){const L=(NEWS&&NEWS.items||[]).slice(0,8);if(!L.length)return"";
   return `<h3 class="sec dv">${esc(NWS[lang]||NWS.en)}</h3><div class="newsr">${L.map((n,i)=>`<button class="newsc" data-news="${i}">${n.img?`<span class="nwi"><img src="${esc(n.img)}" alt="" loading="lazy"></span>`:""}<span class="nwt"><small>${esc(n.d||"")}</small><b>${esc(n.t)}</b></span></button>`).join("")}</div>`}
 function newsSheet(i){const n=NEWS&&NEWS.items&&NEWS.items[i];if(!n)return;
@@ -3527,8 +3534,8 @@ function newsSheet(i){const n=NEWS&&NEWS.items&&NEWS.items[i];if(!n)return;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-news]");if(b){e.preventDefault();newsSheet(+b.dataset.news)}});
 const RRS={"en":["Start","Race time","Winner","The full report for this race follows here."],"de":["Start","Renndauer","Sieger","Der ausführliche Bericht zu diesem Rennen folgt hier."],"fr":["Départ","Durée","Vainqueur","Le compte rendu complet de cette course suivra ici."],"es":["Salida","Duración","Ganador","El informe completo de esta regata llegará aquí."],"pt":["Largada","Duração","Vencedor","O relatório completo desta regata virá aqui."],"zh":["起航","比赛用时","获胜","本场比赛的完整报告稍后在此发布。"],"ar":["الانطلاق","مدة السباق","الفائز","سيُنشر التقرير الكامل لهذا السباق هنا."],"hi":["स्टार्ट","रेस समय","विजेता","इस रेस की पूरी रिपोर्ट जल्द यहाँ आएगी।"],"bn":["স্টার্ট","রেসের সময়","বিজয়ী","এই রেসের পূর্ণ রিপোর্ট শিগগিরই এখানে আসবে।"],"ur":["اسٹارٹ","ریس کا وقت","فاتح","اس ریس کی مکمل رپورٹ جلد یہاں آئے گی۔"],"id":["Start","Durasi","Pemenang","Laporan lengkap balapan ini segera hadir di sini."],"ms":["Mula","Tempoh","Pemenang","Laporan penuh perlumbaan ini akan menyusul di sini."],"ja":["スタート","レース時間","勝者","このレースの詳しいレポートはここに掲載予定です。"],"th":["ออกตัว","เวลาแข่ง","ผู้ชนะ","รายงานฉบับเต็มของการแข่งขันนี้จะตามมาที่นี่"],"hu":["Rajt","Futamidő","Győztes","A futam részletes beszámolója hamarosan itt lesz."],"cs":["Start","Délka závodu","Vítěz","Podrobná zpráva o tomto závodě bude brzy zde."],"uk":["Старт","Тривалість","Переможець","Повний звіт про цю гонку з’явиться тут."],"pl":["Start","Czas wyścigu","Zwycięzca","Pełny raport z tego wyścigu pojawi się tutaj."],it:["Partenza","Durata della regata","Vincitrice","Il resoconto completo di questa regata arriverà qui."]};
 /* race report (popup from the race page): reports.json {"r16|A|1":{"html":"…"}} + facts from timing.json and results */
-var REPS={};async function pullReps(){try{const r=await fetch("reports.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(REPS);REPS=j;if(ch)try{render(true);pgRefresh()}catch(e){}}}catch(e){}}
-pullReps();setInterval(()=>{if(!document.hidden)pullReps()},120000);
+var REPS={};async function pullReps(h){try{const r=await fetch("reports.json"+(h?"?h="+h:"?t="+Date.now()),{cache:h?"default":"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(REPS);REPS=j;if(ch)try{render(true);pgRefresh()}catch(e){}}}catch(e){}}
+pullReps();setInterval(()=>{if(!document.hidden&&!STOK())pullReps()},120000);
 function reportSheet(x){if(!x)return;const L=RRS[lang]||RRS.en,r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g),i=x.n-1,tm=timOf(x),s0=tm.s?Date.parse(tm.s):0,f0=tm.f?Date.parse(tm.f):0;
   const ord=g?[...g.rows].filter(z=>isTeam(z.team)).sort((a,b)=>num(b.r[i])-num(a.r[i])):[],w=ord[0];
   const tile=(k,v)=>`<div class="sl"><small>${esc(k)}</small><b>${v}</b></div>`;
@@ -4651,6 +4658,13 @@ setD(RAWD);route();firstRun();
 
 /* ---------- app updates: reload automatically when a new version is published ---------- */
 var VER=(document.querySelector('meta[name="app-ver"]')||{}).content||null,NEWVER=false,NEWV="";
+/* ---------- stamp.json (written by deploy.yml): content hashes of reports / news / itv / sotd. Polled every minute (~150 bytes);
+   a big file is fetched only when its hash changed, under ?h=<hash> (cacheable). Without a stamp the old timed polling runs. ---------- */
+var STAMP=null,STAMPT=0;const STOK=()=>STAMP&&Date.now()-STAMPT<3*6e4;
+async function pullStamp(){if(document.hidden)return;try{const r=await fetch("stamp.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||typeof j!="object")return;
+  const o=STAMP;STAMP=j;STAMPT=Date.now();if(!o)return;
+  if(j.r&&j.r!==o.r)pullReps(j.r);if(j.n&&j.n!==o.n)pullNews(j.n);if(j.i&&j.i!==o.i)pullItv(j.i);if(j.s&&j.s!==o.s)pullSotd(j.s)}catch(e){}}
+setTimeout(pullStamp,1500);setInterval(pullStamp,6e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-STAMPT>3e4)pullStamp()});
 async function checkVer(){try{const r=await fetch("version.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=(await r.json()).v;if(!v)return;if(VER==null)VER=v;else if(v!==VER){NEWVER=true;NEWV=v}}catch(e){}tryReload()}
 function tryReload(){if(!NEWVER||document.hidden||$("#tmd").open||(document.activeElement&&document.activeElement.matches("input,select")))return;NEWVER=false;try{location.replace(location.pathname+"?v="+encodeURIComponent(NEWV)+location.hash)}catch(e){location.reload()}}
 checkVer();setInterval(checkVer,120000);

@@ -1,0 +1,41 @@
+name: Interview videos to release
+
+# Interviews are played from the GitHub release 'itv-media' (does not count against the
+# GitHub Pages bandwidth). Every mp4 under itv/ is uploaded once as <YYMMDD>_<FILE>.mp4.
+# The files stay on Pages as the app's fallback.
+on:
+  push:
+    branches: [main]
+    paths: ["itv/**.mp4"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: itv-release
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: itv-media
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make sure the release exists
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "Interview videos" --notes "Media for the app's interview player (itv/ → <YYMMDD>_<FILE>.mp4). Uploaded automatically by itv_release.yml – do not edit by hand." --latest=false
+      - name: Upload new videos
+        run: |
+          have=$(gh release view "$TAG" --json assets -q '.assets[].name')
+          n=0
+          for f in itv/*/*.mp4; do
+            [ -f "$f" ] || continue
+            a=$(echo "${f#itv/}" | tr '/' '_')
+            if ! grep -qx "$a" <<<"$have"; then
+              cp "$f" "/tmp/$a" && gh release upload "$TAG" "/tmp/$a" && n=$((n+1))
+            fi
+          done
+          echo "uploaded $n new video(s)"
