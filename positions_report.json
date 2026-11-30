@@ -277,21 +277,6 @@
      "Bow",
      "Pit"
     ]
-   },
-   {
-    "name": "Karl Kolk",
-    "rio": null,
-    "rioPos": null,
-    "chart": [],
-    "site": [
-     "Bow",
-     "Pit"
-    ],
-    "xls": [],
-    "show": [
-     "Bow",
-     "Pit"
-    ]
    }
   ],
   "multi": []
