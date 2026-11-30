@@ -1,0 +1,46 @@
+name: Official race articles (sslgoldcup.worldofsailors.com)
+
+# Race articles appear on sslgoldcup.worldofsailors.com (no RSS, REST API closed) → scripts/articles.py reads /news/
+# and every new article → art.json + img/art/. Window: see CLAUDE.md (publish times measured from art.json 'd'/'seen').
+on:
+  schedule:
+    - cron: "*/5 15-23,0-5 * 11,12 *"
+  push:
+    branches: [main]
+    paths: ["scripts/articles.py", ".github/workflows/articles.yml"]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: "re-read every article"
+        default: "no"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: articles
+  cancel-in-progress: false
+
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow
+      - name: Check for new articles
+        run: |
+          git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
+          A=""; if [ "${{ github.event_name }}" = "push" ] || [ "${{ inputs.all }}" = "yes" ]; then A="--all"; fi
+          timeout 600 python scripts/articles.py $A | tee /tmp/a.txt || true
+          if grep -q '^changed' /tmp/a.txt; then
+            git add art.json img/art
+            git commit -qm "race articles $(date -u +%H:%M)"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+            gh workflow run deploy.yml --ref main || true
+          fi

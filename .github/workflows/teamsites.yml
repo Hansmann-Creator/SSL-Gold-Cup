@@ -1,0 +1,41 @@
+name: Team sites + store (logos, jerseys, positions, merch)
+
+# Mirrors the official team sites (xxx.sslgoldcup.com: logo, jersey, theoretical team positions) and the SSL store
+# catalogue (shop.sslgoldcup.com Store API) → ts.json, merch.json, img/ts/, img/merch/ (scripts/teamsites.py).
+on:
+  schedule:
+    - cron: "17 8 * 11,12 *"
+  push:
+    branches: [main]
+    paths: ["scripts/teamsites.py", "tools/teamsites/**", ".github/workflows/teamsites.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: teamsites
+  cancel-in-progress: false
+
+jobs:
+  ts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -q pillow
+      - name: Mirror team sites and store
+        run: |
+          git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
+          timeout 1500 python scripts/teamsites.py | tee /tmp/ts.txt || true
+          git add ts.json merch.json img/ts img/merch 2>/dev/null || true
+          if ! git diff --cached --quiet; then
+            git commit -qm "team sites + store $(date -u +%F)"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+            gh workflow run deploy.yml --ref main || true
+          fi
