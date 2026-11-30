@@ -2832,3 +2832,26 @@ dialog.tmd:not(.full)>.tb{padding-bottom:calc(16px + env(safe-area-inset-bottom)
 .ivpr i{display:block;width:100%;height:3px;background:var(--gold,#f5b800);transform:scaleX(0);transform-origin:left;transition:transform .25s linear}
 [dir=rtl] .ivpr i{transform-origin:right}
 .ivpr::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.22)}
+/* 2.24 home: all race days in the chip row – older days to the left, scroll sideways */
+.dchips.dscr{justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin-inline:calc(-1 * var(--pad));padding:2px var(--pad);-webkit-overflow-scrolling:touch}
+.dchips.dscr::-webkit-scrollbar{display:none}
+.dchips.dscr button{flex:0 0 auto}
+.dchips.dscr.ms{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px);mask-image:linear-gradient(90deg,transparent 0,#000 44px)}
+.dchips.dscr.me{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 44px);mask-image:linear-gradient(270deg,transparent 0,#000 44px)}
+.dchips.dscr.ms.me{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 44px,#000 calc(100% - 44px),transparent)}
+[dir=rtl] .dchips.dscr.ms:not(.me){-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 44px);mask-image:linear-gradient(270deg,transparent 0,#000 44px)}
+[dir=rtl] .dchips.dscr.me:not(.ms){-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 44px);mask-image:linear-gradient(90deg,transparent 0,#000 44px)}
+/* 2.24 More: 'Share app' card at the top, above the favourites */
+.xsh{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:22px;margin:0 0 12px;color:var(--ink);font:inherit;text-align:start;cursor:pointer;background:linear-gradient(140deg,color-mix(in srgb,var(--green) 22%,var(--card)),color-mix(in srgb,var(--green) 5%,var(--card)));border:1px solid color-mix(in srgb,var(--green) 45%,transparent)}
+.xsh>span:nth-child(2){display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
+.xsh b{font-size:17px;font-weight:700}.xsh small{font-size:12.5px;color:var(--mute);line-height:1.3}
+.xsh .xshq{flex:none;width:46px;height:46px;border-radius:8px;background:#fff;padding:3px;box-sizing:border-box}
+.xsh>i{font-style:normal;color:var(--mute);font-size:20px}
+/* 2.24 install guide: small device line instead of the big 'Detected' box; exact tap path on the install card */
+.igdet2{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 6px;margin:-2px 0 14px;font-size:12.5px;color:rgba(255,255,255,.72)}
+.igdet2 svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.igdet2 button{border:0;background:none;padding:0;color:rgba(255,255,255,.72);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.igdet2 span::after{content:"·";margin-inline-start:6px}
+.ig .igapp img{width:68px;height:68px}.ig .ighero h2{font-size:26px;margin-top:10px}.ig .ighero{margin-bottom:10px}
+.inst .ipath{display:block;margin-top:7px;font-style:normal;font-size:14px;font-weight:700;line-height:1.35}
+.inst .ipath small{display:block;font-size:11.5px;font-weight:500;opacity:.65;margin-bottom:1px}
