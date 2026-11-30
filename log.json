@@ -1,0 +1,113 @@
+{
+ "POR": true,
+ "UKR": true,
+ "COL": true,
+ "ANT": true,
+ "LTU": true,
+ "TAH": true,
+ "GRE": true,
+ "KOR": true,
+ "EST": true,
+ "MAS": true,
+ "CUB": true,
+ "SEY": true,
+ "URU": true,
+ "MYA": true,
+ "OMA": true,
+ "SGP": true,
+ "HUN": true,
+ "ECU": true,
+ "CHI": true,
+ "RSA": true,
+ "THA": true,
+ "JPN": true,
+ "PER": true,
+ "CZE": true,
+ "NZL": true,
+ "SUI": true,
+ "POL": true,
+ "BRA": true,
+ "CAN": true,
+ "SWE": true,
+ "ARG": true,
+ "FRA": true,
+ "GBR": true,
+ "DEN": true,
+ "AUS": true,
+ "NED": true,
+ "ESP": true,
+ "ITA": true,
+ "GER": true,
+ "USA": true,
+ "BEL": true,
+ "shop https://shop.sslgoldcup.com/": [
+  true,
+  "text/html; charset=UTF-8",
+  "https://shop.sslgoldcup.com/coming-soon/"
+ ],
+ "shop https://shop.sslgoldcup.com/wp-json/wc/store/v1/products?per_page=100": [
+  true,
+  "application/json; charset=UTF-8",
+  "https://shop.sslgoldcup.com/wp-json/wc/store/v1/products?per_page=100"
+ ],
+ "shop https://shop.sslgoldcup.com/wp-json/wc/store/products?per_page=100": [
+  true,
+  "application/json; charset=UTF-8",
+  "https://shop.sslgoldcup.com/wp-json/wc/store/products?per_page=100"
+ ],
+ "shop https://shop.sslgoldcup.com/product/hungary-jersey/": [
+  true,
+  "text/html; charset=UTF-8",
+  "https://shop.sslgoldcup.com/coming-soon/"
+ ],
+ "wp /feed/": [
+  false,
+  "HTTP Error 404: Not Found",
+  "https://sslgoldcup.worldofsailors.com/feed/",
+  0.46,
+  0
+ ],
+ "wp /news/feed/": [
+  false,
+  "HTTP Error 404: Not Found",
+  "https://sslgoldcup.worldofsailors.com/news/feed/",
+  0.5,
+  0
+ ],
+ "wp /wp-json/": [
+  true,
+  "application/json; charset=UTF-8",
+  "https://sslgoldcup.worldofsailors.com/wp-json/",
+  0.57,
+  254342
+ ],
+ "wp /wp-json/wp/v2/posts?per_page=50&_fields=id,date,date_gmt,modified_gmt,link,title,categories,featured_media": [
+  false,
+  "HTTP Error 403: Access Forbidden",
+  "https://sslgoldcup.worldofsailors.com/wp-json/wp/v2/posts?per_page=50&_fields=id,date,date_gmt,modified_gmt,link,title,categories,featured_media",
+  0.23,
+  0
+ ],
+ "wp /wp-json/wp/v2/categories?per_page=100": [
+  false,
+  "HTTP Error 403: Access Forbidden",
+  "https://sslgoldcup.worldofsailors.com/wp-json/wp/v2/categories?per_page=100",
+  0.21,
+  0
+ ],
+ "wp /news/": [
+  true,
+  "text/html; charset=UTF-8",
+  "https://sslgoldcup.worldofsailors.com/news/",
+  1.01,
+  540464
+ ],
+ "wp /wp-json/wp/v2/posts?per_page=6": [
+  false,
+  "HTTP Error 403: Access Forbidden",
+  "https://sslgoldcup.worldofsailors.com/wp-json/wp/v2/posts?per_page=6",
+  0.2,
+  0
+ ],
+ "feedhdr": "HTTP Error 404: Not Found"
+}
