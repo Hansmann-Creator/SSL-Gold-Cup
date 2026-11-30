@@ -3362,7 +3362,14 @@ function maskD(d0,cut){const d=JSON.parse(JSON.stringify(d0)),hidR={},where={};
   d.rounds.forEach(r=>{const pv=PREVR[r.id];if(!pv||!hidR[pv])return;r.groups.forEach(g=>g.rows.forEach(z=>{const w=where[pv+":"+z.team];if(w&&isTeam(z.team))z.team=PHC[pv]+w.g+w.p}))});
   return d}
 let RAWD=D;
-function setD(d){RAWD=d;const d2=provApply(d);D=SPOIL?maskD(d2,SPCUT):d2}
+/* Fill qualifier slots (e.g. R2B1 = 1st of 1/16 group B) with the team once that group is finished in the
+   official data AND in the shown data (spoiler mask / provisional order never decide a slot). Rows keep the slot in phx. */
+function phFill(d,off){const R={};for(const[k,v]of Object.entries(MBC))R[v]=k;let c=null;const src=()=>off||c||d;
+  d.rounds.forEach((r,ri)=>r.groups.forEach((g,gi)=>g.rows.forEach((row,xi)=>{const m=String(row.team||"").match(phRe);if(!m)return;
+    const rid=R[m[1]],sr=(c||d).rounds.find(y=>y.id==rid),sg=sr&&sr.groups.find(y=>y.id==m[2]),orr=src().rounds.find(y=>y.id==rid),og=orr&&orr.groups.find(y=>y.id==m[2]);
+    if(!sg||!og||gState(sg,sr)!="done"||gState(og,orr)!="done")return;const t=og.rows[+m[3]-1];if(!t||!isTeam(t.team))return;
+    c=c||JSON.parse(JSON.stringify(d));const x=c.rounds[ri].groups[gi].rows[xi];x.phx=x.team;x.team=t.team})));return c||d}
+function setD(d){RAWD=d;const d2=provApply(d),off=phFill(d,null);D=phFill(SPOIL?maskD(d2,SPCUT):d2,off)}
 /* ---------- provisional results: a finished race shows up at once from Georacing's finish times (all boats in),
    marked as provisional, until the official result is online (worldofsailors often needs 5-10 min) ---------- */
 var PRVT={"en": "provisional from tracking – official result to follow", "de": "vorläufig aus dem Tracking – offizielles Ergebnis folgt", "fr": "provisoire d’après le tracking – résultat officiel à suivre", "es": "provisional según el tracking – resultado oficial pendiente", "pt": "provisório pelo tracking – resultado oficial em breve", "it": "provvisorio dal tracking – risultato ufficiale in arrivo", "zh": "根据追踪数据的暂定成绩 – 官方成绩稍后公布", "ar": "مؤقت من بيانات التتبع – النتيجة الرسمية لاحقاً", "hi": "ट्रैकिंग से अस्थायी – आधिकारिक परिणाम आना बाकी", "bn": "ট্র্যাকিং থেকে অস্থায়ী – অফিসিয়াল ফলাফল আসছে", "ur": "ٹریکنگ سے عارضی – سرکاری نتیجہ آنا باقی", "id": "sementara dari tracking – hasil resmi menyusul", "ms": "sementara daripada tracking – keputusan rasmi akan menyusul", "ja": "トラッキングによる暫定 – 公式結果は後ほど", "th": "ผลชั่วคราวจากระบบติดตาม – รอผลอย่างเป็นทางการ", "hu": "ideiglenes, a trackingből – a hivatalos eredmény később jön", "cs": "předběžně z trackingu – oficiální výsledek bude následovat", "uk": "попередньо з трекінгу – офіційний результат згодом", "pl": "wstępnie z trackingu – oficjalny wynik wkrótce"};
@@ -4614,7 +4621,7 @@ function rtOpen(){const c=RTC.cfg;if(!c||!RTC.key||document.hidden)return;if(RTC
 await pullFile();live=true;loadWx();setInterval(loadWx,30*6e4);
 round=current();
 if(!location.hash){const v=LS.get("view","");if(v&&!/^team-/.test(v))try{location.hash=v}catch(e){}}
-if(SPOIL)setD(RAWD);route();firstRun();
+setD(RAWD);route();firstRun();
 
 /* ---------- app updates: reload automatically when a new version is published ---------- */
 var VER=(document.querySelector('meta[name="app-ver"]')||{}).content||null,NEWVER=false,NEWV="";

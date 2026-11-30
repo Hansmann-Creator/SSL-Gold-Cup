@@ -14,7 +14,7 @@ Read this first in any new session. Everything needed to keep developing the app
 | `index.html` | Shell: header bar (settings · brightness · language · install pill · countdown), `#main` views, `#pg` pages layer, `#tmd` dialog, tab bar. Link-preview meta tags (image `icons/share-app2.jpg`). |
 | `app.js` | Whole app (vanilla JS). All UI strings in `S.<lang>` plus extra dicts merged into `S` (SSET settings, SPF profile, WXF, ALSO, CP, SOW, CHT changelog …). `T(key)` falls back to English. |
 | `app.css` | Styles; later rules override earlier ones (append at the end). |
-| `results.json` | Results, written ONLY by the update workflows – never push it by hand. |
+| `results.json` | Results, written ONLY by the update workflows – never push it by hand. Later rounds hold qualifier slots (`R2B1` = 1st of 1/16 group B, codes `MBC`) until SSL replaces them; the app fills them itself (`phFill` in `setD`, 29 Nov) as soon as the source group is finished in the official data and in the shown data (spoiler mask / provisional order never decide a slot); the row keeps the slot code in `phx`. |
 | `teaminfo.json` | 40 teams: name, nick, captain, helm, rank, route, notes, `crew` = official Rio portraits `{no,name,img}`. |
 | `roster.json` | Squads from the official team pages `xxx.sslgoldcup.com`: `{"n":nick,"c":captain,"s":[[name, raw position, number, [positions…]]]}`. Position list: first = Rio jersey (1–9), then other positions from the team page ("also …" in the app). |
 | `profiles.json` | Facts + bios from worldofsailors.com profiles, keyed `CODE|Name` (workflow `profiles.yml`). |
