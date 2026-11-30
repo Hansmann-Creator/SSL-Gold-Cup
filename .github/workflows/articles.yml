@@ -1,10 +1,11 @@
 name: Official race articles (sslgoldcup.worldofsailors.com)
 
 # Race articles appear on sslgoldcup.worldofsailors.com (no RSS, REST API closed) → scripts/articles.py reads /news/
-# and every new article → art.json + img/art/. Window: see CLAUDE.md (publish times measured from art.json 'd'/'seen').
+# and every new article → art.json + img/art/. Every 5 min 11:00–00:59 Rio (Nov/Dec); during racing the live loop also runs it
+# every 2 min. Measured 26–29 Nov: per-race posts 10–40 min after each finish (13:00–17:10 Rio), day article 18:30–22:00 Rio.
 on:
   schedule:
-    - cron: "*/5 15-23,0-5 * 11,12 *"
+    - cron: "*/5 14-23,0-3 * 11,12 *"
   push:
     branches: [main]
     paths: ["scripts/articles.py", ".github/workflows/articles.yml"]

@@ -1,5 +1,5 @@
 {
- "_": "Checked 30 Nov against the captain's jerseys (contact sheet). num = where/which colour the sailor number goes on the official jersey; 'none' = official jersey shown without a number (captain's jersey has no chest number or is missing); 'svg' = keep the app's own drawn jersey (official picture already carries a number or no plain jersey exists).",
+ "_": "Checked 30 Nov against the captain's jerseys (contact sheet). num = where/which colour the sailor number goes on the official jersey; 'none' = official jersey shown without a number (captain's jersey has no chest number or is missing); 'svg' = keep the app's own drawn jersey (official picture already carries a number or no plain jersey exists). GRE/SEY: their 'plain' shop pictures already carry the 10 (checked 30 Nov).",
  "STD": {
   "cx": 0.497,
   "cy": 0.395,
@@ -29,5 +29,7 @@
  "LTU": "none",
  "MYA": "svg",
  "COL": "svg",
- "SGP": "svg"
+ "SGP": "svg",
+ "GRE": "svg",
+ "SEY": "svg"
 }

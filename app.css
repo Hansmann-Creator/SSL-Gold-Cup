@@ -2866,3 +2866,171 @@ dialog.tmd:not(.full)>.tb{padding-bottom:calc(16px + env(safe-area-inset-bottom)
 .dchips button.now{background:color-mix(in srgb,var(--gold) 15%,var(--card));border-color:color-mix(in srgb,var(--gold) 55%,transparent);color:var(--ink)}
 .dchips button.now b{color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
 .dchips button.on.now{background:color-mix(in srgb,var(--gold) 20%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--acc) 75%,transparent);border-color:color-mix(in srgb,var(--gold) 70%,transparent)}
+/* 2.25 – race number further right, ×2 badge on its own line, calm icon colours (variants a/b/c via html[data-icv]) */
+.races li.rc>.rcn{inset-inline-end:8px}
+.races li.rc .gt i.x2br{flex:0 0 100%;height:0;margin:0;padding:0}
+.races li.rc .gt em.x2{margin-top:3px;align-self:flex-start}
+.races li.rc.done .gt{padding-inline-end:40px}
+/* row icons (Interview, Race Report) */
+html[data-icv] .races li.rc.done .rtab:not(.inc),html[data-icv] .races li.rc.done .rtab.itv:not(.inc){background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#eaf3ff}
+html[data-icv] .races li.rc.done .rtab:not(.inc) svg{color:#eaf3ff}
+html[data-icv=b] .races li.rc.done .rtab:not(.inc),html[data-icv=b] .races li.rc.done .rtab.itv:not(.inc){background:rgba(120,195,255,.16)!important;border:0!important;color:#a9dbff}
+html[data-icv=b] .races li.rc.done .rtab:not(.inc) svg{color:#a9dbff}
+html[data-icv=c] .races li.rc.done .rtab:not(.inc),html[data-icv=c] .races li.rc.done .rtab.itv:not(.inc){background:transparent!important;border:1.5px solid rgba(255,255,255,.32)!important;color:rgba(255,255,255,.9)}
+html[data-icv=c] .races li.rc.done .rtab:not(.inc) svg{color:rgba(255,255,255,.9)}
+html[data-icv] .races li.rc.done .rtab.inc{background:transparent!important;border:1px solid rgba(255,255,255,.08)!important}
+:root[data-theme=light][data-icv] .races li.rc.done .rtab:not(.inc){background:rgba(16,32,63,.05)!important;border:1px solid rgba(16,32,63,.13)!important;color:#1f3b68}
+:root[data-theme=light][data-icv] .races li.rc.done .rtab:not(.inc) svg{color:#1f3b68}
+:root[data-theme=light][data-icv=b] .races li.rc.done .rtab:not(.inc){background:#e3f0fc!important;border:0!important;color:#0a5fa8}
+:root[data-theme=light][data-icv=b] .races li.rc.done .rtab:not(.inc) svg{color:#0a5fa8}
+:root[data-theme=light][data-icv=c] .races li.rc.done .rtab:not(.inc){background:transparent!important;border:1.5px solid #b9c4d6!important;color:#2f4570}
+:root[data-theme=light][data-icv=c] .races li.rc.done .rtab:not(.inc) svg{color:#2f4570}
+:root[data-theme=light][data-icv] .races li.rc.done .rtab.inc{border-color:#e3e8f0!important}
+/* race page buttons: Interviews · Race Report · Replay look the same */
+html[data-icv] .rcbtns .rcb.rrep,html[data-icv] .rcbtns .rcb.trk2{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;font-weight:750;box-shadow:none}
+html[data-icv] .rcbtns .rcb.rrep svg,html[data-icv] .rcbtns .rcb.trk2 svg{color:#eaf3ff}
+html[data-icv=b] .rcbtns .rcb.rrep,html[data-icv=b] .rcbtns .rcb.trk2{background:rgba(120,195,255,.16)!important;border:0!important;color:#e6f4ff!important}
+html[data-icv=b] .rcbtns .rcb.rrep svg,html[data-icv=b] .rcbtns .rcb.trk2 svg{color:#a9dbff}
+html[data-icv=c] .rcbtns .rcb.rrep,html[data-icv=c] .rcbtns .rcb.trk2{background:transparent!important;border:1.5px solid rgba(255,255,255,.32)!important}
+html[data-icv] .rcbtns .rcb.rrep.inc{background:transparent!important;border:1px dashed rgba(255,255,255,.18)!important;color:rgba(255,255,255,.45)!important}
+html[data-icv] .rcbtns .rcb.rrep.inc svg{color:rgba(255,255,255,.4)}
+:root[data-theme=light][data-icv] .rcbtns .rcb.rrep,:root[data-theme=light][data-icv] .rcbtns .rcb.trk2{background:#fff!important;border:1px solid #d3dbe7!important;color:#10203f!important}
+:root[data-theme=light][data-icv] .rcbtns .rcb.rrep svg,:root[data-theme=light][data-icv] .rcbtns .rcb.trk2 svg{color:#1f3b68}
+:root[data-theme=light][data-icv=b] .rcbtns .rcb.rrep,:root[data-theme=light][data-icv=b] .rcbtns .rcb.trk2{background:#e3f0fc!important;border:0!important}
+:root[data-theme=light][data-icv=b] .rcbtns .rcb.rrep svg,:root[data-theme=light][data-icv=b] .rcbtns .rcb.trk2 svg{color:#0a5fa8}
+:root[data-theme=light][data-icv=c] .rcbtns .rcb.rrep,:root[data-theme=light][data-icv=c] .rcbtns .rcb.trk2{background:transparent!important;border:1.5px solid #b9c4d6!important}
+:root[data-theme=light][data-icv] .rcbtns .rcb.rrep.inc{background:transparent!important;border:1px dashed #cfd7e3!important;color:#8a97ad!important}
+.rcbtns:has(.itvb) .rcb{flex-direction:column;gap:4px;padding:9px 6px 8px;min-height:62px;min-width:0;text-align:center}
+.rcbtns:has(.itvb) .rcb b{font-size:12.5px;line-height:1.15;white-space:normal;overflow-wrap:anywhere;hyphens:auto}
+.rcbtns:has(.itvb) .rcb svg,.rcbtns:has(.itvb) .rcb .hci{width:20px;height:20px}
+/* interview player: thicker seek bar with a large touch area, remaining time bottom right */
+.ivpr{left:0;right:0;bottom:0;height:40px;padding:0 12px 10px;box-sizing:border-box;touch-action:none;z-index:2}
+.ivpr::before{left:12px;right:12px;bottom:10px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.ivpr i{position:relative;height:5px;border-radius:3px;background:#fff;box-shadow:0 0 6px rgba(0,0,0,.25)}
+.ivc.sk .ivpr::before,.ivc.sk .ivpr i{height:7px}
+.ivc.sk .ivpr i{transition:none}
+.ivtc{position:absolute;inset-inline-end:12px;bottom:20px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#fff;background:rgba(0,0,0,.42);padding:2px 7px;border-radius:7px;line-height:1.35;pointer-events:none;z-index:2;letter-spacing:.02em}
+.ivtc:empty{display:none}
+/* sailors: sort value sits right next to its arrow (native select laid invisibly on top) */
+.ssort .ssel{position:relative;display:inline-flex;align-items:center;gap:3px;color:var(--ink);font-weight:700;font-size:13px;cursor:pointer;padding:4px 0}
+.ssort .ssel svg{width:16px;height:16px;flex:none}
+.ssort .ssel select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;-webkit-appearance:none;appearance:none;font-size:16px}
+/* sailors: position never cut off – b: position first, team name shortens; a: position on its own line */
+.srow3 .s3n{min-width:0;flex:1}
+.srow3 .s3n small{display:flex;align-items:center;min-width:0}
+.srow3 .s3n small .s3tm{flex:0 1 auto;min-width:3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow3 .s3n small .s3ps{flex:none;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.srow3 .s3n small .s3ps i{font-style:normal}
+.srow3 .s3n .s3pl{display:none}
+html[data-slv=a] .srow3 .s3n small .s3ps{display:none}
+html[data-slv=a] .srow3 .s3n .s3pl{display:block;font-size:12px;opacity:.75;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2.25 team page: official logo + jersey, team merch */
+.tsh{display:flex;align-items:center;gap:12px;margin:4px 0 6px;padding:12px 14px;border-radius:var(--r);background:var(--card);border:var(--bd)}
+.tsh .tslg{flex:0 0 auto;width:92px;height:112px;display:grid;place-items:center}
+.tsh .tslg img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));cursor:zoom-in}
+.tsh .tsjr{margin:0;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tsh .tsjr img{height:104px;width:auto;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.25));cursor:zoom-in}
+.tsh .tsjr figcaption{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);text-align:center}
+.tsh .tsmc{margin-inline-start:auto;align-self:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:64px;max-width:96px;padding:10px 8px;border-radius:14px;border:var(--bd);background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;line-height:1.2;text-align:center;cursor:pointer}
+.tsh .tsmc svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tsh .tsmc b{display:none}
+/* team positions on the boat */
+.tpw{border-radius:var(--r);background:var(--card);border:var(--bd);overflow:hidden}
+.tpz{position:relative;overflow:hidden;touch-action:pan-y;padding:10px 6px 4px;background:radial-gradient(120% 90% at 50% 40%,rgba(78,195,255,.10),transparent 70%)}
+.tpz.zm{touch-action:none}
+.tpzi{transform-origin:0 0;will-change:transform}
+.tpb{display:block;width:100%;height:auto;overflow:visible}
+.tpb .hull{fill:url(#tphull);stroke:rgba(255,255,255,.55);stroke-width:4}
+.tpb .deck{fill:none;stroke:rgba(255,255,255,.32);stroke-width:3}
+.tpb .wch{fill:rgba(10,20,45,.55);stroke:rgba(255,255,255,.6);stroke-width:3}
+.tpb .ped{fill:rgba(10,20,45,.6)}
+.tpb .hatch{fill:none;stroke:rgba(255,255,255,.4);stroke-width:3}
+.tpb .tpc{cursor:pointer}
+.tpb .tpc .hit{fill:transparent}
+.tpb .tpc .dot{fill:#2b9be0;stroke:rgba(255,255,255,.9);stroke-width:4;transition:fill .15s,r .15s}
+.tpb .tpc text{fill:#fff;font-family:var(--gs);font-weight:800;font-size:40px;pointer-events:none}
+.tpb .tpc.emp .dot{fill:rgba(43,155,224,.35)}
+.tpb .tpc.on .dot{fill:#fff;r:46px;stroke:#2b9be0;stroke-width:6}
+.tpb .tpc.on text{fill:#10203f}
+.tpl2{border-top:var(--bd)}
+.tpr{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);cursor:pointer;transition:background .15s}
+.tpr:last-child{border-bottom:0}
+.tpr .tpn{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#2b9be0;color:#fff;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}
+.tpr.emp .tpn{background:rgba(43,155,224,.35)}
+.tpr .tpl{flex:0 1 44%;min-width:0;display:flex;flex-direction:column}
+.tpr .tpl b{font-size:14px;line-height:1.2}
+.tpr .tpl small{font-size:11.5px;color:var(--mute);line-height:1.25}
+.tpr .tpns{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-end;text-align:end;gap:1px}
+.tpr .tpnm{font-size:14px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.tpr .tpnm.nx{color:var(--mute);font-weight:500}
+.tpr.on{background:rgba(78,195,255,.16)}
+.tpr.on .tpn{background:#fff;color:#10203f;box-shadow:0 0 0 2px #2b9be0}
+.tpr.on .tpnm[data-tps]{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(255,255,255,.45)}
+.tpr.on .tpnm[data-tps]::after{content:" ›";opacity:.7}
+:root[data-theme=light] .tpb .hull{fill:#eef4fb;stroke:#9fb3cf}
+:root[data-theme=light] .tpb .deck{stroke:#b9c8dd}
+:root[data-theme=light] .tpb .wch{fill:#cfd9e8;stroke:#7f93b3}
+:root[data-theme=light] .tpb .ped{fill:#9fb0c9}
+:root[data-theme=light] .tpb .hatch{stroke:#9fb3cf}
+:root[data-theme=light] .tpb .tpc.on .dot{fill:#10203f;stroke:#2b9be0}
+:root[data-theme=light] .tpb .tpc.on text{fill:#fff}
+:root[data-theme=light] .tpr.on{background:#e3f0fc}
+:root[data-theme=light] .tpr.on .tpn{background:#10203f;color:#fff}
+/* sailor page: official jersey photo with the sailor's number */
+.s3jer.ph svg{width:62px!important;height:auto!important;aspect-ratio:auto;filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
+/* store catalogue */
+.mcnote{font-size:12.5px;color:var(--mute);margin:2px 4px 10px;line-height:1.4}
+.mcch{margin-bottom:6px}
+.mcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mcc{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px 8px 10px;border-radius:16px;border:var(--bd);background:var(--card);color:var(--ink);font:inherit;text-align:start;cursor:pointer;min-width:0}
+.mcc .mci{position:relative;display:block;aspect-ratio:1/1;border-radius:11px;background:linear-gradient(180deg,#f3f6fa,#e2e8f1);overflow:hidden}
+.mcc .mci img{width:100%;height:100%;object-fit:contain;padding:6%;box-sizing:border-box}
+.mcc .mci em{position:absolute;top:6px;inset-inline-start:6px;font-style:normal;font-size:10.5px;font-weight:800;background:#10203f;color:#fff;border-radius:6px;padding:2px 6px}
+.mcc .mct{display:flex;align-items:flex-start;gap:6px;min-width:0}
+.mcc .mct .flg{width:18px;height:auto;flex:none;margin-top:2px;border-radius:2px}
+.mcc .mct b{font-size:13px;font-weight:650;line-height:1.25;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mcc .mcp{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums}
+.mcgal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1*var(--pad,16px)) 10px;padding:0 var(--pad,16px)}
+.mcgal::-webkit-scrollbar{display:none}
+.mcgal img{flex:0 0 86%;max-width:420px;aspect-ratio:1/1;object-fit:contain;border-radius:16px;background:linear-gradient(180deg,#f3f6fa,#e2e8f1);scroll-snap-align:center;cursor:zoom-in;padding:4%;box-sizing:border-box}
+.mcgal img:only-child{flex-basis:100%}
+.mcpr{display:flex;align-items:center;gap:10px;margin:4px 2px 8px}
+.mcpr b{font-size:22px;font-weight:800}
+.mcpr em{font-style:normal;font-size:12px;font-weight:800;background:#10203f;color:#fff;border-radius:7px;padding:3px 8px}
+.mcd{font-size:14.5px;line-height:1.5;margin:0 2px 12px}
+.tact .tbtn .flg{width:20px;height:auto;vertical-align:-3px;margin-inline-end:4px}
+/* official race article on the race page */
+.arts{margin:14px 0 6px;border-radius:var(--r);background:var(--card);border:var(--bd);overflow:hidden}
+.artph{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:2px;background:rgba(0,0,0,.2)}
+.artph::-webkit-scrollbar{display:none}
+.artph figure{margin:0;position:relative;flex:0 0 100%;scroll-snap-align:start}
+.artph.multi figure{flex-basis:88%}
+.artph img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;cursor:zoom-in}
+.artph figcaption{position:absolute;inset-inline-end:8px;bottom:6px;font-size:10.5px;color:#fff;background:rgba(0,0,0,.45);padding:1px 6px;border-radius:6px}
+.artb{padding:12px 14px 12px}
+.artk{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.artb h4{margin:3px 0 6px;font-size:17px;line-height:1.25}
+.arsum{margin:0 0 8px;font-size:15px;line-height:1.5}
+.armt{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:10px 0 4px}
+.armom{margin:0 0 6px;padding-inline-start:18px;font-size:14px;line-height:1.45}
+.armom li{margin:3px 0}
+.arq{margin:10px 0 8px;padding:10px 12px;border-inline-start:3px solid #4ec3ff;background:rgba(78,195,255,.09);border-radius:0 12px 12px 0}
+[dir=rtl] .arq{border-radius:12px 0 0 12px}
+.arq p{margin:0 0 6px;font-size:15px;line-height:1.45;font-style:italic}
+.arq .arqf{display:flex;align-items:center;gap:6px;font-size:13px}
+.arq .arqf .flg{width:18px;height:auto;border-radius:2px}
+.arq .arqf small{color:var(--mute)}
+.arfull{display:flex;align-items:center;gap:8px;width:100%;margin-top:8px;padding:11px 12px;border-radius:12px;border:var(--bd);background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.arfull svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.arfull b{margin-inline-start:auto;font-size:18px}
+.arsrc{margin:6px 2px 0;font-size:11.5px;color:var(--mute)}
+.artfull figure{margin:10px 0}
+.artfull img{width:100%;height:auto;border-radius:12px;cursor:zoom-in}
+:root[data-theme=light] .arq{background:#eef6fd}
+.tsh .tslg{background:#fff;border-radius:16px;padding:8px;box-sizing:border-box;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.tsh .tslg img{filter:none}
+.mcc .mci,.mcgal img{background:#fff}
+/* team status card: the next-race text wraps instead of running under the countdown (Arabic, long languages) */
+.tstat2 .tsn>span{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+.tstat2 .tsn>span b{white-space:normal}
+.tstat2 .tsn .cdn{flex:none}

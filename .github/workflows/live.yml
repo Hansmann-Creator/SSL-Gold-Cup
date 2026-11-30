@@ -52,7 +52,7 @@ jobs:
       - name: Check every minute
         if: steps.day.outputs.run == 'true'
         run: |
-          pip install -q beautifulsoup4 python-docx
+          pip install -q beautifulsoup4 python-docx pillow
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
           git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
           START=$(date +%s)
@@ -94,6 +94,11 @@ jobs:
             if [ $(( $(date +%s) / 60 % 5 )) -eq 2 ]; then
               if timeout 120 python scripts/reports.py | tee /tmp/rep.txt | grep -q '^changed'; then git add reports.json; git commit -qm "race report $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
               cat /tmp/rep.txt
+            fi
+            # official race articles (sslgoldcup.worldofsailors.com: per-race posts ~10–40 min after each finish), every 2 min
+            if [ $(( $(date +%s) / 60 % 2 )) -eq 1 ]; then
+              if timeout 100 python scripts/articles.py | tee /tmp/art.txt | grep -q '^changed'; then git add art.json img/art; git commit -qm "race articles $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
+              cat /tmp/art.txt
             fi
             # start reminders (15 min before a race, opt-in)
             PUSH_STATE=/tmp/push_state.json timeout 60 python scripts/push_extra.py remind || true

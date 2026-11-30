@@ -59,6 +59,7 @@ def body_of(page):
     return page[i:j]
 
 def credit(u, alt=""):
+    if re.search(r"/ssl-gold-cup-mart-\d+", u): return "Martina Orsini"     # her watermark is on these (checked 30 Nov)
     m = re.search(r"©[-_ ]*([A-Za-zÀ-ÿ]+(?:[-_ ][A-Za-zÀ-ÿ]+)?)", urllib.parse.unquote(u + " " + alt))
     return m.group(1).replace("-", " ").replace("_", " ") if m else ""
 
