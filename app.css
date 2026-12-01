@@ -3459,3 +3459,7 @@ html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;
 [dir=rtl] .mcbn img{right:auto;left:14px}
 .pg tr.tlink .n::after,#tmd tr.tlink .n::after{content:none}
 .hero2.h3r .h2r h2.fitn{flex:0 1 auto;min-width:0}
+/* boat allocation strip on the race page (2.31) */
+.bows{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0 4px}
+.bows span{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:var(--card);border:var(--bd);font-size:13px;white-space:nowrap}
+.bows b{font-weight:700;font-variant-numeric:tabular-nums}

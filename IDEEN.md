@@ -104,6 +104,7 @@ Stand: 01.12.2026 (Rio) · App-Version 2.31
 - **C57 [ERLEDIGT 2.31]** Home: große Rennnummern berühren unten den Rahmen; Kalender-/Ort-Symbole höher und dezenter, „Rio de Janeiro“ bricht in keiner Sprache mehr um.
 - **C58 [ERLEDIGT 2.31]** Chevrons in den Gruppentabellen (Competition und Teamseite) und bei „Floater“ in den Teampositionen entfernt.
 - **C59 [ERLEDIGT 2.31, PRÜFEN auf Geräten]** Logo-Überblendung beim Hochscrollen überarbeitet: Richtungswechsel mitten drin bricht nicht mehr ab, Startpunkt stimmt auch, wenn die Leiste noch hereinfährt, alle Überblendungen laufen synchron zum Scrollen.
+- **D22 [ERLEDIGT 2.31]** Bootszuteilung (Bow #) pro Team und Tag auf der Rennseite (1/8-Finale 2.–5.12., Ersatztag); Zeitplan 2.12. nach Race-Committee-Aushang (Briefing 10:00, A1 12:00, danach B/C/D sobald möglich).
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 
 ## D. Neue Funktionen

@@ -3156,6 +3156,10 @@ function firstRun(){try{if(LS.get("onb",0)||LS.get("installed",0)||!canInstall()
 const raceKey=x=>`${x.rid}|${x.g}|${x.n}`;
 const raceBy=k=>{const[a,b,c]=String(k).split("|");return SCH.find(x=>x.rid==a&&x.g==b&&String(x.n)==c)};
 const HRO={"en": "Start in", "de": "Start in", "fr": "Départ dans", "es": "Salida en", "pt": "Largada em", "it": "Partenza tra", "zh": "距起航", "ar": "الانطلاق بعد", "hi": "स्टार्ट में", "bn": "স্টার্টের বাকি", "ur": "آغاز میں", "id": "Start dalam", "ms": "Mula dalam", "ja": "スタートまで", "th": "ออกตัวใน", "hu": "Rajtig", "cs": "Start za", "uk": "Старт через", "pl": "Start za"};
+/* boat allocation (Race Committee notice, sched.json 'bows': date → team → bow number; 'spare' = spare day) – 'Bow #' kept in English like the notice */
+function bowStrip(x,g){const B=SOV&&SOV.bows;if(!B||!g)return"";const m=B[x.d]||(x.rid=="r8"&&!/^2026-12-0[2-5]$/.test(x.d)?B.spare:null);if(!m)return"";
+  const L=g.rows.map(z=>z.team).filter(t=>isTeam(t)&&m[t]);if(!L.length)return"";
+  return `<div class="bows">${L.map(t=>`<span>${FL(t)}<b>Bow #${m[t]}</b></span>`).join("")}</div>`}
 function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g),st=rState2(x),u=trkUrl(x);openCode=null;
   const title=["sf","pf","f"].includes(x.rid)&&x.rid!="sf"?RNm(r||{id:x.rid}):`${T("group")} ${x.g} · ${T("race")} ${x.n}`;
   const AS0=timOf(x).s&&(st=="done"||st=="now"||st=="past")?Date.parse(timOf(x).s):0,when=AS0?`${esc(wday(x.d))} · ${esc((NXG[lang]||NXG.en)[0])} ${esc(rioHM(AS0))}${Math.abs(AS0-at(x))>=12e4?` (${esc((NXG[lang]||NXG.en)[1])} ${x.t})`:""} · ${T("rioT")}`:`${esc(wday(x.d))} · ${x.t} ${T("rioT")}${showLocal?` · ${esc(locT(x))} ${T("loc")}`:""}`;
@@ -3173,7 +3177,7 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
     /* on the water: leaderboard-shaped list at once (tk order / group), live data replaces it – no team tiles */
     if(g&&st=="now")h+=`<div id="rlb" data-k="${esc(raceKey(x))}">${lbSeed(x,g)}</div>`}
   let BTN="";{const fc=at(x)>nowMs()-36e5*12&&at(x)-nowMs()<15*864e5;const TRK0=u&&(!PRE||st=="now"||at(x)-nowMs()<=30*6e4);const RPB=!PRE&&TRK0?`<button class="rcb trk2" data-trkin="1">${ICTR}<b>${esc(T("trkReplayS"))}</b></button>`:"";const CAPB=PRE?capBar('data-lvx="1"',TRK0?'data-trkin="1"':null):"",UPC=PRE&&st!="now";BTN=(UPC?"<!--STD-->":CAPB)+`<div class="rcbtns${PRE?" rcg":""}">${st=="done"?"":RPB}${st=="done"?`<button class="rcb rrep itvb${itvOf(raceKey(x)).length?"":" inc"}"${itvOf(raceKey(x)).length?` data-itv="${esc(raceKey(x))}"`:" disabled aria-disabled=\"true\""}>${svg(ICITV)}<b>${esc(ITVL[lang]||ITVL.en)}</b>${itvOf(raceKey(x)).length?`<span class="rra">›</span>`:""}</button>`:""}${st=="done"?`<button class="rcb rrep${REPS[raceKey(x)]?"":" inc"}"${REPS[raceKey(x)]?` data-rrep="${esc(raceKey(x))}"`:" disabled aria-disabled=\"true\""}>${svg('<path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>')}<b>Race Report</b>${REPS[raceKey(x)]?`<span class="rra">›</span>`:""}</button>${RPB}`:fc?`<button class="rcb fc2" data-wxo="1">${svg('<path d="M3 8h10.5a3 3 0 1 0-3-3"/><path d="M3 12h15.5a3 3 0 1 1-3 3"/><path d="M3 16h7"/>')}<b>${esc(T("fcBtn"))}</b></button>`:""}${PRE?`<button class="rcb" data-go="bracket">${svg('<path d="M4 5h5v5H4zM4 14h5v5H4zM15 9.5h5v5h-5z"/><path d="M9 7.5h3v9H9M12 12h3"/>')}<b>${esc(T("bracket"))}</b></button>`:""}</div>${UPC?CAPB:""}${u?"":`<p class="warn">${esc(T("trkNone"))}</p>`}`;}
-  const LIVE=st=="now";
+  const LIVE=st=="now";h+=bowStrip(x,g);
   if(LIVE){const rx=rxlSlot(x,st);h+=(rx?`<div id="rxm" data-k="${esc(raceKey(x))}"></div>`:"")+tkSlot(x,st,true)+rx}
   else h+=BTN+(st=="done"?artSlot(x):"")+rxlSlot(x,st)+tkSlot(x,st,true);
   if(hiddenRace(x))h+=`<div class="sprc"><b>🙈 ${esc(T("spRace"))}</b><button data-sprv="1">${esc(T("spReveal"))}</button></div>`;
