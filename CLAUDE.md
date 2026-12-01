@@ -106,6 +106,20 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - **Live gaps like F1 (Hansi, confirmed for the next batch 30 Nov):** gap of every boat to the leader in seconds, live from tracking (Georacing `gap_t` is already read in `lbRun`/`rxlFeed`) – show it in the race list / Home live card, not only in 'Race in numbers LIVE'.
 - **App promo spot (Hansi):** TV-style ad for the app with flashy animation in the app's Wave design (Rio 2026 logo colour world), creative rather than generic.
 - **Panini cards (idea, check first):** QR code on a sailor's card → stored locally like favourites → gold 'collected' sticker on the sailor page. Checked 29 Nov: for 2023 the SSL Gold Cup had Panini *Digital* Collections (virtual cards, QR codes on giveaways); nothing found for 2026 → ask Hansi whether physical cards with QR codes exist in Rio and whether Panini/SSL agree. Not built.
+- **Collected 30 Nov evening (Hansi: collect, don't build yet):**
+  1. Long sailor names → first name as initial ('K. Mohd Afendy') in lists when cut off, full name on the detail page (decided; replaces the marquee idea).
+  2. Sailors list: next to the flag show the COUNTRY name, not the team name.
+  3. Teams list: nickname on a second line under the country name, not on the same line.
+  4. Every sailor gets a jersey; without known number → jersey without number.
+  5. Sailor profile redesign: 3 mockups sent (A Matchday-Hero, B Daten-Cockpit, C Editorial-Story; `_mock/p.html`, not in git) → waiting for Hansi's pick.
+  6. Team page: the emblem (e.g. BRA 'SSL TEAM' text) overflows the white tile `.tslg` → fit inside (contain + padding).
+  7. Team page: remove the 'Team merch' button; in the jersey zoom view show a 'Merch' button under the enlarged jersey → opens exactly that jersey in the store.
+  8. Team header: drop the language line; show 'Language: …' in the Background box under team site + link.
+  9. Home race rows: the white › collides with the big race number `.rcn` → move the chevron to the top right of the card, above the number.
+  10. More: Merch button right below the 'Share app' card, with a fanned visual (BRA captain's jersey #10 centre, a cap left, another item right).
+  11. Merch page overhaul like top shopping apps (clear, inviting, not a long list): 3 variants sent (A Store-Front, B Team-Locker, C Rio-Drop; `_mock/m.html`) → waiting for Hansi's pick. Shop product photos of caps/polo/t-shirts have white backgrounds → knock out (flood fill from the corners) in teamsites.py before using them on dark tiles.
+  12. Header morph (scroll back to the top): a hard rectangular band shows where the slim bar turns into the big curved header (screenshot 30 Nov). Probable cause: `html.cbmor` switches the bar's blur/border off at once and fades a flat rectangle `#cbar::before` over the curved header bottom. Fix: fade with a soft gradient/mask (no hard bottom edge), keep the blur fading instead of switching, then review the whole morph (bar slide-in, logo path, button fade) so every step glides.
+
 
 ## UI behaviour notes (2.16)
 - Teams tab rows are `.tm2` (click handler `.team,.tm,.tm2,.tmx,.tlink`). Filter chips fit one row (content-width flex), 'Sort' sits right next to its options.
