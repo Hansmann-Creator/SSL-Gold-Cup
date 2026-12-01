@@ -3380,3 +3380,23 @@ td.t .tnm .n{overflow-wrap:normal;word-break:normal;-webkit-hyphens:auto;hyphens
 .xt-sailors{--xg:radial-gradient(120% 120% at 90% 0%,#ff8a8a 0%,#d6364a 45%,#5c1430 100%)}
 .xt-qualifying{--xg:radial-gradient(120% 120% at 90% 0%,#8ee27a 0%,#2f9b4c 45%,#0f4430 100%)}
 .xt-gc2023{--xg:radial-gradient(120% 120% at 90% 0%,#c9a6ff 0%,#7a4fd1 45%,#2e1a66 100%)}
+/* 2.29 day carousel: chips = cover-flow driven by the card track's scroll position (app.js dInit/dcPaint) */
+.dcf{position:relative;height:60px;margin:0 calc(-1 * var(--pad)) 8px;touch-action:pan-y;user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 91%,transparent)}
+.dcf button{position:absolute;left:50%;top:50%;display:flex;align-items:center;justify-content:center;margin:0;padding:11px 18px;border:var(--bd);border-radius:16px;background:linear-gradient(var(--card),var(--card)),var(--bg);color:var(--ink);font:inherit;white-space:nowrap;cursor:pointer;transform:translate(-50%,-50%);will-change:transform;filter:brightness(calc(1 - var(--dk,0) * .16));box-shadow:0 6px 16px rgba(0,10,40,.22);transition:background .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.dcf button b{font-size:15px;font-weight:700}
+.dcf button.now{background:linear-gradient(color-mix(in srgb,var(--gold) 16%,var(--card)),color-mix(in srgb,var(--gold) 16%,var(--card))),var(--bg);border-color:color-mix(in srgb,var(--gold) 55%,transparent)}
+.dcf button.now b{color:color-mix(in srgb,var(--gold) 55%,var(--ink))}
+.dcf button.ctr{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--gold) 85%,transparent),0 10px 24px rgba(0,10,40,.3)}
+.dcf button.ctr b{font-size:16px}
+.dcf button:active{scale:1}
+.dwrap{overflow:visible;margin:0 calc(-1 * var(--pad)) 18px;padding:0}
+.dtrack{display:flex;align-items:flex-start;gap:var(--pad);overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;padding:4px var(--pad) 14px;margin:-4px 0 -14px;transform:none!important;transition:none!important;will-change:auto;touch-action:auto;box-sizing:content-box}
+.dtrack::-webkit-scrollbar{display:none}
+.dtrack>.dcard,[dir=rtl] .dtrack>.dcard{position:static;flex:0 0 100%;width:auto;min-width:0;transform:none;scroll-snap-align:center;scroll-snap-stop:always;box-sizing:border-box}
+.mpop{position:fixed;z-index:9000;box-sizing:border-box;display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:#fff;color:#10203f;font-size:14px;line-height:1.35;box-shadow:0 12px 30px rgba(0,10,40,.35);animation:mpop .18s ease-out}
+.mpop b{flex:0 0 auto;color:#b37a00;font-size:15px;white-space:nowrap}
+.mpop::before{content:"";position:absolute;top:-6px;left:calc(var(--ax,50%) - 7px);width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:2px}
+.mpop.up::before{top:auto;bottom:-6px}
+@keyframes mpop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
+/* 2.29 jersey numeral never clipped: background-clip:text only paints inside the box, so the box must hold the whole glyph (was line-height .86 → the bottom of 2/3/5/6/8/9 was cut) */
+.mdh.v4 .mdnum b{line-height:1.2;padding:0 .12em 0 .02em;margin:-22px 0 -20px -5px;background:linear-gradient(180deg,#fff 18%,rgba(255,255,255,.34) 86%);-webkit-background-clip:text;background-clip:text}

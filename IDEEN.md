@@ -84,6 +84,10 @@ Stand: 30.11.2026, 23:55 (Rio) · App-Version 2.28
 - **C37 [ERLEDIGT 2.28]** Rennseite: Button „Matchboard“ führte zu den Runden – führt jetzt zum Matchboard.
 - **C38 [ERLEDIGT 2.28]** Home: Tages-Kacheln als Karussell – wichtigster Tag (heute bzw. nächster Renntag) groß in der Mitte, vergangene links, kommende rechts; Wischen wechselt den Tag.
 - **C39 [ERLEDIGT 2.28]** Home „Entdecken“: grafische Karten im Stil der Merch-/Teilen-Karten.
+- **C40 [ERLEDIGT 2.29]** Tages-Karussell neu gebaut: Tage als Kartenfächer (überlappend, zum Rand kleiner); Wischen über Tage oder Rennliste bewegt beides synchron, kein Zucken mehr beim Antippen.
+- **C41 [ERLEDIGT 2.29]** Mehr-Tab: „Meine Favoriten“ auch ohne Favoriten sichtbar; Antippen zeigt nur ein kleines Popup, wie man favorisiert.
+- **C42 [ERLEDIGT 2.29]** Trikotnummer im Seglerkopf wurde unten abgeschnitten (z. B. Hanna Wille 2, Hernán Umpierre 8) – jetzt immer ganz sichtbar.
+- **C43 [teilweise ERLEDIGT 2.29 – PRÜFEN]** Porträts im Seglerkopf schärfer: 1200-px-Versionen (sauber hochgerechnet + leicht nachgeschärft) statt Browser-Hochskalierung. Echte Schärfe braucht größere Originale – die RAID-Porträts sind nur 600×600. Frage an Hansi: gibt es größere Originale (Shooting-Ordner)?
 
 ## D. Neue Funktionen
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
