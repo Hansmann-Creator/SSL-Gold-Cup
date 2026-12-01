@@ -1,0 +1,17 @@
+name: tmp-merchsrc
+on:
+  push:
+    branches: [tmp-merchsrc]
+permissions:
+  contents: write
+jobs:
+  go:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pillow
+      - run: python3 tools/tmp/merchsrc.py
+      - run: |
+          cd out && git init -q -b merch-src && git add -A && git -c user.name=bot -c user.email=bot@x commit -qm src
+          git push -f https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} merch-src
