@@ -463,7 +463,9 @@
     "name": "Samuel Herrera",
     "rio": 3,
     "rioPos": "Pit",
-    "chart": [],
+    "chart": [
+     "Bow"
+    ],
     "site": [
      "Bow"
     ],
@@ -477,14 +479,16 @@
     "name": "Tadas Koreiva",
     "rio": 6,
     "rioPos": "Trimmer",
-    "chart": [],
+    "chart": [
+     "Grinder"
+    ],
     "site": [
-     "Bow"
+     "Grinder"
     ],
     "xls": [],
     "show": [
      "Trimmer",
-     "Bow"
+     "Grinder"
     ]
    },
    {
@@ -508,22 +512,24 @@
     "rio": 9,
     "rioPos": "Tactician",
     "chart": [
-     "Grinder"
+     "Helm"
     ],
     "site": [
-     "Grinder"
+     "Helm"
     ],
     "xls": [],
     "show": [
      "Tactician",
-     "Grinder"
+     "Helm"
     ]
    },
    {
     "name": "Sebastian Herrera",
     "rio": 1,
     "rioPos": "Bow",
-    "chart": [],
+    "chart": [
+     "Trimmer"
+    ],
     "site": [
      "Trimmer"
     ],
