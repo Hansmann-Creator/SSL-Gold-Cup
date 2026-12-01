@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 30.11.2026, 23:30 (Rio) · App-Version 2.27
+Stand: 30.11.2026, 22:50 (Rio) · App-Version 2.27
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -71,6 +71,12 @@ Stand: 30.11.2026, 23:30 (Rio) · App-Version 2.27
 - **C25 [ERLEDIGT 2.27]** Mögliche Teampositionen: Auswahl scrollt die Aufstellungsleiste zum Segler und hebt ihn hervor.
 - **C26 [ERLEDIGT 2.27]** Mehr-Tab: „Neu in der App“-Karte oben entfernt, „App teilen“ ganz oben im neuen Design, Favoriten ohne Zählzeile, Merch-Karte mit Fächer-Bild.
 - **C27 [ERLEDIGT 2.27]** Gruppentabellen: Pfeile neben den Ländern in allen Gruppen auf einer Linie.
+- **C28 [ENTWURF]** Seglerkopf überarbeiten (Hansi 30.11., 22:37): Schrift darf nie über dem Gesicht liegen (Rodion Luka besonders schlimm), die Nummer muss ganz hinter dem Kopf verschwinden (Ian Ainslie: liegt teils darüber), der Kopf noch kleiner. Drei Entwürfe geschickt: A „Geteilter Kopf“ (Text links, Foto rechts), B „Bühne + Namensschild“ (Foto oben, Name auf eigener Karte darunter), C „Kompakte Karte“ (Porträtkachel links, Infos rechts). Hansi wählt.
+- **C29 [OFFEN, mit C28 bauen]** Lautsprecher-Symbol im Seglerkopf entfernen, keine gepunktete Unterstreichung unter Namen. Lautschrift nur beim Antippen des Namens als Popup direkt darunter, nie abgeschnitten.
+- **C30 [OFFEN, mit C28 bauen]** „SSL-Rang“ antippen → SSL-Rangliste öffnet sich, zum Segler gescrollt und markiert.
+- **C31 [OFFEN, mit C28 bauen]** „Laufsiege“ antippen → Liste der gewonnenen Rennen. Beschriftungen präzisieren (z. B. „Laufsiege in Rio“, „Rio-Punkte Team“, „Podien Karriere“), damit klar ist, worauf sich die Zahl bezieht.
+- **C32 [OFFEN, mit C28 bauen]** Möglichst viel anklickbar machen; die Kacheln R1–R4 öffnen die jeweiligen Renndetails.
+- **C33 [OFFEN, mit C28 bauen]** Teamkollegen als waagerecht scrollbare Porträtreihe wie die Aufstellung auf der Teamseite, statt des großen Kastens.
 
 ## D. Neue Funktionen
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
