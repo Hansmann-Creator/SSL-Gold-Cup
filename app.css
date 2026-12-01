@@ -3174,3 +3174,103 @@ html.cbmor header.top>.brand :is(button,a,#ins){opacity:calc((var(--mp,1) - .45)
 .mdi .s3h2 .cty{display:flex;align-items:center}
 .mdi .chips2{display:flex;flex-wrap:wrap;gap:6px}
 .mdi .chips2 .ch2{border-radius:99px;padding:5px 12px}
+/* 2.27 – Matchday hero: smaller, number big but subtle behind the sailor, name on a scrim with shadow, team colours visible */
+.mdh{height:372px}
+.mdno{top:-14px;inset-inline-end:-6px;z-index:1;font-size:clamp(190px,58vw,240px);color:rgba(255,255,255,.13);-webkit-text-stroke:2px rgba(255,255,255,.5);text-shadow:none;letter-spacing:-.06em}
+.mdh.nocut .mdno{text-shadow:none}
+.mdph.cut{height:84%;transform:translateX(-70%)}
+[dir=rtl] .mdph.cut{transform:translateX(70%)}
+.mdph.full{width:68%;height:100%;object-position:50% 18%;-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(#000 60%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 62%,transparent),linear-gradient(#000 60%,transparent);mask-composite:intersect}
+[dir=rtl] .mdph.full{left:auto;right:0;-webkit-mask-image:linear-gradient(270deg,#000 62%,transparent),linear-gradient(#000 60%,transparent);mask-image:linear-gradient(270deg,#000 62%,transparent),linear-gradient(#000 60%,transparent)}
+.mdsh{background:linear-gradient(180deg,transparent 34%,rgba(4,10,30,.38) 52%,rgba(4,10,30,.82) 74%,rgba(4,10,30,.94) 100%)}
+.mdi{padding:0 18px 46px}
+.mdi .s3h2 .cty,.mdi .nk2,.mdi h2.snh{text-shadow:0 1px 2px rgba(0,0,0,.55),0 3px 14px rgba(0,0,0,.45)}
+.mdi h2.snh .gn{font-size:19px}
+.mdi h2.snh .sn{font-size:clamp(30px,9.4vw,42px)}
+.mdi .nk2{background:rgba(4,10,30,.35)}
+.mdi .chips2 .ch2{background:rgba(4,10,30,.45);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+/* official jersey at the bottom of the sailor page */
+.mdjb{position:relative;margin:26px 0 6px;padding:18px 16px 18px;border-radius:24px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden}
+.mdjb::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 28px,rgba(255,255,255,.05) 28px 30px);pointer-events:none}
+.mdjk{position:relative;align-self:flex-start;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.85)}
+.mdjim{position:relative;width:min(78%,300px);aspect-ratio:6/7;display:grid;place-items:center}
+.mdjim img,.mdjim svg{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 14px 22px rgba(0,0,0,.4))}
+.mdjt{position:relative;display:flex;align-items:center;gap:8px;font-size:16px}.mdjt .flg{width:24px;height:17px}.mdjt small{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe36b}
+.mdjgo{position:relative;display:flex;align-items:center;gap:8px;margin-top:4px;padding:12px 20px;border:0;border-radius:99px;background:#ffd21f;color:#10203f;font:inherit;font-weight:700;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.mdjgo svg{width:18px;height:18px}.mdjgo b{font-size:18px;line-height:1}
+[dir=rtl] .mdjgo b{transform:scaleX(-1)}
+/* 2.27 – team hero (same language as the sailor page) */
+.tmh{position:relative;height:250px;margin:4px -4px 6px;border-radius:26px;overflow:hidden;color:#fff;isolation:isolate;box-shadow:0 10px 30px rgba(0,10,40,.25)}
+.tmhg{position:absolute;z-index:1;top:-30px;inset-inline-end:-40px;width:290px;height:290px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,.18) 55%,transparent);pointer-events:none}
+.tmhl{position:absolute;z-index:2;top:16px;inset-inline-end:16px;height:176px;max-width:52%;object-fit:contain;filter:drop-shadow(0 10px 22px rgba(0,0,0,.35));cursor:zoom-in}
+.tmhf{position:absolute;z-index:2;top:22px;inset-inline-end:22px}.tmhf .flg{width:120px!important;height:86px!important;border-radius:10px}
+.tmh .mdsh{background:linear-gradient(180deg,transparent 40%,rgba(4,10,30,.55) 70%,rgba(4,10,30,.88) 100%)}
+.tmhi{position:absolute;z-index:5;left:18px;right:96px;bottom:16px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-shadow:0 1px 2px rgba(0,0,0,.55),0 3px 14px rgba(0,0,0,.45)}
+[dir=rtl] .tmhi{left:96px;right:18px}
+.tmhi .nk2{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffe36b;border:1.5px solid rgba(255,227,107,.6);border-radius:99px;padding:2px 9px;background:rgba(4,10,30,.35)}
+.tmhi h2{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(26px,8.4vw,34px);font-weight:800;line-height:1.05}
+.tmhi h2 .flg{width:34px!important;height:24px!important;border-radius:5px;flex:none}
+.tmhi small{font-size:13px;color:rgba(255,255,255,.88);line-height:1.3}
+.tmhr{position:absolute;z-index:5;right:14px;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 10px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(4,10,30,.4);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font:inherit}
+[dir=rtl] .tmhr{right:auto;left:14px}
+.tmhr b{font-size:18px;font-weight:800}.tmhr small{font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+/* line-up strip follows the team positions selection */
+.strip figure.tpon img{outline:3px solid #ffd21f;outline-offset:2px}
+.strip figure.tpon figcaption{color:var(--gold)}
+.strip figure img{transition:outline-color .2s}
+.tmhr{top:14px;bottom:auto;right:auto;left:14px;flex-direction:row;gap:6px;align-items:baseline;padding:6px 11px}
+[dir=rtl] .tmhr{left:auto;right:14px}
+.tmhi{right:18px}[dir=rtl] .tmhi{left:18px}
+/* 2.27 – search behind a magnifier, same everywhere */
+.sbrow{display:flex;align-items:center;gap:8px;min-width:0}
+.sbrow>:first-child{flex:1;min-width:0}
+.sbt{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;padding:0;border:var(--bd);background:var(--card);color:var(--ink);cursor:pointer;transition:background .2s,color .2s,transform .15s}
+.sbt svg{width:19px;height:19px}
+.sbt.on{background:var(--ink);color:var(--bg,#0f1d42);border-color:transparent}
+.th .thb .sbt{width:38px;height:38px}
+.sbx{display:grid;grid-template-rows:0fr;opacity:0;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),opacity .2s,margin .28s;margin:0}
+.sbx.open{grid-template-rows:1fr;opacity:1;margin:10px 0 6px}
+.sbxw{overflow:hidden;min-height:0}
+.sbxi{display:flex;align-items:center;gap:10px;height:46px;padding:0 6px 0 14px;border-radius:14px;background:var(--card);border:var(--bd)}
+.sbxi>svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.sbxi input{flex:1;min-width:0;border:0!important;background:transparent!important;color:var(--ink);font:inherit;font-size:15.5px;outline:none;box-shadow:none!important;padding:0;height:100%}
+.sbxi input::-webkit-search-cancel-button{display:none}
+.sbxc{flex:none;width:32px;height:32px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:13px;display:grid;place-items:center;padding:0}
+.rkf.sbrow .rkw{flex:1}
+.tfl2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tfl2::-webkit-scrollbar{display:none}
+.mchs img{right:var(--hx,-40px);bottom:var(--hy,-30px);height:var(--hh,300px);transform:rotate(var(--hr,-6deg))}
+[dir=rtl] .mchs img{right:auto;left:var(--hx,-40px);transform:rotate(calc(var(--hr,-6deg) * -1))}
+.mchs::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(100deg,rgba(4,10,30,.62) 0%,rgba(4,10,30,.32) 42%,transparent 66%);pointer-events:none}
+[dir=rtl] .mchs::before{background:linear-gradient(260deg,rgba(4,10,30,.62) 0%,rgba(4,10,30,.32) 42%,transparent 66%)}
+/* 2.27 – photo zoom: works above sheets (own modal dialog), pinch / double-tap / drag */
+dialog.phz{max-width:none;max-height:none;width:100%;height:100%;margin:0;padding:0;border:0;color:#fff}
+dialog.phz::backdrop{background:transparent}
+.phz{overflow:hidden;touch-action:none}
+.phz img{transition:transform .18s ease;transform-origin:center;touch-action:none;cursor:zoom-in}
+.phz.zm img{transition:none;cursor:grab}
+.phz.zm figcaption,.phz.zm .phact,.phz.zm .phar{opacity:0;pointer-events:none}
+.phz figcaption,.phz .phact,.phz .phar{transition:opacity .2s}
+.phz .x:focus:not(:focus-visible){outline:none}
+/* 2.27 – More: share card on top (merch-card style), slimmer favourites */
+.xsh2{position:relative;display:flex;align-items:center;gap:12px;width:100%;padding:16px 14px 16px 16px;margin:0 0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.14);color:#fff;font:inherit;text-align:start;cursor:pointer;overflow:hidden;background:radial-gradient(120% 130% at 90% 0%,#2bb3c8 0%,#1565a8 42%,#152a6e 100%)}
+.xsh2::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 24px,rgba(255,255,255,.06) 24px 26px);pointer-events:none}
+.xs2t{position:relative;z-index:1;display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:0}
+.xs2t .xpk{color:#bfefff}.xs2t b{font-size:20px;font-weight:800}.xs2t small{font-size:12.5px;color:rgba(255,255,255,.85);line-height:1.3}
+.xs2b{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:8px 14px;border-radius:99px;background:#fff;color:#10306b;font-weight:700;font-size:14px}
+.xs2b svg{width:16px;height:16px}
+.xs2q{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px;border-radius:16px;background:#fff;transform:rotate(3deg);box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.xs2q img{width:84px;height:84px;display:block}.xs2q small{font-size:9px;font-weight:800;letter-spacing:.14em;color:#10306b}
+[dir=rtl] .xs2q{transform:rotate(-3deg)}
+.xp .xpt{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}.xp .xpt em{font-style:normal;color:#ffd21f}
+.xp{min-height:0!important;padding-top:12px!important;padding-bottom:12px!important}
+/* 2.27 – group tables: chevrons in one line in every group (fixed columns, chevron at the end of the team column) */
+table:has(td.t .tnm){table-layout:fixed;width:100%}
+table:has(td.t .tnm) thead th:first-child{width:30px}
+table:has(td.t .tnm) thead th.r{width:36px}
+table:has(td.t .tnm) thead th:last-child{width:46px}
+td.t .tnm .n{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+td.t .tnm .chev{margin-inline-start:auto;padding-inline-start:4px}
+table:has(td.t .tnm) thead th:first-child{width:22px}
+table:has(td.t .tnm) thead th.r{width:31px}
+table:has(td.t .tnm) thead th:last-child{width:40px}
+td.t .tnm .n{overflow-wrap:normal;word-break:normal;-webkit-hyphens:auto;hyphens:auto}

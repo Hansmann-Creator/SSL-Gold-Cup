@@ -1,0 +1,142 @@
+# SSL Gold Cup App – zentrale Ideen- und To-do-Liste
+
+Stand: 30.11.2026, 23:30 (Rio) · App-Version 2.27
+
+> **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
+
+## So funktioniert diese Liste
+- **Einziger Sammelort** für alle Ideen, Wünsche, Bugs und Entscheidungen zur App, egal aus welchem Chat.
+- **Stichwort in jedem Chat des SSL-Projekts:** „Idee notieren“ oder „auf die Liste“. Claude liest dieses Dokument, trägt den Punkt in den passenden Abschnitt ein (mit Datum und Status) und schreibt es komplett zurück.
+- **Umsetzung:** Im Bau-Chat (mit Repo-Zugriff) z. B. „Arbeite die Punkte mit Status GO ab“ sagen. Der Bau-Chat setzt erledigte Punkte auf ERLEDIGT und spiegelt die Liste als IDEEN.md ins GitHub-Repo.
+- **Status:**
+  - OFFEN = gesammelt, noch nicht entschieden
+  - GO = Hansi hat zugestimmt, kann gebaut werden
+  - ENTWURF = Entwürfe liegen vor, Hansi wählt
+  - PRÜFEN = muss im Code oder live geprüft werden
+  - WARTET = hängt an einer Voraussetzung (siehe Abschnitt G)
+  - ERLEDIGT / VERWORFEN (mit App-Version in Klammern)
+
+---
+
+## A. Feste Regeln und Entscheidungen (gelten immer)
+1. **Layout in allen Sprachen prüfen:** Bei jeder Änderung das Layout in ALLEN angebotenen Sprachen auf dem Handy kontrollieren. Nichts darf sich überdecken, kollidieren, abgeschnitten werden oder verrutschen. (30.11.)
+2. **Livestream- und Tracking-Buttons:** Die Buttons wie auf Home unter „Today“ (roter YouTube-Button, gelber Pin) sind überall der Standard.
+3. **Keine Umleitung auf externe SSL-Seiten:** Tracking, Nations Ranking usw. werden in der App nachgebaut.
+4. **Keine Warnhinweise, die wie Fehler aussehen.**
+5. **Seglerfotos:** Die offiziellen RAID-Fotos (SAILOR_PHOTOS) haben immer Vorrang und dürfen ältere überschreiben.
+6. **Die App ist offiziell:** Freigaben der SSL liegen vor, u. a. für Fotos.
+7. **Farbe der Interview-/Race-Report-Symbole und der Rennseiten-Buttons = Variante B (Eisblau)**, entschieden am 30.11. Gold bleibt für Golden Day, ×2 und Sieger reserviert.
+8. **Live-Kommentar:** vorerst nichts, was Kosten verursacht.
+9. **Kein Selbsteintragen von Ergebnissen:** Für Hansi keine Option, alles muss automatisch kommen.
+10. **Varianten zur Auswahl als Screenshots schicken, nicht als Links.** Variantenlinks landen bei Hansi auf der Startseite. (30.11.)
+11. **Trikots: immer die offiziellen Fotos** (Team-Seiten/SSL-Store). Die selbst gezeichneten Trikots nur in absoluten Ausnahmefällen (Teams ganz ohne offizielles Bild: COL, GRE, MYA, SEY). (30.11.)
+12. **Suche überall hinter einer Lupe:** Keine dauerhaft sichtbaren Suchfelder; Lupe antippen, das Feld fährt aus. Einheitliches Design. (30.11.)
+13. **Teamfarben = Trikotfarben** (nicht Flaggenfarben) für alle Hintergründe in Teamfarben. (30.11.)
+
+---
+
+## B. Bugs
+- **B1 [ERLEDIGT 2.16]** Teams-Tab, „in der aktuellen Runde“: Antippen öffnete die Teamseite nicht. Klick-Handler deckt die neuen Zeilen ab (`.tm2`).
+- **B2 [ERLEDIGT 2.25, PRÜFEN auf Geräten]** Start-Tab nach dem Neuladen: Frischer Start und manuelles Neuladen öffnen immer Home; nur das automatische Update behält die Seite.
+- **B3 [ERLEDIGT 2.16]** Bildergalerie im Seglerprofil: Bilder werden vorgeladen, der Zähler wechselt nur zusammen mit dem Bild.
+- **B4 [ERLEDIGT 2.27, PRÜFEN auf Geräten]** Header-Animation beim Scrollen: weicher Übergang ohne harten Balken (2.26), Logo macht keinen Schlenker nach oben mehr und wird nicht abgeschnitten (2.27).
+- **B5 [ERLEDIGT 2.27]** Foto im Merch-Produktfenster öffnete sich hinter dem Pop-up. Zoom öffnet jetzt darüber.
+- **B6 [ERLEDIGT 2.26]** Variantenlinks gingen beim Auto-Update verloren (`tryReload` behält jetzt die Parameter). Trotzdem gilt Regel A10.
+
+## C. Design-Feinschliff
+- **C1 [ERLEDIGT 2.25]** Rennnummer auf Home nach rechts.
+- **C2 [ERLEDIGT 2.26]** Interview- und Race-Report-Symbole in Eisblau.
+- **C3 [ERLEDIGT 2.25/2.26]** Buttons in Race Details: Interviews → Race Report → Replay, gleich gestaltet, Eisblau.
+- **C4 [ERLEDIGT 2.25]** „×2 Pkt“-Badge eine Zeile tiefer unter „Gruppe X“.
+- **C5 [ERLEDIGT 2.25]** Sortieranzeige auf der Seglerseite direkt am Pfeil.
+- **C6 [ENTWURF]** Abgeschnittene Positionen in der Seglerliste: Variante a (Position eigene Zeile, aktuell Standard) oder b (Teamname gekürzt). Seit 2.26 steht dort das Land statt des Teamnamens. Hansi wählt – Screenshots schicken (A10).
+- **C7 [ERLEDIGT 2.25]** Interview-Player: Restzeit unten rechts, größere Zeitleiste.
+- **C8 [ERLEDIGT 2.16/2.27]** Teams-Übersicht: Filter in einer Zeile, Sortierung direkt daneben; Suche jetzt hinter der Lupe.
+- **C9 [ERLEDIGT 2.16]** Untere Tab-Leiste: Highlight sitzt nur hinter dem Symbol.
+- **C10 [ERLEDIGT 2.16]** Competition-Tab: roter Punkt und Parallelogramm weg, „Champion“ bei GC 2023 größer.
+- **C11 [ERLEDIGT 2.16]** Hinweis „Tap a sailor for the story“ entfernt.
+- **C12 [ERLEDIGT 2.16]** Home „Latest Results“: Überschrift ist der Link, Trennlinien.
+- **C13 [ERLEDIGT 2.19]** Home-Banner: „Next Race“ + Status-Pille links, Timer rechts.
+- **C14 [ERLEDIGT 2.16/2.26]** Seglerseite: Kasten „Jersey #“ ersetzt („Rennen in Rio“, jetzt Zahlenleiste im Matchday-Kopf).
+- **C15 [ERLEDIGT 2.27]** Lange Seglernamen kollidieren nicht mehr mit dem Trikot (Trikot steht jetzt unten auf der Seite).
+- **C16 [ERLEDIGT 2.16]** Golden Day als goldenes Band, Antippen öffnet den Glossar-Eintrag.
+- **C17 [ERLEDIGT 2.16]** Matchboard: standardmäßig keine Linien, Antippen zeigt Wege, zweites Antippen öffnet das Team.
+- **C18 [WARTET]** Team-Spitznamen: KOR = „Red Fury“, JPN = „Rising Sun“ eingetragen. Für den vollständigen Abgleich fehlt Hansis früherer Screenshot aller Spitznamen.
+- **C19 [ERLEDIGT 2.25]** „inoffiziell“ → „offiziell“ in allen Sprachen und in der README (GitHub-Beschreibung ist leer).
+- **C20 [ERLEDIGT 2.26]** Lange Vornamen in Listen werden zur Initiale („K. Mohd Afendy“), voller Name auf der Detailseite.
+- **C21 [ERLEDIGT 2.26]** Seglerliste zeigt das Land neben der Flagge; Teamliste zeigt den Spitznamen in eigener Zeile.
+- **C22 [ERLEDIGT 2.26]** Rennzeilen auf Home: Pfeil oben rechts über der Rennnummer.
+- **C23 [ERLEDIGT 2.26/2.27]** Seglerseite „Matchday-Hero“: Teamfarben, großes Porträt, Nummer groß und dezent hinter dem Segler, lesbare Namen (Verlauf + Schatten), kleinerer Kopf; offizielles Trikot ganz unten mit Button in den Store (Kapitän → Kapitänstrikot, sonst Teamtrikot).
+- **C24 [ERLEDIGT 2.27]** Teamseite: Kopf im Stil des Seglerporträts mit großem Emblem auf Teamfarben, Ranking-Pille; Kapitänstrikot unten mit Store-Link; Emblem passt in die Kachel; Sprache im Block „Hintergrund“.
+- **C25 [ERLEDIGT 2.27]** Mögliche Teampositionen: Auswahl scrollt die Aufstellungsleiste zum Segler und hebt ihn hervor.
+- **C26 [ERLEDIGT 2.27]** Mehr-Tab: „Neu in der App“-Karte oben entfernt, „App teilen“ ganz oben im neuen Design, Favoriten ohne Zählzeile, Merch-Karte mit Fächer-Bild.
+- **C27 [ERLEDIGT 2.27]** Gruppentabellen: Pfeile neben den Ländern in allen Gruppen auf einer Linie.
+
+## D. Neue Funktionen
+- **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
+- **D2 [ENTWURF]** Formanzeige (letzte 5 Platzierungen als Punkte). Entwürfe im selben Canvas. Teilweise schon da: Lauf-Kacheln im Seglerkopf (2.26). (30.11.)
+- **D3 [OFFEN]** „Mein Tag“: Auf Home nur die Rennen der Favoriten, mit Erinnerung vor dem Start.
+- **D4 [ERLEDIGT 2.16–2.24]** Segler des Tages: Rennen für Rennen aktualisiert, frühere Tage im selben Band (Datum statt „gestern“, Hansi 29.11.).
+- **D5 [ERLEDIGT 2.16/2.23]** Segler der Runde: eigenes Band unter Segler des Tages.
+- **D6 [ERLEDIGT 2.26, PRÜFEN live am 2.12.]** Live-Abstände wie in der F1: Rückstand zum Führenden in der Rennliste und in der Live-Karte. Bisher nur mit simulierten Daten getestet.
+- **D7 [ERLEDIGT 2.21, teilweise]** Live-Ticker pro Rennen aus den Georacing-Daten (Start, Tonnen, Zieleinlauf, Extras). Strafen manuell: nicht gebaut.
+- **D8 [ERLEDIGT]** Positionsverlauf pro Rennen („Race in numbers“, Platz-/Abstandsgrafik).
+- **D9 [OFFEN]** Fan-Umfrage „Wer gewinnt Rennen X?“. Braucht Zähler/Server. Nicht mit der Tipprunde vermischen.
+- **D10 [OFFEN]** Wind- und Wetter-Overlay auf der Tracking-Karte.
+- **D11 [WARTET]** Fotos pro Renntag/für Segler des Tages/Race Report. App-Seite gebaut (`photos.json`), Zugang fehlt (G).
+- **D12 [ERLEDIGT 2.16/2.17]** Glossar: jeder Begriff mit Detailseite, Langtext und Bild.
+- **D13 [ERLEDIGT, teilweise]** Aussprache der Seglernamen: Lautschrift und Audio, wo vorhanden (`pron.json`). Echte Interview-Aufnahmen als Quelle: offen.
+- **D14 [WARTET]** Panini-Sticker scannen. Offen: gedruckte Karten? OK von Panini.
+- **D15 [ERLEDIGT, teilweise]** QR-Codes in der Live-Übertragung: Bonus-Seite mit Kamera-Scan ist in der App. Offen: Boni, Gültigkeit, Abstimmung mit der Regie.
+- **D16 [ERLEDIGT, teilweise]** Sailing-School-Videoreihe: Bereich vorhanden; Videos folgen.
+- **D17 [OFFEN]** Developer-App für Hansi: Änderungswünsche und Installationszahlen auf einen Blick.
+- **D18 [VERWORFEN, vorerst]** Widgets und Live Activities: nur mit nativer App.
+- **D19 [ERLEDIGT 2.26/2.27]** Merch-Store (Variante A „Store-Front“): Banner-Karussell mit wechselnden Trikot-Ansichten, Kategorien, Reihen, COBI-Banner, Teams-Raster; Bilder vergrößern mit Pinch-Zoom; Suche hinter der Lupe.
+- **D20 [ERLEDIGT 2.25]** Offizielle Teamseiten-Daten: Emblem, Trikot mit Nummer, mögliche Teampositionen auf der SSL47 (interaktiv, Pinch-Zoom).
+- **D21 [ERLEDIGT 2.25]** Offizielle Rennartikel: Fotos, Zusammenfassung, Schlüsselmomente, Zitat, Artikel im App-Reader.
+
+## E. Daten und Automatik
+- **E1 [ERLEDIGT]** Tägliches Update von Seglern und Teams (`daily.yml` nachts 03:07 Rio, Plausibilitätsprüfung, `overrides.json` hat Vorrang, Protokoll in `updates.json`, Auffälligkeiten als GitHub-Issue).
+- **E2 [ERLEDIGT, teilweise]** Startzeiten: tatsächlicher Start aus Georacing, Verschiebungen geschätzt. Offen: allgemeiner Rückruf/Abbruch als Sonderfall.
+- **E3 [ERLEDIGT 2.25]** Artikel von sslgoldcup.worldofsailors.com (kein RSS/WP-API, daher `/news/`), Zusammenfassungen in 19 Sprachen per geplanter Aufgabe.
+- **E4 [WARTET]** Live-Kommentar als Datenquelle. Offene Frage: Audio-Feed über Chimbovision/Produktion? Nichts mit Kosten (A8).
+- **E5 [ERLEDIGT, teilweise]** Mehrsprachigkeit: Fachbegriffe in `i18n/glossary.json`, Export zum Gegenlesen (`tools/i18n/export.py`). Offen: Gegenlesen durch Muttersprachler.
+- **E6 [ERLEDIGT]** Statistik (GoatCounter): install-Event zählt auch iPhones, eigene Aufrufe per `?gcskip=1` ausschließen, Events für neue Funktionen.
+- **E7 [OFFEN, teilweise]** Übergabe für den Notfall: CLAUDE.md aktuell, IDEEN.md angelegt (30.11.). Offen: NOTFALL.md, Dienste/Secrets-Liste (nur Namen), Checkliste für Hansi.
+
+## F. Marketing und Geschäft
+- **F1 [OFFEN]** Werbespot für die App im Wave-Design (Farbwelt des Rio-2026-Logos), kreativ, flashy Animationen.
+- **F2 [OFFEN]** App als Referenz für künftige Kunden: SSL fragen; vorher harte Zahlen sammeln. Todoist-Aufgabe 1.12.
+- **F3 [OFFEN]** Haftung mit der SSL klären (gleiche Todoist-Aufgabe).
+
+## G. Voraussetzungen, die nur Hansi erledigen kann
+- OneSignal-App-ID und Secret `ONESIGNAL_REST_KEY`, dann ist Push live
+- Ein höher aufgelöstes Lockup-Logo
+- Neue offizielle Porträts: Der Mac „Jasper“ muss online sein (RAID-Abgleich); 16 später eingestiegene Teams brauchen noch RAID-Porträts
+- Zugang zu den Rennfotos der SSL (PhotoShelter) für D11
+- Audio-Feed des Kommentars (E4)
+- OK von Panini für D14, und klären, ob es gedruckte Karten gibt
+- Screenshot aller Team-Spitznamen erneut schicken (C18)
+- Google-Form-Link für „Wunsch melden“
+- Zugänge absichern: Zwei-Faktor bei GitHub, Passwortmanager, Vertrauensperson als Collaborator, gelegentlich ein ZIP-Backup
+
+## H. Erledigt (Auswahl, älter)
+- Live-Ergebnisse, Countdown, Zeitplan mit Verschiebungen
+- Spoilerfreier Modus
+- Teams und Segler vergleichen, Head-to-Head
+- Livestream, Tracking und Highlights direkt in der App
+- Favoriten, Kalender-Export, Teilen
+- 19 Sprachen, 3 Farbschemata, offline nutzbar, installierbar
+- Sailing School und Glossar
+- Seglerprofile mit Ergebnissen, Ranking-Verlauf, Olympia-Ergebnissen und Wikipedia-Kurzinfo
+- Badge-Punkt am App-Icon, solange ein Rennen läuft
+- Unterstützung für „Bewegung reduzieren“
+- „×2 Pkt“ statt nur „×2“
+- Interviews nach dem Rennen in der App (9:16-Player)
+- Echtzeit-Kanal für Ergebnisse (ntfy.sh, signiert)
+
+## I. Verworfen
+- Benutzerkonten und ein Sonderzugang für Journalisten: zu kompliziert für zu wenig Nutzen.
+
+---
+Grundlage, Stand 27.11.: Abgleich mit der SailGP-App, Apple Sports, FotMob, Sofascore und den Olympia-/F1-Apps.
