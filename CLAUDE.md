@@ -82,6 +82,7 @@ Read this first in any new session. Everything needed to keep developing the app
 
 ## Recurring jobs
 - **New portraits** (`/Volumes/data/26_GOLD_CUP_RIO/05_Footage_Graphic/SAILOR_PHOTOS/<TEAM>/`): official RAID photos always win and may overwrite older ones. Prefer the clean files in the team folder root (600×600 PNG, transparent) → 320 px webp in `img/` **and** 600 px webp with the same name in `img/hd/` (tap-to-zoom on the sailor page), add/update `teaminfo.json` crew `{no,name,img}`.
+- **Face boxes**: after new portraits run `python3 tools/photos/faces.py` (writes `img/faces.json`), commit it.
 - **Photo/facts refresh**: `tools/photos/probe.py` (Actions, writes an orphan branch) mirrors platform portraits, fetches all team-site athlete pages; match locally (typo-tolerant, same team), then `dl.py` for new photos; update `pf.json`/`tp.json`. 174 sailors still without any photo (28 Nov) – RAID portraits needed.
 - **Sailors of the Day / of the round** (scheduled task 'Segler des Tages + Rennzusammenfassungen', hourly 12:41–23:41 Rio, race days only: 2–5, 7–10, 12–13 Dec; also writes the race summaries, next item): for every newly finished race read its report (`reports.json`), news (`news.json`), ticker (`tk/`), the official article (art.json/artsum.json) and a web search; add 0–2 sailors with `k` = race key to today's entry (max 8; don't invent facts, attribute team moves to the team), headline + 1–3 sentences in all 19 languages; when a round is complete, add `rounds:[{r,it:[…,st:{p,w,g}]}]`; smoke test, push.
 - **Race summaries** (same scheduled task 'Segler des Tages + Rennzusammenfassungen'): for every race key in art.json without (or with an outdated) artsum.json entry write h/s/m/q in all 19 languages from the official article (own words, short quote only), look at the article photos (Read the webp) and list only those that clearly show the race in `img` (Martina Orsini credit, winner graphic last); quoted/named sailors are the first candidates for Sailors of the Day.
@@ -207,6 +208,18 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - Header morph: the morphing logo never goes above the bar (`dy=max(0,b.top-a.top)`), no swing/clipping.
 - Group tables: fixed columns (`table:has(td.t .tnm)`, # 22 px, R 31 px, Pts 40 px), chevron at the end of the team column → same line in every group.
 - Changelog `CHT227`; SW cache `gcmb-v21`.
+
+## UI behaviour notes (2.28, 30 Nov late)
+- Sailor banner (Hansi's pick 'variant 1'): `mdHero` builds `.mdi2` itself – name first (given small, SURNAME big; tap → pronunciation popup `.sprpop`, no speaker icon, no underline), position chips stacked, jersey number `.mdnum` as a big fading numeral (no label), no team nickname; the country moved to the page header `.thcty` (flag + name next to the back button, tap → team). Rule: the face must never be under text.
+- Portrait placement by face: `img/faces.json` (`tools/photos/faces.py`, OpenCV Haar cascade, needs `opencv-python-headless<5`; 444 faces, 9 without – those keep the old CSS placement) → `FACES[img]=[cx,cy,w]`; `mdHero` scales the picture so the face is 86 px (cut-outs) / ≥96 px (opaque, at least banner height) wide and centres it at 75 % width / 35 % height of the 340 px banner (`.mdph.fx`, `left:calc(75cqw - …)`, banner is a size container). Cut-outs always reach the bottom edge; opaque photos fade out to the left and bottom. Re-run faces.py after new portraits (recurring job).
+- Stats strip: labels with a sub line (`mdSubT` 'Team · Rio 2026', `mdSubR` 'Rio 2026', `mdSubC` 'career'); German 'Rennsiege' instead of 'Laufsiege'. Unchanged otherwise (Hansi: keep it exactly like this).
+- `#pg .th` z-index 40 (the stats strip slid over the header when scrolling up – happened several times, keep it above everything in the page).
+- Portrait tiles: `.strip img`, `.av.ph`, mates use a lighter tile gradient so cut-outs never float on the page blue; strip has top padding for the gold highlight.
+- Home day chips = carousel `.dchips.dcar`: all race days (past left, upcoming right), scroll-snap centre, `dcPaint` scales/fades by distance, scroll end selects the centred day (`dGo`), `dSwap` re-centres; first paint centres the selection (`data-prog` blocks selection while centring). Future days other than the next show round + day, no 'Up next'.
+- Home Explore = `.tiles2` colourful cards (`.xt-<key>`, icon chip + big watermark icon).
+- More order: share, install, merch, favourites.
+- Race page 'Matchboard' buttons go to `#bracket` (were `round-…`).
+- Changelog `CHT228`; SW cache `gcmb-v22`.
 
 ## Open items (waiting for Hansi)
 - Sailor-list position layout: pick a|b (send screenshots) – then make it fixed and delete the other.

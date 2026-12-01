@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 30.11.2026, 22:50 (Rio) · App-Version 2.27
+Stand: 30.11.2026, 23:55 (Rio) · App-Version 2.28
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -29,6 +29,7 @@ Stand: 30.11.2026, 22:50 (Rio) · App-Version 2.27
 8. **Live-Kommentar:** vorerst nichts, was Kosten verursacht.
 9. **Kein Selbsteintragen von Ergebnissen:** Für Hansi keine Option, alles muss automatisch kommen.
 10. **Varianten zur Auswahl als Screenshots schicken, nicht als Links.** Variantenlinks landen bei Hansi auf der Startseite. (30.11.)
+14. **Das Gesicht des Seglers darf nie von Schrift überdeckt werden** – höchste Priorität bei jedem Layout (30.11.).
 11. **Trikots: immer die offiziellen Fotos** (Team-Seiten/SSL-Store). Die selbst gezeichneten Trikots nur in absoluten Ausnahmefällen (Teams ganz ohne offizielles Bild: COL, GRE, MYA, SEY). (30.11.)
 12. **Suche überall hinter einer Lupe:** Keine dauerhaft sichtbaren Suchfelder; Lupe antippen, das Feld fährt aus. Einheitliches Design. (30.11.)
 13. **Teamfarben = Trikotfarben** (nicht Flaggenfarben) für alle Hintergründe in Teamfarben. (30.11.)
@@ -71,12 +72,18 @@ Stand: 30.11.2026, 22:50 (Rio) · App-Version 2.27
 - **C25 [ERLEDIGT 2.27]** Mögliche Teampositionen: Auswahl scrollt die Aufstellungsleiste zum Segler und hebt ihn hervor.
 - **C26 [ERLEDIGT 2.27]** Mehr-Tab: „Neu in der App“-Karte oben entfernt, „App teilen“ ganz oben im neuen Design, Favoriten ohne Zählzeile, Merch-Karte mit Fächer-Bild.
 - **C27 [ERLEDIGT 2.27]** Gruppentabellen: Pfeile neben den Ländern in allen Gruppen auf einer Linie.
-- **C28 [ENTWURF]** Seglerkopf überarbeiten (Hansi 30.11., 22:37): Schrift darf nie über dem Gesicht liegen (Rodion Luka besonders schlimm), die Nummer muss ganz hinter dem Kopf verschwinden (Ian Ainslie: liegt teils darüber), der Kopf noch kleiner. Drei Entwürfe geschickt: A „Geteilter Kopf“ (Text links, Foto rechts), B „Bühne + Namensschild“ (Foto oben, Name auf eigener Karte darunter), C „Kompakte Karte“ (Porträtkachel links, Infos rechts). Hansi wählt.
-- **C29 [OFFEN, mit C28 bauen]** Lautsprecher-Symbol im Seglerkopf entfernen, keine gepunktete Unterstreichung unter Namen. Lautschrift nur beim Antippen des Namens als Popup direkt darunter, nie abgeschnitten.
+- **C28 [ERLEDIGT 2.28]** Seglerkopf überarbeiten (gebaut: Variante 1 „Name oben“ – Name groß, Positionen untereinander, Trikotnummer als Verlaufszahl ohne Beschriftung, Land in der Kopfzeile neben dem Zurück-Pfeil; alle Porträts per Gesichtserkennung platziert, Gesicht nie unter Schrift; Fotos ohne Transparenz laufen rechts weich aus). Ursprünglicher Auftrag: (Hansi 30.11., 22:37): Schrift darf nie über dem Gesicht liegen (Rodion Luka besonders schlimm), die Nummer muss ganz hinter dem Kopf verschwinden (Ian Ainslie: liegt teils darüber), der Kopf noch kleiner. Drei Entwürfe geschickt: A „Geteilter Kopf“ (Text links, Foto rechts), B „Bühne + Namensschild“ (Foto oben, Name auf eigener Karte darunter), C „Kompakte Karte“ (Porträtkachel links, Infos rechts). Hansi wählt.
+- **C29 [ERLEDIGT 2.28]** Lautsprecher-Symbol im Seglerkopf entfernen, keine gepunktete Unterstreichung unter Namen. Lautschrift nur beim Antippen des Namens als Popup direkt darunter, nie abgeschnitten.
 - **C30 [OFFEN, mit C28 bauen]** „SSL-Rang“ antippen → SSL-Rangliste öffnet sich, zum Segler gescrollt und markiert.
-- **C31 [OFFEN, mit C28 bauen]** „Laufsiege“ antippen → Liste der gewonnenen Rennen. Beschriftungen präzisieren (z. B. „Laufsiege in Rio“, „Rio-Punkte Team“, „Podien Karriere“), damit klar ist, worauf sich die Zahl bezieht.
+- **C31 [teilweise ERLEDIGT 2.28 – Beschriftung: „Rennsiege · Rio 2026“, „Punkte · Team · Rio 2026“, „Podien · Karriere“; Antippen → Liste der gewonnenen Rennen: OFFEN]** „Laufsiege“ antippen → Liste der gewonnenen Rennen. Beschriftungen präzisieren (z. B. „Laufsiege in Rio“, „Rio-Punkte Team“, „Podien Karriere“), damit klar ist, worauf sich die Zahl bezieht.
 - **C32 [OFFEN, mit C28 bauen]** Möglichst viel anklickbar machen; die Kacheln R1–R4 öffnen die jeweiligen Renndetails.
 - **C33 [OFFEN, mit C28 bauen]** Teamkollegen als waagerecht scrollbare Porträtreihe wie die Aufstellung auf der Teamseite, statt des großen Kastens.
+- **C34 [ERLEDIGT 2.28]** Kopfzeile wurde beim Hochscrollen von der Zahlenleiste überdeckt – Seitenkopf liegt jetzt immer oben.
+- **C35 [ERLEDIGT 2.28]** Jedes Porträt auf einer sichtbaren, helleren Kachel (Aufstellung, Listen); goldener Rahmen der Aufstellung wird oben nicht mehr abgeschnitten.
+- **C36 [ERLEDIGT 2.28]** Mehr-Tab: „Meine Favoriten“ unter die Merch-Karte.
+- **C37 [ERLEDIGT 2.28]** Rennseite: Button „Matchboard“ führte zu den Runden – führt jetzt zum Matchboard.
+- **C38 [ERLEDIGT 2.28]** Home: Tages-Kacheln als Karussell – wichtigster Tag (heute bzw. nächster Renntag) groß in der Mitte, vergangene links, kommende rechts; Wischen wechselt den Tag.
+- **C39 [ERLEDIGT 2.28]** Home „Entdecken“: grafische Karten im Stil der Merch-/Teilen-Karten.
 
 ## D. Neue Funktionen
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
