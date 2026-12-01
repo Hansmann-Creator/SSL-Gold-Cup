@@ -37,8 +37,22 @@ def img_open(u):
         im = Image.open(io.BytesIO(b)); im.load(); return im
     except Exception: return None
 
-def save(im, path, h=None, w=None, q=84):
+def knock(im, thr=26):
+    """store photos shot on white: make the white background transparent (flood fill from the four corners only,
+    so white parts inside the product stay)"""
+    from PIL import ImageDraw
+    im = im.convert("RGBA"); w, h = im.size
+    cs = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
+    if not all(min(im.getpixel(c)[:3]) >= 238 and im.getpixel(c)[3] > 200 for c in cs): return im
+    rgb = im.convert("RGB")
+    for c in cs: ImageDraw.floodfill(rgb, c, (255, 0, 254), thresh=thr)
+    m = Image.eval(ImageChops.difference(rgb, Image.new("RGB", im.size, (255, 0, 254))).convert("L"), lambda v: 0 if v == 0 else 255)
+    a = ImageChops.multiply(im.getchannel("A"), m)
+    im.putalpha(a); return im
+
+def save(im, path, h=None, w=None, q=84, kn=False):
     im = im.convert("RGBA")
+    if kn: im = knock(im)
     bb = im.getchannel("A").getbbox()
     if bb: im = im.crop(bb)
     if h and im.height > h: im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
@@ -178,11 +192,11 @@ def main():
         for n, im in enumerate((p.get("images") or [])[:3]):
             u = im.get("src");
             if not u: continue
-            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}.webp"
+            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}t.webp"  # t = white background knocked out
             if not os.path.exists(fn):
                 x = img_open(u)
                 if not x: continue
-                try: save(x, fn, h=900, w=900, q=80)
+                try: save(x, fn, h=900, w=900, q=80, kn=True)
                 except Exception: continue
             imgs.append(fn)
         if not imgs and pid in prev: imgs = prev[pid].get("img", [])
