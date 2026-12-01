@@ -3436,3 +3436,26 @@ html.cbmor.cbsd #cbar>img:first-child{animation:cbm linear both;animation-timeli
 .mdh .mdi2>.sprpop::before{background:#fff!important;border:0;top:-6px}
 .mdh .mdi2>.sprpop .spron *{color:inherit}
 .mdh.v4 .mdi2>.sprpop{position:absolute;z-index:30}
+/* 2.31 (1 Dec, Hansi) */
+.races li.rc>.rcn{bottom:-7px}
+td.t .tnm .chev{display:none}
+.tpr.on .tpnm[data-tps]::after{content:none}
+.hero2.h3r .h2r{align-items:flex-start;gap:14px}
+.hero2.h3r .hic{width:38px;height:38px;margin-top:-24px;background:transparent;border:1.5px solid rgba(255,255,255,.22);color:var(--ink);opacity:.9}
+.hero2.h3r .hic svg{width:17px;height:17px}
+:root[data-theme=light] .hero2.h3r .hic{border-color:rgba(16,32,63,.2)}
+/* header morph (2.31): the fades run on the same scroll timeline as the logo (before they came from JS one frame late) */
+@keyframes cbfo{0%,55%{opacity:0}100%{opacity:1}}
+@keyframes cbbg{0%,20%{opacity:0}100%{opacity:1}}
+@keyframes cbhb{0%,5%{opacity:1}55%,100%{opacity:0}}
+html.cbmor.cbsd #cbar::before{animation:cbbg linear both;animation-timeline:scroll(root block);animation-range:var(--r0) var(--r1)}
+html.cbmor.cbsd #cbar>:not(img:first-child){animation:cbfo linear both;animation-timeline:scroll(root block);animation-range:var(--r0) var(--r1)}
+html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;animation-timeline:scroll(root block);animation-range:var(--r0) var(--r1)}
+/* (2.31) long lists: rows off screen are not laid out / painted until they scroll near */
+.slist3>.srow3{content-visibility:auto;contain-intrinsic-size:auto 64px}
+.rkrow{content-visibility:auto;contain-intrinsic-size:auto 52px}
+.mcgr>*{content-visibility:auto;contain-intrinsic-size:auto 280px}
+.mcbn img{right:14px;bottom:auto;top:50%;transform:translateY(-50%);height:auto;max-height:calc(100% - 24px);max-width:38%;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+[dir=rtl] .mcbn img{right:auto;left:14px}
+.pg tr.tlink .n::after,#tmd tr.tlink .n::after{content:none}
+.hero2.h3r .h2r h2.fitn{flex:0 1 auto;min-width:0}

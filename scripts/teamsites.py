@@ -37,24 +37,34 @@ def img_open(u):
         im = Image.open(io.BytesIO(b)); im.load(); return im
     except Exception: return None
 
-def knock(im, thr=26):
-    """store photos shot on white: make the white background transparent (flood fill from the four corners only,
-    so white parts inside the product stay)"""
+def knock_mask(im, thr=26):
+    """mask of everything NOT connected to the four corners through near-white pixels (None when the corners aren't white)"""
     from PIL import ImageDraw
     im = im.convert("RGBA"); w, h = im.size
     cs = [(0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)]
-    if not all(min(im.getpixel(c)[:3]) >= 238 and im.getpixel(c)[3] > 200 for c in cs): return im
+    if not all(min(im.getpixel(c)[:3]) >= 238 and im.getpixel(c)[3] > 200 for c in cs): return None
     rgb = im.convert("RGB")
     for c in cs: ImageDraw.floodfill(rgb, c, (255, 0, 254), thresh=thr)
-    m = Image.eval(ImageChops.difference(rgb, Image.new("RGB", im.size, (255, 0, 254))).convert("L"), lambda v: 0 if v == 0 else 255)
-    a = ImageChops.multiply(im.getchannel("A"), m)
-    im.putalpha(a); return im
+    return Image.eval(ImageChops.difference(rgb, Image.new("RGB", im.size, (255, 0, 254))).convert("L"), lambda v: 0 if v == 0 else 255)
+
+def knock(im, thr=26):
+    """store photos shot on white: corner flood fill (fallback without rembg)"""
+    m = knock_mask(im, thr); im = im.convert("RGBA")
+    if m is None: return im
+    im.putalpha(ImageChops.multiply(im.getchannel("A"), m)); return im
+
+def is_cut(im):
+    """(2.31) the picture already comes cut out (transparent PNG) – 502 of 545 store pictures do. These are used AS THEY ARE:
+    in 2.30 they went through rembg as RGB (transparent area turned black), which broke edges and ate parts (ARG 'LANGE' jersey)."""
+    if not ("A" in im.getbands() or (im.mode == "P" and "transparency" in im.info)): return False
+    a = im.convert("RGBA").getchannel("A"); return sum(a.histogram()[:16]) > 0.02 * a.width * a.height
 
 _RB = None
 def cutout(im):
-    """store photos (2.30): AI background removal (rembg, model isnet-general-use) – the corner flood fill of knock()
-    also ate white parts of white products (SSL white cap, Hansi 1 Dec). Falls back to knock() without rembg."""
+    """only for pictures shot on white: AI background removal (rembg, isnet-general-use) united with the corner flood fill –
+    rembg alone cut a notch into the SSL white cap, the flood fill alone eats white parts touching the background."""
     global _RB
+    if is_cut(im): return im.convert("RGBA")
     try:
         if _RB is None:
             from rembg import new_session
@@ -66,6 +76,8 @@ def cutout(im):
         out = remove(src, session=_RB, post_process_mask=True)
         a = out.getchannel("A")
         if a.getbbox() is None or sum(a.histogram()[200:]) < 0.05 * a.width * a.height: return knock(im)
+        km = knock_mask(src)
+        if km is not None: a = ImageChops.lighter(a, km)
         out = src.convert("RGBA"); out.putalpha(a); return out
     except Exception as e:
         print("rembg failed, flood fill:", e); return knock(im)
@@ -75,9 +87,10 @@ def save(im, path, h=None, w=None, q=84, kn=False):
     if kn: im = cutout(im)
     bb = im.getchannel("A").getbbox()
     if bb: im = im.crop(bb)
-    if h and im.height > h: im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
-    if w and im.width > w: im = im.resize((w, round(im.height * w / im.width)), Image.LANCZOS)
-    im.save(path, "WEBP", quality=q, method=5)
+    # (2.31) scale with premultiplied alpha – a plain RGBA resize pulls the colour of the invisible pixels into the edge (dark/light fringe)
+    f = min(1, (h / im.height) if h else 1, (w / im.width) if w else 1)
+    if f < 1: im = im.convert("RGBa").resize((round(im.width * f), round(im.height * f)), Image.LANCZOS).convert("RGBA")
+    im.save(path, "WEBP", quality=q, method=6, alpha_quality=100, exact=False)
     return [im.width, im.height]
 
 def num_box(plain, cpt):
@@ -198,9 +211,12 @@ def main():
     try: oldm = json.load(open("merch.json", encoding="utf-8"))
     except Exception: oldm = {"p": []}
     prev = {p["id"]: p for p in oldm.get("p", [])}
+    try: DROP = set(json.load(open("tools/teamsites/merch_drop.json", encoding="utf-8"))["ids"])
+    except Exception: DROP = set()
     M = []
     for p in P:
         pid = p.get("id"); nm = txt(p.get("name", ""))
+        if pid in DROP: continue
         pr = p.get("prices") or {}
         try: price = int(pr.get("price") or 0) / (10 ** int(pr.get("currency_minor_unit") or 0))
         except Exception: price = None
@@ -212,7 +228,7 @@ def main():
         for n, im in enumerate((p.get("images") or [])[:3]):
             u = im.get("src");
             if not u: continue
-            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}u.webp"  # u = background removed with rembg (t = old flood fill)
+            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}v.webp"  # v (2.31) = cut-out originals kept as they are, white-background photos cut out (u = 2.30 rembg on everything, t = flood fill)
             if not os.path.exists(fn):
                 x = img_open(u)
                 if not x: continue

@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 01.12.2026 (Rio) · App-Version 2.30
+Stand: 01.12.2026 (Rio) · App-Version 2.31
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -98,6 +98,13 @@ Stand: 01.12.2026 (Rio) · App-Version 2.30
 - **C51 [ERLEDIGT 2.30, PRÜFEN auf Geräten]** Kopf-Übergang beim Hochscrollen: gerade Bahn statt Bogen, an das Scrollen gekoppelt (kein Flackern).
 - **C52 [ERLEDIGT 2.30]** Seglerfoto sofort sichtbar (kleines Bild zuerst, scharfes danach), Bilder bleiben nach App-Updates im Speicher, Daten auf langsamem Netz schneller.
 - **C53 [ERLEDIGT 2.30]** Home: Kalender und Ort als Symbole links und rechts von „Rio de Janeiro“.
+- **C54 [ERLEDIGT 2.31]** Store-Trikots: wieder die offiziell freigestellten SSL-Bilder unverändert (2.30 hatte sie nochmal freigestellt und dabei beschädigt, z. B. LANGE); Ränder sauber; weiße Kappe vollständig.
+- **C55 [ERLEDIGT 2.31]** LTU-Kapitänstrikot „SCHEIDT“ aus dem Store entfernt (Hinweis: im LTU-Kader steht Gintarė Scheidt; Robert Scheidt segelt für BRA).
+- **C56 [ERLEDIGT 2.31]** COBI-Banner: Box ganz sichtbar.
+- **C57 [ERLEDIGT 2.31]** Home: große Rennnummern berühren unten den Rahmen; Kalender-/Ort-Symbole höher und dezenter, „Rio de Janeiro“ bricht in keiner Sprache mehr um.
+- **C58 [ERLEDIGT 2.31]** Chevrons in den Gruppentabellen (Competition und Teamseite) und bei „Floater“ in den Teampositionen entfernt.
+- **C59 [ERLEDIGT 2.31, PRÜFEN auf Geräten]** Logo-Überblendung beim Hochscrollen überarbeitet: Richtungswechsel mitten drin bricht nicht mehr ab, Startpunkt stimmt auch, wenn die Leiste noch hereinfährt, alle Überblendungen laufen synchron zum Scrollen.
+- **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 
 ## D. Neue Funktionen
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
