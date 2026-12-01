@@ -21,18 +21,18 @@ concurrency:
 jobs:
   ts:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 55
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install -q pillow
+      - run: pip install -q pillow "rembg[cpu]"
       - name: Mirror team sites and store
         run: |
           git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
-          timeout 1500 python scripts/teamsites.py | tee /tmp/ts.txt || true
+          timeout 2900 python scripts/teamsites.py | tee /tmp/ts.txt || true
           git add ts.json merch.json img/ts img/merch 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -qm "team sites + store $(date -u +%F)"

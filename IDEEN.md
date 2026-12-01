@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 01.12.2026 (Rio) · App-Version 2.29
+Stand: 01.12.2026 (Rio) · App-Version 2.30
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -88,6 +88,16 @@ Stand: 01.12.2026 (Rio) · App-Version 2.29
 - **C41 [ERLEDIGT 2.29]** Mehr-Tab: „Meine Favoriten“ auch ohne Favoriten sichtbar; Antippen zeigt nur ein kleines Popup, wie man favorisiert.
 - **C42 [ERLEDIGT 2.29]** Trikotnummer im Seglerkopf wurde unten abgeschnitten (z. B. Hanna Wille 2, Hernán Umpierre 8) – jetzt immer ganz sichtbar.
 - **C43 [teilweise ERLEDIGT 2.29 – PRÜFEN]** Porträts im Seglerkopf schärfer: 1200-px-Versionen (sauber hochgerechnet + leicht nachgeschärft) statt Browser-Hochskalierung. Echte Schärfe braucht größere Originale – die RAID-Porträts sind nur 600×600. Frage an Hansi: gibt es größere Originale (Shooting-Ordner)?
+- **C44 [ERLEDIGT 2.30, PRÜFEN nach dem Store-Lauf]** Merch: Produktbilder sauber freistellen (KI-Freistellung statt Füllung von den Ecken; weiße Cap war zerfressen).
+- **C45 [ERLEDIGT 2.30]** Store: Kopfleiste verschwindet beim Runterscrollen, kommt beim Hochscrollen wieder; Suche öffnet sich immer (auch weiter unten).
+- **C46 [ERLEDIGT 2.30]** Store-Banner: wechselt alle 3 s sanft; Titel = Team (Produktname des Stores passte nicht immer, LTU-Trikot trägt „SCHEIDT“); fälschlich eingebaute Mini-Fahnen entfernt; COBI-Banner zeigt das Boot-Set.
+- **C47 [ERLEDIGT 2.30]** Aussprache-Popup im Seglerkopf schwebt über dem Banner, nichts verrutscht.
+- **C48 [ERLEDIGT 2.30]** Mehr: „My Favourites“ groß geschrieben, Stern als Symbol links, eine Zeile.
+- **C49 [ERLEDIGT 2.30]** Tages-Karussell: kein harter Schattenrand, Tage folgen der Rennliste ohne Ruckeln, ein Wisch = genau ein Tag.
+- **C50 [ERLEDIGT 2.30]** Große Rennnummern in den Rennzeilen etwas höher (2 war abgeschnitten).
+- **C51 [ERLEDIGT 2.30, PRÜFEN auf Geräten]** Kopf-Übergang beim Hochscrollen: gerade Bahn statt Bogen, an das Scrollen gekoppelt (kein Flackern).
+- **C52 [ERLEDIGT 2.30]** Seglerfoto sofort sichtbar (kleines Bild zuerst, scharfes danach), Bilder bleiben nach App-Updates im Speicher, Daten auf langsamem Netz schneller.
+- **C53 [ERLEDIGT 2.30]** Home: Kalender und Ort als Symbole links und rechts von „Rio de Janeiro“.
 
 ## D. Neue Funktionen
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)

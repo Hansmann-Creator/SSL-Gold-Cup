@@ -228,6 +228,18 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - Sailor banner number: line-height 1.2 + padding (background-clip:text only paints inside the box – line-height .86 cut the bottom of 2/8). Banner picture = `img/xl/…` (fallback hd → 320).
 - Changelog `CHT229`; SW cache `gcmb-v23`.
 
+## UI behaviour notes (2.30, 1 Dec)
+- Day carousel: chips painted straight from the track's scroll event (`dcPaint(tr,f)`, cached step `__st`, no layout reads), height only changes per card pair and glides by CSS transition; chip drag = exactly one day per swipe (velocity ignored; >1.5 days slow drag → nearest). `.dcf` 84 px tall so chip shadows are not clipped; dimming via `::after` instead of filter.
+- Home hero `heroA`: calendar (`data-kcal`) and venue (`data-more="venue"`) are round icons `.hic` left/right of the city name (`.hero2.h3r .h2r`).
+- Header morph: path computed once per morph (`M`: dx/dy/scale to where the big logo sits at the header top) → straight line; driven by a scroll-driven CSS animation (`cbm`, `animation-timeline:scroll(root)`, range `--r0/--r1`, class `cbsd`) where supported, JS fallback otherwise.
+- Store: hero title = team name + 'Captain's jersey · No. 10 · price' (the store's printed names are not always that team's captain – LTU product says SCHEIDT), button 'See all' → team merch; auto-slide every 3 s (pauses 6 s after a touch); the flag inside the hero text was hit by `.mchs img` (absolute, rotated) – fixed; COBI banner shows the boat set; page header `.th.ah` hides on scroll down (`.ahh`), shows on scroll up (generic listener on #pg). Search: a box that is open but out of view is scrolled back and focused instead of closed; `.sbx` scroll-margin-top.
+- Store pictures: `scripts/teamsites.py` `cutout()` = rembg (isnet-general-use; tiny pictures upscaled to 600 px first), fallback `knock()`; files now end in `u.webp`, unreferenced files in img/merch are deleted (only when ≥100 products came back). Workflow installs `rembg[cpu]`, timeout 55 min.
+- Pronunciation popup on the sailor banner floats (`.mdh.v4 .mdi2>.sprpop` absolute, top from JS) – nothing moves. More: favourites card `.xp.xp2` (gold star chip left, 'My Favourites').
+- Race rows: big race number `.rcn` bottom −4 px (was cut).
+- Sailor banner picture: renders the 320 px file at once (unless the xl file is already decoded, `XLOK`), swaps to `img/xl/` after decode (`xlSwap`); pointerdown on sailor links preloads (`xlPre`), neighbours ‹ › are preloaded.
+- Service worker `gcmb-v24`: pictures/fonts in a persistent cache `gcmb-img-1` (not deleted on updates); reference JSON (roster, profiles, ts, merch, …) stale-while-revalidate; live JSON (results, timing, tk/, trk/, crs/, reports, news, itv, sotd, art…) network first with 3 s fallback to the last copy.
+- Changelog `CHT230`.
+
 ## Open items (waiting for Hansi)
 - Sharper portraits for real: the RAID root portraits are 600×600 – ask Hansi whether bigger originals exist (photographer's shoot folders) and run xl.py from them once the Mac is online; same for team-site/platform originals (tools/photos/dl.py caps at 900 px).
 - Sailor-list position layout: pick a|b (send screenshots) – then make it fixed and delete the other.

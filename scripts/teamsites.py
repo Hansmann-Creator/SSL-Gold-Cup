@@ -50,9 +50,29 @@ def knock(im, thr=26):
     a = ImageChops.multiply(im.getchannel("A"), m)
     im.putalpha(a); return im
 
+_RB = None
+def cutout(im):
+    """store photos (2.30): AI background removal (rembg, model isnet-general-use) – the corner flood fill of knock()
+    also ate white parts of white products (SSL white cap, Hansi 1 Dec). Falls back to knock() without rembg."""
+    global _RB
+    try:
+        if _RB is None:
+            from rembg import new_session
+            _RB = new_session("isnet-general-use")
+        from rembg import remove
+        src = im.convert("RGB")
+        if max(src.size) < 600:  # tiny store pictures: upscale first so the mask follows the edges
+            f = 600 / max(src.size); src = src.resize((round(src.width * f), round(src.height * f)), Image.LANCZOS)
+        out = remove(src, session=_RB, post_process_mask=True)
+        a = out.getchannel("A")
+        if a.getbbox() is None or sum(a.histogram()[200:]) < 0.05 * a.width * a.height: return knock(im)
+        out = src.convert("RGBA"); out.putalpha(a); return out
+    except Exception as e:
+        print("rembg failed, flood fill:", e); return knock(im)
+
 def save(im, path, h=None, w=None, q=84, kn=False):
     im = im.convert("RGBA")
-    if kn: im = knock(im)
+    if kn: im = cutout(im)
     bb = im.getchannel("A").getbbox()
     if bb: im = im.crop(bb)
     if h and im.height > h: im = im.resize((round(im.width * h / im.height), h), Image.LANCZOS)
@@ -192,7 +212,7 @@ def main():
         for n, im in enumerate((p.get("images") or [])[:3]):
             u = im.get("src");
             if not u: continue
-            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}t.webp"  # t = white background knocked out
+            fn = f"img/merch/{pid}-{n}-{hashlib.md5(u.encode()).hexdigest()[:6]}u.webp"  # u = background removed with rembg (t = old flood fill)
             if not os.path.exists(fn):
                 x = img_open(u)
                 if not x: continue
@@ -210,6 +230,9 @@ def main():
         newm = {"p": M}
         if json.dumps(newm, sort_keys=True) != json.dumps({"p": oldm.get("p", [])}, sort_keys=True): changed = True
         json.dump(newm, open("merch.json", "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+        keep = {f for p in newm.get("p", []) for f in p.get("img", [])}
+        for f in (os.listdir("img/merch") if len(newm.get("p", [])) >= 100 else []):
+            if "img/merch/" + f not in keep: os.remove("img/merch/" + f)
     print(("changed" if changed else "unchanged"), len(TS["t"]), "teams,", len(M), "products")
 
 if __name__ == "__main__":

@@ -3400,3 +3400,39 @@ td.t .tnm .n{overflow-wrap:normal;word-break:normal;-webkit-hyphens:auto;hyphens
 @keyframes mpop{from{opacity:0;transform:translateY(-4px) scale(.97)}to{opacity:1;transform:none}}
 /* 2.29 jersey numeral never clipped: background-clip:text only paints inside the box, so the box must hold the whole glyph (was line-height .86 → the bottom of 2/3/5/6/8/9 was cut) */
 .mdh.v4 .mdnum b{line-height:1.2;padding:0 .12em 0 .02em;margin:-22px 0 -20px -5px;background:linear-gradient(180deg,#fff 18%,rgba(255,255,255,.34) 86%);-webkit-background-clip:text;background-clip:text}
+/* 2.30 store */
+.mchs .mcht img.flg,.mchs .mchc img.flg{position:static;right:auto;bottom:auto;height:13px;width:18px;max-width:none;transform:none;filter:none;z-index:auto;border-radius:2px}
+.mchc{display:inline-flex;align-items:center;gap:7px}
+#pg .th.ah{transition:transform .28s cubic-bezier(.2,.8,.25,1),opacity .2s}
+#pg .th.ah.ahh{transform:translateY(-105%);opacity:0;pointer-events:none}
+.sbx{scroll-margin-top:96px}
+/* 2.30 pronunciation: floats over the banner, nothing below moves (Hansi 1 Dec) */
+.mdi2 .sprpop{position:absolute;left:0;top:0;margin:0;z-index:9;width:max-content;max-width:min(78vw,300px)}
+[dir=rtl] .mdi2 .sprpop{left:auto;right:0}
+/* 2.30 favourites card: star chip left, title centred on it, one line */
+.xp.xp2{gap:12px;padding:12px 16px!important}
+.xp.xp2>span.xpi{order:0;width:40px;height:40px;font-size:19px;background:#ffd21f;color:#1d2b4f}
+.xp.xp2>span:nth-child(2){flex:1;min-width:0;justify-content:center}
+.xp.xp2 .xpt{display:block;font-size:17px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 2.30 carousel: room for the chip shadows (no hard edge), cheaper dimming, height glides */
+.dcf{height:84px;margin:-12px calc(-1 * var(--pad)) -4px}
+.dcf button{filter:none;transition:background .2s,box-shadow .2s}
+.dcf button::after{content:"";position:absolute;inset:-1px;border-radius:inherit;background:#04102e;opacity:calc(var(--dk,0) * .28);pointer-events:none}
+.dcf button.ctr b{font-size:15px}
+.dtrack{transition:height .26s cubic-bezier(.2,.8,.25,1)}
+.dtrack.noan{transition:none}
+.races li.rc>.rcn{bottom:-4px}
+/* 2.30 header morph driven by the page scroll itself (straight path, same frame as the scroll) */
+@keyframes cbm{from{transform:translate(var(--mx),var(--my)) scale(var(--mk))}to{transform:none}}
+html.cbmor.cbsd #cbar>img:first-child{animation:cbm linear both;animation-timeline:scroll(root block);animation-range:var(--r0) var(--r1);transform-origin:0 0;will-change:transform}
+/* 2.30 Home hero: calendar + venue as icons beside the city name */
+.hero2.h3r .h2r{display:flex;align-items:center;justify-content:center;gap:12px;margin:3px 0 6px}
+.hero2.h3r h2{margin:0;min-width:0}
+.hero2.h3r .hic{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;padding:0;background:var(--card);border:var(--bd);color:var(--ink);cursor:pointer}
+.hero2.h3r .hic svg{width:19px;height:19px}
+.hero2.h3r .hic:active{background:var(--card2)}
+.mdh .mdi2>.sprpop{z-index:30}
+.mdh .mdi2>.sprpop .spron,:root .mdh .mdi2>.sprpop .spron{background:#fff!important;color:#10203f!important;border:0;border-radius:12px;padding:8px 11px;box-shadow:0 10px 24px rgba(0,0,0,.35)}
+.mdh .mdi2>.sprpop::before{background:#fff!important;border:0;top:-6px}
+.mdh .mdi2>.sprpop .spron *{color:inherit}
+.mdh.v4 .mdi2>.sprpop{position:absolute;z-index:30}
