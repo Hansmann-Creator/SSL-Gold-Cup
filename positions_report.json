@@ -1,12 +1,28 @@
 {
  "POR": {
-  "removed": [],
+  "removed": [
+   "Mariana Lobato",
+   "Pedro Costa",
+   "Beatriz Domingos",
+   "Filipe Silva",
+   "Diogo Costa",
+   "Pedro Andrade",
+   "Serpa Vasco"
+  ],
   "added": [],
   "conf": [],
   "multi": []
  },
  "UKR": {
-  "removed": [],
+  "removed": [
+   "Ihor Matviienko",
+   "Andrii Husenko",
+   "Denis Osliak",
+   "Ruslana Taran",
+   "JULIA FREESPIRIT",
+   "OLEKSANDR MENDELENKO",
+   "YELYZAVETA VYNOHRADOVA"
+  ],
   "added": [],
   "conf": [
    {
@@ -29,7 +45,15 @@
   "multi": []
  },
  "COL": {
-  "removed": [],
+  "removed": [
+   "Juan Diego Chaves",
+   "Gustavo Tamayo",
+   "Adriana Rodriguez",
+   "Pablo Bright",
+   "Sebastian Higuera",
+   "Manuel Hormiga",
+   "Deeb Nicolas"
+  ],
   "added": [],
   "conf": [
    {
@@ -73,15 +97,40 @@
   "multi": []
  },
  "LTU": {
-  "removed": [],
+  "removed": [
+   "Gintarè Scheidt",
+   "Simonas Jeršovas",
+   "Emilis Valentinaitis"
+  ],
   "added": [],
   "conf": [],
   "multi": []
  },
  "TAH": {
-  "removed": [],
+  "removed": [
+   "Manoarii PLICHART",
+   "Vaimiti RIGAL",
+   "Maireraurea TETOHU",
+   "Swann HIRLEMANN"
+  ],
   "added": [],
   "conf": [
+   {
+    "name": "Heiniti Maiarii",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Floater"
+    ]
+   },
    {
     "name": "Teiki Hacheche",
     "rio": 8,
@@ -96,6 +145,22 @@
     "show": [
      "Helm",
      "Tactician"
+    ]
+   },
+   {
+    "name": "Hervé Cunningham",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Trimmer"
     ]
    }
   ],
@@ -258,23 +323,25 @@
   "multi": []
  },
  "EST": {
-  "removed": [],
+  "removed": [
+   "Karl Kolk",
+   "Peter Saraskin"
+  ],
   "added": [],
   "conf": [
    {
-    "name": "Aasav Kevin Melvin",
-    "rio": 1,
-    "rioPos": "Bow",
+    "name": "Ago Rebane",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
     "chart": [
-     "Bow"
+     "Pit"
     ],
     "site": [
-     "Bow",
      "Pit"
     ],
     "xls": [],
     "show": [
-     "Bow",
+     "Mid-Bow",
      "Pit"
     ]
    }
@@ -282,7 +349,18 @@
   "multi": []
  },
  "MAS": {
-  "removed": [],
+  "removed": [
+   "Mohamad Faizal Norizan",
+   "Nur Shazrin Mohamad Latif",
+   "Mohd Saifullah Mohd Esa",
+   "Ahmad Hakhimi Ahmad Shukri",
+   "Mohd Azhar Sadon Zubir",
+   "Syukri Aziz",
+   "Nuraisyah Jamil",
+   "Asri Azman",
+   "Muhammad Farhan Hamid",
+   "Nur Zafrina Syuhada Mohd Zailan"
+  ],
   "added": [],
   "conf": [
    {
@@ -334,7 +412,22 @@
   "multi": []
  },
  "URU": {
-  "removed": [],
+  "removed": [
+   "Pablo Defazio Abella",
+   "Milena Gonzalez",
+   "Josephine Carrera",
+   "Frederico Yandian",
+   "Juan Ignacio Regusci",
+   "Stefano Caiafa",
+   "Nicolás González",
+   "Philipp Umpierre",
+   "Guillermo Moreira",
+   "Federico Moreira",
+   "Jimena Gonzalez",
+   "Roberto Fabini",
+   "Antia Fernando",
+   "Camila Ruiz"
+  ],
   "added": [],
   "conf": [],
   "multi": []
@@ -354,7 +447,25 @@
     ]
    ]
   ],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Aung Myin Thu",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Trimmer",
+     "Main Trimmer"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Trimmer"
+    ]
+   }
+  ],
   "multi": []
  },
  "OMA": {
@@ -387,39 +498,29 @@
   "multi": []
  },
  "HUN": {
-  "removed": [],
+  "removed": [
+   "Domonkos Németh",
+   "Lilik Ákos",
+   "Varjas Sándor",
+   "Huder Lél"
+  ],
   "added": [],
   "conf": [
    {
-    "name": "Aron Nemeth",
-    "rio": 8,
-    "rioPos": "Helm",
+    "name": "Zsombor Berecz",
+    "rio": 10,
+    "rioPos": null,
     "chart": [
-     "Helm"
+     "Bow",
+     "Tactician"
     ],
     "site": [
-     "Bow"
+     "Tactician"
     ],
     "xls": [],
     "show": [
-     "Helm"
-    ]
-   },
-   {
-    "name": "Marcell Goszleth",
-    "rio": 9,
-    "rioPos": "Tactician",
-    "chart": [
-     "Trimmer"
-    ],
-    "site": [
-     "Main Trimmer"
-    ],
-    "xls": [],
-    "show": [
-     "Tactician",
-     "Trimmer",
-     "Main Trimmer"
+     "Bow",
+     "Tactician"
     ]
    },
    {
@@ -427,13 +528,30 @@
     "rio": 7,
     "rioPos": "Main Trimmer",
     "chart": [
-     "Main Trimmer"
+     "Pit"
     ],
     "site": [
-     "Trimmer"
+     "Pit"
     ],
     "xls": [],
     "show": [
+     "Main Trimmer",
+     "Pit"
+    ]
+   },
+   {
+    "name": "Marcell Goszleth",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
      "Main Trimmer"
     ]
    },
@@ -442,21 +560,58 @@
     "rio": 6,
     "rioPos": "Trimmer",
     "chart": [
-     "Trimmer"
+     "Helm"
     ],
     "site": [
-     "Pit"
+     "Helm"
     ],
     "xls": [],
     "show": [
-     "Trimmer"
+     "Trimmer",
+     "Helm"
+    ]
+   },
+   {
+    "name": "Elizabet Virág Tóth",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Floater"
+    ]
+   },
+   {
+    "name": "Zsófia Deák",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Floater"
     ]
    }
   ],
   "multi": []
  },
  "ECU": {
-  "removed": [],
+  "removed": [
+   "John Wiener",
+   "Juan Jose Ferretti",
+   "Bruno Fracchia",
+   "Eduardo Vietri",
+   "Alisson Haon",
+   "Ernesto Sarrazin",
+   "Mikaela Garces"
+  ],
   "added": [],
   "conf": [
    {
@@ -559,7 +714,9 @@
   "multi": []
  },
  "CHI": {
-  "removed": [],
+  "removed": [
+   "Paula Herman"
+  ],
   "added": [],
   "conf": [
    {
@@ -579,7 +736,7 @@
     ]
    },
    {
-    "name": "Paula Herman",
+    "name": "Rafaela Salvatore",
     "rio": 4,
     "rioPos": "Grinder",
     "chart": [
@@ -598,7 +755,14 @@
   "multi": []
  },
  "RSA": {
-  "removed": [],
+  "removed": [
+   "Howard Leoto",
+   "Leo Davis",
+   "Murray Willcocks",
+   "Olivia Purchase",
+   "Michaela Robinson",
+   "Matthew De Villiers"
+  ],
   "added": [],
   "conf": [
    {
@@ -606,22 +770,24 @@
     "rio": 2,
     "rioPos": "Mid-Bow",
     "chart": [
-     "Floater"
+     "Mid-Bow"
     ],
     "site": [
      "Floater"
     ],
     "xls": [],
     "show": [
-     "Mid-Bow",
-     "Floater"
+     "Mid-Bow"
     ]
    }
   ],
   "multi": []
  },
  "THA": {
-  "removed": [],
+  "removed": [
+   "Anusorn Ngamrit",
+   "Sophia Montgomery"
+  ],
   "added": [],
   "conf": [
    {
@@ -654,6 +820,22 @@
     "show": [
      "Mid-Bow",
      "Bow"
+    ]
+   },
+   {
+    "name": "Chusit Punjamala",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Main Trimmer"
     ]
    },
    {
@@ -714,48 +896,44 @@
   "multi": []
  },
  "PER": {
-  "removed": [],
-  "added": [],
-  "conf": [],
-  "multi": []
- },
- "CZE": {
-  "removed": [],
+  "removed": [
+   "Maria Gracia Vegas",
+   "Renzo Sanguineti",
+   "Florencia Chiarella",
+   "Jean Paul de Trazegnies",
+   "Ismael Muelle"
+  ],
   "added": [],
   "conf": [
    {
-    "name": "Petr Fiala",
-    "rio": 8,
-    "rioPos": "Helm",
+    "name": "Adriana Barrón",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
     "chart": [
-     "Tactician"
+     "Floater"
     ],
     "site": [
-     "Helm"
+     "Mid-Bow"
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Tactician"
+     "Mid-Bow",
+     "Floater"
     ]
-   },
-   {
-    "name": "Tomas Musil",
-    "rio": null,
-    "rioPos": null,
-    "chart": [],
-    "site": [
-     "Main Trimmer",
-     "Tactician",
-     "Helm"
-    ],
-    "xls": [],
-    "show": [
-     "Main Trimmer",
-     "Tactician",
-     "Helm"
-    ]
-   },
+   }
+  ],
+  "multi": []
+ },
+ "CZE": {
+  "removed": [
+   "Vojtech Lambl",
+   "Tomas Musil",
+   "Michaela Pavlišová",
+   "Matěj Jurecka",
+   "Linda Dokoupilova"
+  ],
+  "added": [],
+  "conf": [
    {
     "name": "Tomas Vika",
     "rio": 4,
@@ -769,35 +947,6 @@
     "xls": [],
     "show": [
      "Grinder"
-    ]
-   },
-   {
-    "name": "Pavel Bobek",
-    "rio": 2,
-    "rioPos": "Mid-Bow",
-    "chart": [
-     "Helm"
-    ],
-    "site": [],
-    "xls": [],
-    "show": [
-     "Mid-Bow",
-     "Helm"
-    ]
-   },
-   {
-    "name": "Michaela Pavlišová",
-    "rio": null,
-    "rioPos": null,
-    "chart": [],
-    "site": [
-     "Pit",
-     "Bow"
-    ],
-    "xls": [],
-    "show": [
-     "Pit",
-     "Bow"
     ]
    },
    {
