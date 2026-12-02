@@ -2018,6 +2018,8 @@ const tok=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().rep
 /* typo-tolerant name match for portrait file names ("Domimique Knüppel" = "Dominique Knupell"): edit distance <= 2 on words of 5+ letters */
 const near=(a,b)=>{if(a==b)return true;if(a.length<5||b.length<5||Math.abs(a.length-b.length)>2)return false;let p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]==b[j-1]?0:1));p=q}return p[b.length]<=2};
 const SQ={};
+/* team names set by Hansi – win over the nightly roster (team pages may lag behind): NZL renamed 2 Dec */
+const NICKFIX={NZL:"Black Tide"};
 function squad(code){if(SQ[code])return SQ[code];const t=RO[code],I=INFO[code]||{},crew=(I.crew||[]).map(c=>({...c,t:tok(c.name),used:false}));
   const out=[],seen={};const C=code;
   if(t)t.s.forEach(([nm,pos,no,ks])=>{const k=tc(nm).toLowerCase(),r=role(pos),K=Array.isArray(ks)&&ks.length?ks:(r.k?[r.k]:[]),o={name:tc(nm),no:String(no),cap:r.cap,k:K[0]||null,ks:K};
@@ -2029,7 +2031,7 @@ function squad(code){if(SQ[code])return SQ[code];const t=RO[code],I=INFO[code]||
   out.forEach(p=>{if(!p.img){const f=PFM[C+"|"+p.name];if(f){p.img="img/pf/"+f+".webp";p.pf=1}}});
   crew.filter(c=>!c.used).forEach(c=>out.push({name:c.name,no:String(c.no),img:c.img,cap:false,k:null,extra:true}));
   out.forEach((p,i)=>{p.i=i;p.code=C});
-  return SQ[code]={n:(t&&t.n)||I.nick||"",c:t?tc(t.c):(I.captain||""),ppl:out}}
+  return SQ[code]={n:NICKFIX[C]||(t&&t.n)||I.nick||"",c:t?tc(t.c):(I.captain||""),ppl:out}}
 const av=(p,small)=>`<span class="av${small?" s":""}${p.img?" ph":""}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:esc(ini(p.name))}${/^\d+$/.test(p.no)?`<i>${esc(p.no)}</i>`:""}</span>`;
 const pinfo=(code,p)=>{const tk=tok(p.name);return PEOPLE.find(e=>e.t==code&&tk.includes(e.m))};
 const person=p=>`<div class="pp" role="button" tabindex="0" data-pi="${p.i}">${av(p)}<span class="nm">${NMH(p.name)}${p.cap?`<span class="ctag">${T("capTag")}</span>`:""}${p.ks&&p.ks.length>1?`<small class="alsop">${esc(T("alsoP"))} ${esc(p.ks.slice(1).join(" / "))}</small>`:""}<small>${/^\d+$/.test(p.no)?T("jersey")+" "+esc(p.no):T("numTbc")}${p.code&&pinfo(p.code,p)&&pinfo(p.code,p).rank?" · SSL #"+pinfo(p.code,p).rank:""}</small></span></div>`;

@@ -42,7 +42,7 @@ jobs:
           W=$(python3 scripts/plan.py window); NOW=$(date +%s); RD=false
           if [ "$W" != "none" ]; then read S E F <<< "$W"; RD=true
             [ "$NOW" -gt "$E" ] && RD=false                      # window over
-            [ "$NOW" -lt $((S - 50 * 60)) ] && RD=false          # too early: a later run starts the loop
+            [ "$NOW" -lt $((S - 180 * 60)) ] && RD=false         # too early (2 Dec: GitHub dropped every scheduled run between 10:03 and 11:30 Rio, so an early run now waits for the window)
           fi
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && RD=true
           echo "run=$RD" >> $GITHUB_OUTPUT; echo "Rio $(TZ=America/Sao_Paulo date '+%F %H:%M') window=$W run=$RD"
