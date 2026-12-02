@@ -3186,8 +3186,8 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   const PRE=st!="done"&&st!="past";
   const META=!PRE?`<p class="rcmeta">${when}${wxAt(x)}</p>`:"";let STAND="";
   if(!PRE){}
-  else{const FG=(FLG&&FLG.races&&FLG.races[raceKey(x)])||null,NB0=FG&&FG.pd&&FG.nb&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st=="up"&&!timOf(x).s?estOf(x):0,tgt=Math.max(at(x),NB0||0,EST||0);
-    const dl=NB0&&NB0>at(x)?(NXS[lang]||NXS.en)[5](rioHM(NB0)):EST&&EST>at(x)+6e4?`${NXP[lang]||NXP.en} ~${rioHM(EST)}`:"";
+  else{const FG=(FLG&&FLG.races&&FLG.races[raceKey(x)])||null,NB0=FG&&FG.pd&&FG.nb&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st=="up"&&!timOf(x).s?estOf(x):0,SR=st=="up"&&!timOf(x).s?startRef(x):0,tgt=Math.max(at(x),NB0||0,EST||0,SR||0);/* 2 Dec: Georacing plan / predecessor rule (startRef) as on Home – the race page counted down to the old time */
+    const dl=SR&&SR>Math.max(NB0||0,EST||0)+6e4&&SR>at(x)+6e4?`${NXP[lang]||NXP.en} ~${rioHM(SR)}`:NB0&&NB0>at(x)?(NXS[lang]||NXS.en)[5](rioHM(NB0)):EST&&EST>at(x)+6e4?`${NXP[lang]||NXP.en} ~${rioHM(EST)}`:SR&&SR>at(x)+6e4?`${NXP[lang]||NXP.en} ~${rioHM(Math.max(SR,NB0||0))}`:"";
     let wp="",wpi="";if(WX){const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i>=0){const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];if(isFinite(w)){wpi=`<span class="rhp"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w} ${uW()}</span>${isFinite(gu)?`<span class="rhp">${esc(T("wxGust"))} ${gu}</span>`:""}`;wp=`<div class="rhpl">${wpi}</div>`}}}
     /* on the water: one slim line (status + wind), then leaderboard, map, ticker, numbers; buttons at the end */
     if(st=="now")h+=`<div class="rlive"><span class="rlvl"><i class="ldot"></i>${esc(T("onWater"))}</span>${wpi?`<span class="rlvw">${wpi}</span>`:""}</div>`;
