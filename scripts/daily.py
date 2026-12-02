@@ -76,6 +76,14 @@ def roster():
             if row[0] in L and row[0] not in have: new[code]["s"].append(row)
     for code, L in (ov.get("drop") or {}).items():
         if code in new: new[code]["s"] = [r for r in new[code]["s"] if r[0] not in L]
+    # official day line-ups (Hansi's Drive folder, lineups.json) are the final authority: latest day wins over everything above
+    try:
+        sys.path.insert(0, P("tools", "lineups")); import apply as LU
+        LJ = json.load(open(P("lineups.json"), encoding="utf-8"))
+        new, lnotes = LU.apply(new, LJ, LU.latest(LJ, today) or "0000", log=None)
+        if lnotes: notes.append("Line-up applied: " + "; ".join(lnotes[:40]))
+    except FileNotFoundError: pass
+    except Exception as e: issues.append(f"line-up apply failed: {e}")
     tot_o = sum(len(v["s"]) for v in old.values()); tot_n = sum(len(v["s"]) for v in new.values())
     if abs(tot_n - tot_o) > 0.15 * tot_o:
         issues.append(f"roster would change from {tot_o} to {tot_n} sailors – kept as before"); save("roster.json", old); return

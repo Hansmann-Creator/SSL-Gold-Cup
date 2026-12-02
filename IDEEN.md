@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 01.12.2026 (Rio) · App-Version 2.31
+Stand: 02.12.2026 (Rio) · App-Version 2.32
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -33,6 +33,7 @@ Stand: 01.12.2026 (Rio) · App-Version 2.31
 11. **Trikots: immer die offiziellen Fotos** (Team-Seiten/SSL-Store). Die selbst gezeichneten Trikots nur in absoluten Ausnahmefällen (Teams ganz ohne offizielles Bild: COL, GRE, MYA, SEY). (30.11.)
 12. **Suche überall hinter einer Lupe:** Keine dauerhaft sichtbaren Suchfelder; Lupe antippen, das Feld fährt aus. Einheitliches Design. (30.11.)
 13. **Teamfarben = Trikotfarben** (nicht Flaggenfarben) für alle Hintergründe in Teamfarben. (30.11.)
+15. **Offizielle Tages-Aufstellungen sind die letzte Instanz** für Positionen und Trikotnummern: Google-Drive-Ordner „Line-Ups“ (ID 1DTBuq_zN-b9m297yhWb8ZBuYE8yGnEUV) → Day_N → „Team lineups“, ein Bild pro Team. Jeden Renntag vor dem ersten Start einlesen; bei Widerspruch gewinnt die Aufstellung. (2.12.)
 
 ---
 
@@ -109,6 +110,7 @@ Stand: 01.12.2026 (Rio) · App-Version 2.31
 - **C63 [ERLEDIGT 2.31, PRÜFEN vor Ort]** Positionscheck aller 16 Achtelfinal-Teams (2.12.): Quellen = Rio-Trikot (RAID), Kader + Positionsgrafik der Teamseiten, offizielle SSL-Rennberichte. Neue Regel: Rennbericht > Kader und Grafik einig > Rio-Trikotnummer; Rest als „auch …“. Trikotnummer ≠ Position (NZL hat kein #3, Thomson trägt #11 und segelt Mid-Bow). Offen/unsicher: ECU (Trikots und Teamseite weichen fast überall ab), HUN (Grafik heute geändert: Bakóczy Helm, Berecz Bow+Taktiker), SWE (Grafik nennt Hanna Jonsson und Felicia Fernström, die kein Rio-Porträt haben), THA (Teamseite: Don Whitcraft Taktiker, Rennbericht: Helm – Rennbericht gilt).
 - **C64 [ERLEDIGT 2.31]** Teamkopf: Ranking-Pille zweizeilig, überlappt das Emblem nicht mehr (alle Teams/Sprachen geprüft). Robert Scheidt (BRA, Kapitän) ohne falsche Zusatzposition „Pit“; „Scheidt“ bei LTU ist Gintarė Scheidt (LTU-Olympiasilber 2008, seine Frau) – korrekt.
 - **D22 [ERLEDIGT 2.31]** Bootszuteilung (Bow #) pro Team und Tag auf der Rennseite (1/8-Finale 2.–5.12., Ersatztag); Zeitplan 2.12. nach Race-Committee-Aushang (Briefing 10:00, A1 12:00, danach B/C/D sobald möglich).
+- **C65 [ERLEDIGT 2.32]** Offizielle Tages-Aufstellungen (Drive-Ordner „Team lineups“, Hansi 2.12.) sind ab sofort die letzte Instanz für Positionen und Trikotnummern: `lineups.json` + `tools/lineups/apply.py`, nächtlicher Roster-Neubau übernimmt sie; Teampositionen zeigen die Aufstellung des Tages mit #Nummern. Tag 1 (1/8, 2.12.) eingepflegt – u. a. BRA Scheidt Helm, THA Navee Helm / Don Whitcraft Taktiker, NZL Thomson Trimmerin, HUN Berecz #1 Taktiker, URU Coll #30; neu im Kader: POR Maria Pereira (#36), MAS Khairunnisa Mohd Afendy (#11). Jeden Renntag vor dem ersten Start den neuen Day-Ordner einlesen.
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 
 ## D. Neue Funktionen
