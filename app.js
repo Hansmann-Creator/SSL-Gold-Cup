@@ -3427,11 +3427,14 @@ function rnxHtml(x,d,fm,nf,crs){const W=RNX[lang]||RNX.en,L=TKR[lang]||TKR.en,f=
   const mk=m=>{if(m.r=="start")return L.st;if(m.r=="finish")return L.fi;const q=/(mark|gate)\s*(\d+)/i.exec(m.n||"");return q?`${q[1].toLowerCase()=="gate"?L.gt:L.mk} ${q[2]}`:String(m.n||"")};
   if(posAt.length>2){const Wd=330,H=150,x0=40,x1=Wd-34,n=posAt.length,N=T.length,xs=i=>x0+(x1-x0)*i/(n-1);
     const axis=()=>M.map((m,i)=>`<line x1="${xs(i)}" x2="${xs(i)}" y1="10" y2="${H-26}" stroke="currentColor" stroke-opacity=".12"/><text x="${xs(i)}" y="${H-8}" fill="currentColor" fill-opacity=".6" font-size="10" text-anchor="middle">${esc(mk(m))}</text>`).join("");
-    const lines=(val,y)=>T.map(c=>{const P=tm.map((m,i)=>m.has(c)?[xs(i),y(val(i,c))]:null).filter(Boolean);if(!P.length)return"";const e=P[P.length-1];
-      return `<polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${CO(c)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${CO(c)}"/>`).join("")+`<foreignObject x="${e[0]+7}" y="${e[1]-8}" width="26" height="16">${FL(c)}</foreignObject>`}).join("");
+    /* 2 Dec: a boat whose last roundings are not in tk/ yet (finish still coming in) gets a dashed line to the last column – at its official place once the result is in, else level – so it never looks as if it had not finished */
+    const OFF=(()=>{try{const g=rnd(x.rid).groups.find(y=>y.id==x.g);if(!g||!raceDone(x))return null;const R=g.rows.filter(z=>isTeam(z.team)).sort((a,b)=>num(b.r[x.n-1])-num(a.r[x.n-1]));return new Map(R.map((z,k)=>[z.team,k+1]))}catch(e){return null}})();
+    const lines=(val,y,pv)=>T.map(c=>{const P=tm.map((m,i)=>m.has(c)?[xs(i),y(val(i,c))]:null).filter(Boolean);if(!P.length)return"";let e=P[P.length-1],dash="";
+      if(e[0]<xs(n-1)-1){const yy=pv&&OFF&&OFF.get(c)?y(OFF.get(c)):e[1];dash=`<polyline points="${e.join(",")} ${xs(n-1)},${yy}" fill="none" stroke="${CO(c)}" stroke-width="2.4" stroke-dasharray="4 5" stroke-linecap="round" stroke-opacity=".75"/>`;e=[xs(n-1),yy]}
+      return `<polyline points="${P.map(p=>p.join(",")).join(" ")}" fill="none" stroke="${CO(c)}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>`+dash+P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.2" fill="${CO(c)}"/>`).join("")+`<foreignObject x="${e[0]+7}" y="${e[1]-8}" width="26" height="16">${FL(c)}</foreignObject>`}).join("");
     const yP=p=>18+(p-1)*(H-46)/Math.max(1,N-1);
     let sp1=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="${esc(W.mbm)}">${axis()}`;for(let p=1;p<=N;p++)sp1+=`<text x="8" y="${yP(p)+4}" fill="currentColor" fill-opacity=".5" font-size="11">${p}.</text>`;
-    sp1+=lines((i,c)=>posAt[i].get(c),yP)+`</svg>`;
+    sp1+=lines((i,c)=>posAt[i].get(c),yP,1)+`</svg>`;
     const gapAt=(i,c)=>(tm[i].get(c)-Math.min(...tm[i].values()))/1e3,mx=Math.max(1,...tm.flatMap((m,i)=>T.filter(c=>m.has(c)).map(c=>gapAt(i,c)))),yG=g=>16+g/mx*(H-44);
     const tick=mx>360?120:mx>150?60:30;let sp2=`<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="${esc(W.hb[1])}">${axis()}`;
     for(let g=0;g<=mx;g+=tick)sp2+=`<line x1="${x0}" x2="${x1}" y1="${yG(g)}" y2="${yG(g)}" stroke="currentColor" stroke-opacity=".08"/><text x="${x0-6}" y="${yG(g)+3}" fill="currentColor" fill-opacity=".45" font-size="9" text-anchor="end">${g?mm(g):"0"}</text>`;
