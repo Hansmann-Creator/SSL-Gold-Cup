@@ -86,10 +86,15 @@ SEC = [(re.compile(r"^(?:group|gruppe|grupo|groupe)\s*([A-D])\s*[,·:-]?\s*(?:ra
        (re.compile(r"^(petit\s*final)\s*(?:[-–—:]\s*(.*))?$", re.I), "pf"), (re.compile(r"^(?:grand\s*)?(final)\s*(?:[-–—:]\s*(.*))?$", re.I), "f"),
        (re.compile(r"^semi[- ]?final\s*([AB])\s*(?:[-–—:]\s*(.*))?$", re.I), "sf")]
 P = lambda t: f"<p>{H.escape(t)}</p>"
-DONE = re.compile(r"\(\s*done\s*\)\s*\.?\s*$", re.I)
+# '(done)' and its variants mark a finished text; '(update)', '(done/update)', '(updated)', '[done]' … (Hansi 2 Dec) mean the
+# author corrected it -> the existing report is replaced. Every run re-reads every file, so a marked file always overwrites.
+_MK = r"(?:done|update[ds]?|updated|fixed|corrected|correction|final|ok|fertig|aktualisiert|korrigiert)"
+DONE = re.compile(r"[(\[]\s*" + _MK + r"(?:\s*[/,&+|;-]\s*" + _MK + r"|\s+" + _MK + r")*\s*[)\]]\s*\.?\s*$", re.I)
 def undone(t):
     """('text without the marker', had_marker)"""
-    return (DONE.sub("", t).strip(), True) if DONE.search(t) else (t, False)
+    hit = False
+    while DONE.search(t): t = DONE.sub("", t).strip(); hit = True
+    return (t, hit)
 def split_report(paras, rid):
     """Day report: title + intro, then one section per race ('Group A, Race 1 - headline'). -> {key: entry}"""
     secs, cur, intro, title = {}, None, [], ""
