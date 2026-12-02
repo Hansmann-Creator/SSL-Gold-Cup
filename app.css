@@ -3479,3 +3479,5 @@ html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;
 .lvx .lvxo .lvg .fgp:has(.ldtx){justify-self:stretch}
 .lvx .lvxo .lvg .fgp .ldtx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#fff;opacity:.92;white-space:nowrap;line-height:1}
 :root[data-theme=light] .lvx .lvxo .lvg .fgp .ldtx{color:var(--ink,#0b1f44)}
+/* finished = status line under the group like 'Racing' (Hansi 2 Dec) */
+.rcgt.rcfin{color:var(--green);text-transform:uppercase;letter-spacing:.04em}
