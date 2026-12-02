@@ -3739,10 +3739,10 @@ function lvtOrd(x){const R=lvStart(x).go?lvtRows():null,W=LVX[lang]||LVX.en;
   /* no live feed: order at the last mark from the ticker data, else the plain team list */
   if(!R&&lvStart(x).go&&LVT&&LVT.k==raceKey(x)&&(LVT.tko||[]).length&&!(SPOIL&&at(x)>SPCUT))return `<span class="fls">${LVT.tko.map((c,i)=>`<span class="fpB${i?"":" w"}"><small>${i+1}.</small>${FL(c)}</span>`).join("")}</span>`;
   if(!R){const r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g);return g?`<span class="fls">${g.rows.filter(z=>isTeam(z.team)).map(z=>FL(z.team)).join("")}</span>`:""}
-  return `<span class="fls lvg">${lvGaps(R)}</span>`}
+  return `<span class="fls lvg">${lvGaps(R,1)}</span>`}
 /* F1-style gaps to the leader (Hansi 30 Nov): Georacing gap_t in s while racing, finish-time difference once a boat is home */
 const gapFmt=s=>s>=60?"+"+Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0"):"+"+(s<10?s.toFixed(1):Math.round(s))+"s";
-function lvGaps(R){const f0=R[0]&&R[0].f;return R.map((o,i)=>{let g="";if(i){if(o.f&&f0&&o.f>=f0)g=gapFmt((o.f-f0)/1e3);else if(!o.f&&o.p&&+o.p.gap_t>0)g=gapFmt(+o.p.gap_t)}return `<span class="fpB"><small>${i+1}.</small>${FL(o.code)}<em class="fgp">${i?g||"&nbsp;":"&nbsp;"}</em></span>`/* Hansi 2 Dec: no frame, no "Leader" label */}).join("")}
+function lvGaps(R,ld){const f0=R[0]&&R[0].f;return R.map((o,i)=>{let g="";if(i){if(o.f&&f0&&o.f>=f0)g=gapFmt((o.f-f0)/1e3);else if(!o.f&&o.p&&+o.p.gap_t>0)g=gapFmt(+o.p.gap_t)}return `<span class="fpB"><small>${i+1}.</small>${FL(o.code)}<em class="fgp${!i&&ld?" ldr":""}">${i?g||"&nbsp;":ld?esc(T("gapLd")):"&nbsp;"}</em></span>`/* Hansi 2 Dec: no frame; "LEADER" only on the Home live card, plain like the TV board */}).join("")}
 
 /* ---------- compare two teams ---------- */
 function tStats(TM){let races=0,wins=0,pl=[],pts=0;if(TM)TM.path.forEach(s=>{const row=s.g.rows[s.pos-1];if(!row)return;const n=row.r.length;
@@ -4679,7 +4679,7 @@ function estDay(){const n=nowMs();if(ESTC&&ESTC.D===D&&ESTC.F===FLG&&ESTC.T===TI
     if(gf||raceDone(x)||o.s=="done"){end=gf||(o.doneAt&&n-o.doneAt<3*36e5?o.doneAt:0)||(gs?gs+RDUR:0);endB=gf||(gs?gs+DMIN:0)||end;pdone=!!end;continue}
     const f=FLG&&FLG.races&&FLG.races[k],nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;let st,sb;
     const plan=gp&&Math.abs(gp-t)<6*36e5?gp:(x.ap&&end?0:t);
-    if(gs||(o.s=="racing"&&n>=Math.max(plan,nb)-60e3)){st=gs||o.since||Math.max(plan,nb);end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
+    if(gs||(o.s=="racing"&&(!end||pdone&&(o.since||0)>=end-60e3)&&n>=Math.max(plan,nb)-60e3)){st=gs||o.since||Math.max(plan,nb);end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
     /* the race office sets the next start in Georacing once the prior race is over (27 Nov: C2 set to 12:15, started 12:15:08):
        then that time wins over the learned changeover (27 Nov B2: set 16:37 after A2 finished 16:09, i.e. 27 min, shorter than any changeover seen before); only a start less than 10 min after the finish is ignored */
     else if(pdone&&gp&&end&&gp>=end+10*60e3&&Math.abs(gp-t)<6*36e5){st=sb=Math.max(gp,nb,n>=gp?n+3*60e3:0);end=st+RDUR;endB=sb+DMIN;if(gp-t>5*60e3)SURE[k]=1}
@@ -4703,11 +4703,15 @@ function startRef(x,dp){const g=timOf(x),p=g.plan?Date.parse(g.plan):0;let r=p&&
   {const f=FLG&&FLG.races&&FLG.races[raceKey(x)],n=nowMs(),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;if(nb>r)r=nb}/* Hansi's manual 'not before' (flags.json) wins over an earlier Georacing plan */
   /* 2 Dec: Georacing kept B1's old start (13:15) while A1 was postponed to 13:55 – a race never starts before the earlier race of the day that has not started yet */
   if((dp||0)<8){const pv=SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0];
-    if(pv&&!raceDone(pv)&&!timOf(pv).s){const ps=startRef(pv,(dp||0)+1);if(r<=ps)r=Math.max(estOf(x)||0,ps+(((typeof TIM!="undefined"&&TIM&&TIM.dmin)||30)+((typeof TIM!="undefined"&&TIM&&TIM.gmin)||25))*60e3)}}
+    if(pv&&!raceDone(pv)&&!timOf(pv).f){const ps=timOf(pv).s?Date.parse(timOf(pv).s):startRef(pv,(dp||0)+1);const mg=ps+(((typeof TIM!="undefined"&&TIM&&TIM.dmin)||30)+((typeof TIM!="undefined"&&TIM&&TIM.gmin)||25))*60e3;if(r<mg)r=Math.max(estOf(x)||0,mg)}}
   return r}
 /* Georacing's live feed can look like 'racing' before the gun (28 Nov C3: 'Racing' shown at 11:53 for a 12:05 start) - trust it only from the start time on */
 function rsGo(x){return nowMs()>=startRef(x)-60e3}
-function rsRacing(x){const o=RST[raceKey(x)];return !!(o&&o.s=="racing"&&rsGo(x))}
+function prevRace(x){return SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0]||null}
+/* 2 Dec: all groups sail the same four boats one after the other – a race cannot be on the water while the race before it is not finished (B1's Georacing feed said 'racing' during A1) */
+function prevEnd(x){const p=prevRace(x);if(!p)return 0;const g=timOf(p),o=RST[raceKey(p)]||{};if(g.f)return Date.parse(g.f);if(o.doneAt)return o.doneAt;if(raceDone(p))return g.s?Date.parse(g.s)+30*60e3:1;return Infinity}
+/* the live status counts only if it turned to 'racing' after the race before had finished (a feed that already said 'racing' during the prior race is pre-start / test noise) */
+function rsRacing(x){const o=RST[raceKey(x)];return !!(o&&o.s=="racing"&&rsGo(x)&&(o.since||0)>=prevEnd(x)-60e3)}
 /* started? -> {go, t}: t = actual start (or the expected one while not started) */
 function lvStart(x){const g=timOf(x),n=nowMs();if(g.s&&Date.parse(g.s)<=n)return{go:1,t:Date.parse(g.s)};const r=startRef(x);if(rsRacing(x))return{go:1,t:r<=n?r:((RST[raceKey(x)]||{}).since||n)};return{go:0,t:r}}
 /* how often to ask Georacing: every 5 s around the start (gun ±4 min) and while a race is on the water, else every 30 s */
