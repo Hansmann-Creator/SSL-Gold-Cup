@@ -1,6 +1,60 @@
 {
  "days": [
   {
+   "d": "2026-12-02",
+   "r": "r8",
+   "it": [
+    {
+     "c": "SUI",
+     "no": "10",
+     "n": "Eric Monnin",
+     "k": "r8|A|1",
+     "h": {
+      "en": "Won the pin, led mark one",
+      "de": "Pin gewonnen, an Tonne 1 vorn",
+      "fr": "Côté bouée, en tête à la 1",
+      "es": "Ganó el pin, lideró la 1",
+      "pt": "Ganhou o pin, liderou a 1",
+      "it": "Presa la boa, in testa alla 1",
+      "zh": "抢下浮标端，首标领先",
+      "ar": "فاز بطرف العوامة وتصدّر العلامة 1",
+      "hi": "पिन जीता, पहले मार्क पर आगे",
+      "bn": "পিন দখল, প্রথম মার্কে এগিয়ে",
+      "ur": "پن جیتا، پہلے مارک پر آگے",
+      "id": "Rebut pin, pimpin marka satu",
+      "ms": "Rebut pin, dahului tanda satu",
+      "ja": "ピンを制し第1マーク首位",
+      "th": "ยึดฝั่งทุ่น นำทุ่นแรก",
+      "hu": "Bója felőli rajt, első bójánál elöl",
+      "cs": "Vyhraný start u bóje, vedení na 1",
+      "uk": "Виграв край біля буя, лідер на 1",
+      "pl": "Wygrany pin, prowadzenie na 1"
+     },
+     "w": {
+      "en": "Switzerland's captain and helm took the pin end at the start, squeezed New Zealand and, on the left where the current was stronger, forced Portugal to tack away – the Helvetic Lakers rounded the first windward mark in front. Portugal passed them downwind, but the Swiss took second place on their 1/8 Finals debut.",
+      "de": "Der Kapitän und Steuermann der Schweiz holte sich beim Start das Pin-Ende, drückte Neuseeland und zwang Portugal links, wo die Strömung stärker war, zum Wegwenden – die Helvetic Lakers rundeten die erste Luvtonne vorn. Portugal zog vor dem Wind vorbei, doch die Schweizer wurden bei ihrem Achtelfinal-Debüt Zweite.",
+      "fr": "Le capitaine et barreur suisse a pris le côté bouée au départ, serré la Nouvelle-Zélande et, à gauche où le courant était plus fort, forcé le Portugal à virer – les Helvetic Lakers ont viré la première marque au vent en tête. Le Portugal les a doublés au portant, mais les Suisses ont pris la deuxième place pour leurs débuts en huitièmes.",
+      "es": "El capitán y timonel suizo tomó el pin en la salida, apretó a Nueva Zelanda y, en la izquierda, donde la corriente era más fuerte, obligó a Portugal a virar: los Helvetic Lakers doblaron primeros la baliza de barlovento. Portugal los pasó en la popa, pero Suiza fue segunda en su estreno en octavos.",
+      "pt": "O capitão e timoneiro suíço ficou com o pin na largada, apertou a Nova Zelândia e, pela esquerda, onde a corrente era mais forte, obrigou Portugal a virar – os Helvetic Lakers contornaram a primeira boia de barlavento na frente. Portugal os passou no popa, mas a Suíça foi segunda na estreia nas oitavas.",
+      "it": "Il capitano e timoniere svizzero ha preso la boa in partenza, ha chiuso la Nuova Zelanda e, a sinistra dove la corrente era più forte, ha costretto il Portogallo a virare: gli Helvetic Lakers hanno girato per primi la boa di bolina. Il Portogallo li ha superati in poppa, ma gli svizzeri sono secondi al debutto negli ottavi.",
+      "zh": "瑞士队长兼舵手在起航时抢到浮标端，压住新西兰，又在水流更强的左侧逼迫葡萄牙迎风换舷让开——“赫尔维蒂湖人”率先绕过第一个上风标。葡萄牙在顺风段反超，但瑞士在八分之一决赛首秀中拿下第二。",
+      "ar": "انتزع قائد سويسرا وموجّه دفتها طرف العوامة عند الانطلاق، وضيّق على نيوزيلندا، وأجبر البرتغال في الجهة اليسرى حيث كان التيار أقوى على تغيير الاتجاه – فدار «هلفتيك ليكرز» حول العلامة الأولى عكس الريح في المقدمة. تجاوزتهم البرتغال مع الريح، لكن السويسريين حلّوا ثانيًا في أول ظهور لهم في دور الستة عشر.",
+      "hi": "स्विट्ज़रलैंड के कप्तान और हेल्म ने स्टार्ट पर पिन एंड लिया, न्यूज़ीलैंड को दबाया और बाईं ओर, जहाँ धारा ज़्यादा मज़बूत थी, पुर्तगाल को टैक करने पर मजबूर किया – हेल्वेटिक लेकर्स पहले विंडवर्ड मार्क पर सबसे आगे रहे। डाउनविंड में पुर्तगाल आगे निकल गया, लेकिन स्विस टीम 1/8 फ़ाइनल के अपने पहले रेस में दूसरे स्थान पर रही।",
+      "bn": "সুইজারল্যান্ডের অধিনায়ক ও হেল্ম স্টার্টে পিন এন্ড নেন, নিউজিল্যান্ডকে চেপে ধরেন এবং বাঁ দিকে – যেখানে স্রোত বেশি জোরালো ছিল – পর্তুগালকে ট্যাক করতে বাধ্য করেন; হেলভেটিক লেকার্স প্রথম উইন্ডওয়ার্ড মার্ক ঘোরে সবার আগে। ডাউনউইন্ডে পর্তুগাল এগিয়ে যায়, তবে ১/৮ ফাইনালের অভিষেকে সুইসরা দ্বিতীয়।",
+      "ur": "سوئٹزرلینڈ کے کپتان اور ہیلم نے اسٹارٹ پر پن اینڈ لیا، نیوزی لینڈ کو دبایا اور بائیں جانب، جہاں بہاؤ زیادہ تیز تھا، پرتگال کو ٹیک کرنے پر مجبور کیا – ہیلویٹک لیکرز پہلے ونڈ ورڈ مارک پر سب سے آگے رہے۔ ڈاؤن ونڈ میں پرتگال آگے نکل گیا، مگر سوئس ٹیم 1/8 فائنلز کے اپنے پہلے ریس میں دوسرے نمبر پر رہی۔",
+      "id": "Kapten sekaligus juru mudi Swiss merebut ujung pin saat start, menekan Selandia Baru dan, di sisi kiri tempat arus lebih kuat, memaksa Portugal berbalik haluan – Helvetic Lakers memutari marka angin pertama paling depan. Portugal menyalip saat downwind, tetapi Swiss finis kedua pada debut mereka di babak 1/8 final.",
+      "ms": "Kapten merangkap juru mudi Switzerland merebut hujung pin semasa permulaan, menekan New Zealand dan, di sebelah kiri tempat arus lebih kuat, memaksa Portugal bertukar haluan – Helvetic Lakers mengelilingi tanda angin pertama di hadapan. Portugal memintas ketika downwind, namun Switzerland menamatkan di tempat kedua pada debut 1/8 akhir mereka.",
+      "ja": "スイスのキャプテン兼ヘルムはスタートでピンエンドを取り、ニュージーランドを抑え込むと、潮の強い左海面でポルトガルにタックを強いた。ヘルベティック・レイカーズは第1上マークをトップで回航。追い風でポルトガルに抜かれたものの、1/8ファイナル初戦で2位を確保した。",
+      "th": "กัปตันและผู้ถือหางเสือของสวิตเซอร์แลนด์ยึดฝั่งทุ่นตอนออกสตาร์ต บีบนิวซีแลนด์ และบังคับให้โปรตุเกสเปลี่ยนโต้ทางฝั่งซ้ายที่กระแสน้ำแรงกว่า – ทีมเฮลเวติก เลเกอร์สอ้อมทุ่นต้นลมแรกเป็นทีมแรก โปรตุเกสแซงไปในช่วงตามลม แต่สวิสคว้าอันดับสองในการลงแข่งรอบ 1/8 ครั้งแรก",
+      "hu": "Svájc kapitánya és kormányosa a rajtnál megszerezte a bója felőli véget, beszorította Új-Zélandot, és a bal oldalon, ahol erősebb volt az áramlás, fordulásra kényszerítette Portugáliát – a Helvetic Lakers elsőként kerülte az első szél felőli bóját. Hátszélben Portugália megelőzte őket, de a svájciak nyolcaddöntős bemutatkozásukon másodikak lettek.",
+      "cs": "Švýcarský kapitán a kormidelník získal na startu konec u bóje, přitlačil Nový Zéland a vlevo, kde byl proud silnější, přinutil Portugalsko obrátit – Helvetic Lakers obepluli první návětrnou značku na čele. Portugalsko je po větru předjelo, ale Švýcaři byli při osmifinálovém debutu druzí.",
+      "uk": "Капітан і стерновий Швейцарії взяв на старті край біля буя, притиснув Нову Зеландію і на лівому боці, де течія була сильнішою, змусив Португалію зробити поворот – Helvetic Lakers першими обійшли навітряний знак. Португалія обігнала їх на повному курсі, але швейцарці стали другими у своєму дебюті в 1/8 фіналу.",
+      "pl": "Kapitan i sternik Szwajcarii zajął na starcie koniec przy boi, przycisnął Nową Zelandię i po lewej, gdzie prąd był silniejszy, zmusił Portugalię do zwrotu – Helvetic Lakers okrążyli pierwszy znak nawietrzny na czele. Portugalia minęła ich z wiatrem, ale Szwajcarzy byli drudzy w debiucie w 1/8 finału."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-11-29",
    "r": "r16",
    "it": [
