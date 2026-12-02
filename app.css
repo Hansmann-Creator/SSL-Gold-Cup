@@ -3463,3 +3463,8 @@ html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;
 .bows{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:12px 0 4px}
 .bows span{display:flex;align-items:center;gap:7px;padding:7px 10px;border-radius:12px;background:var(--card);border:var(--bd);font-size:13px;white-space:nowrap}
 .bows b{font-weight:700;font-variant-numeric:tabular-nums}
+/* team hero ranking pill in two lines – it ran under the emblem (Hansi 2 Dec) */
+.tmh .tmhr{flex-direction:column;align-items:flex-start;gap:1px;padding:7px 11px 8px;max-width:calc(46% - 20px)}
+[dir=rtl] .tmh .tmhr{align-items:flex-end}
+.tmh .tmhr b{font-size:20px;line-height:1}
+.tmh .tmhr small{white-space:normal;line-height:1.2;text-align:start}
