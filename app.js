@@ -3745,7 +3745,7 @@ function lvtOrd(x){const R=lvStart(x).go?lvtRows():null,W=LVX[lang]||LVX.en;
   return `<span class="fls lvg">${lvGaps(R,1)}</span>`}
 /* F1-style gaps to the leader (Hansi 30 Nov): Georacing gap_t in s while racing, finish-time difference once a boat is home */
 const gapFmt=s=>s>=60?"+"+Math.floor(s/60)+":"+String(Math.round(s%60)).padStart(2,"0"):"+"+(s<10?s.toFixed(1):Math.round(s))+"s";
-function lvGaps(R,ld){const f0=R[0]&&R[0].f;return R.map((o,i)=>{let g="";if(i){if(o.f&&f0&&o.f>=f0)g=gapFmt((o.f-f0)/1e3);else if(!o.f&&o.p&&+o.p.gap_t>0)g=gapFmt(+o.p.gap_t)}return `<span class="fpB"><small>${i+1}.</small>${FL(o.code)}<em class="fgp${!i&&ld?" ldr":""}">${i?g||"&nbsp;":ld?esc(T("gapLd")):"&nbsp;"}</em></span>`/* Hansi 2 Dec: no frame; "LEADER" only on the Home live card, plain like the TV board */}).join("")}
+function lvGaps(R,ld){const f0=R[0]&&R[0].f;return R.map((o,i)=>{let g="";if(i){if(o.f&&f0&&o.f>=f0)g=gapFmt((o.f-f0)/1e3);else if(!o.f&&o.p&&+o.p.gap_t>0)g=gapFmt(+o.p.gap_t)}return `<span class="fpB"><small>${i+1}.</small>${FL(o.code)}<em class="fgp">${i?g||"&nbsp;":ld?`&nbsp;<i class="ldtx">${esc(T("gapLd"))}</i>`:"&nbsp;"}</em></span>`/* Hansi 2 Dec: no frame; "LEADER" only on the Home live card, plain like the TV board */}).join("")}
 
 /* ---------- compare two teams ---------- */
 function tStats(TM){let races=0,wins=0,pl=[],pts=0;if(TM)TM.path.forEach(s=>{const row=s.g.rows[s.pos-1];if(!row)return;const n=row.r.length;

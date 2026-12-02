@@ -3474,3 +3474,8 @@ html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;
 /* 2.32 – 'LEADER' under the leader on the Home live card, plain uppercase like the TV leaderboard (no frame) */
 .lvx .lvxo .lvg .fgp.ldr{color:#fff;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.92}
 :root[data-theme=light] .lvx .lvxo .lvg .fgp.ldr{color:var(--ink,#0b1f44)}
+/* 'LEADER' must never widen the leader's column (2 Dec: the row broke onto two lines) – zero-width box at the right edge, text overflows to the left; smaller */
+.lvx .lvxo .lvg .fgp{position:relative}
+.lvx .lvxo .lvg .fgp:has(.ldtx){justify-self:stretch}
+.lvx .lvxo .lvg .fgp .ldtx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:8.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:#fff;opacity:.92;white-space:nowrap;line-height:1}
+:root[data-theme=light] .lvx .lvxo .lvg .fgp .ldtx{color:var(--ink,#0b1f44)}
