@@ -4699,7 +4699,11 @@ pullFlags();setInterval(()=>{if(!document.hidden)pullFlags()},60000);
 /* race status from Georacing's live feed (CORS-open): waiting = boats on the water, none past the start; racing = someone past the start */
 const RST={};try{window.__rst=RST}catch(e){}
 /* when the start is due: operator's start time in Georacing (timing.json plan) > estimate > schedule */
-function startRef(x){const g=timOf(x),p=g.plan?Date.parse(g.plan):0;return p&&Math.abs(p-at(x))<6*36e5?p:(estOf(x)||at(x))}
+function startRef(x,dp){const g=timOf(x),p=g.plan?Date.parse(g.plan):0;let r=p&&Math.abs(p-at(x))<6*36e5?p:(estOf(x)||at(x));
+  /* 2 Dec: Georacing kept B1's old start (13:15) while A1 was postponed to 13:55 – a race never starts before the earlier race of the day that has not started yet */
+  if((dp||0)<8){const pv=SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0];
+    if(pv&&!raceDone(pv)&&!timOf(pv).s){const ps=startRef(pv,(dp||0)+1);if(r<=ps)r=Math.max(estOf(x)||0,ps+(((typeof TIM!="undefined"&&TIM&&TIM.dmin)||30)+((typeof TIM!="undefined"&&TIM&&TIM.gmin)||25))*60e3)}}
+  return r}
 /* Georacing's live feed can look like 'racing' before the gun (28 Nov C3: 'Racing' shown at 11:53 for a 12:05 start) - trust it only from the start time on */
 function rsGo(x){return nowMs()>=startRef(x)-60e3}
 function rsRacing(x){const o=RST[raceKey(x)];return !!(o&&o.s=="racing"&&rsGo(x))}
