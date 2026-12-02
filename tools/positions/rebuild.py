@@ -162,11 +162,15 @@ for code,old in OLD.items():
     rp=NUMPOS.get(p["rio"]) if isinstance(p["rio"],int) else None
     sitek=p["site"] or ([] if site else p["old"])
     xl=p.get("xls",[])
-    prim=rp or (xl[0] if xl else None) or (p["chart"][0] if p["chart"] else None) or (sitek[0] if sitek else None)
+    # (2 Dec) the Rio jersey number is not always the position (NZL: no #3 at all, Megan Thomson wears #11 and sails mid-bow):
+    # when the team page's squad list AND its position chart agree, that wins; otherwise the Rio jersey; overrides.json 'set' still wins over all
+    agree=[k for k in p["chart"] if k in sitek and k!="Captain"]
+    prim=(agree[0] if agree else None) or rp or (xl[0] if xl else None) or (p["chart"][0] if p["chart"] else None) or (sitek[0] if sitek else None)
     pool=[]
     for k in xl+p["chart"]+sitek:
       if k not in pool: pool.append(k)
     if rp and p["chart"] and rp in p["chart"] and len(sitek)==1: pool=[k for k in pool if k in p["chart"]+xl]
+    if rp and rp not in pool: pool.append(rp)
     ks=([prim] if prim else [])+[k for k in pool if k!=prim]
     no=str(p["rio"]) if p["rio"] else (p["siteno"] if p["siteno"] else "TBD")
     posraw=p["sitepos"] or p["oldpos"] or ("Captain" if p["cap"] else "")
