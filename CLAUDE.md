@@ -246,6 +246,7 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 - No chevrons in group tables (Competition and team page) and none after the highlighted names in 'Team positions (renamed 2 Dec, Hansi)'.
 - Header morph: a direction change inside the morph zone no longer hides the bar (logo just follows the scroll both ways); start point measured from layout offsets (not the bar's rect – wrong while the bar was still sliding in); all fades (bar glass, bar buttons, big header buttons) run on the same scroll timeline as the logo (`cbbg`/`cbfo`/`cbhb`); resize resets the morph.
 - Speed: `nmFit` marks checked names (`data-nf`) and reads before it writes – before, every DOM change (countdown each second) re-measured ~450 names; skips rows hidden by content-visibility (`checkVisibility`) and runs again on `contentvisibilityautostatechange`. `content-visibility:auto` on `.srow3`, `.rkrow`, `.mcgr>*`. `NM()` memoised per language, `today()` and `nf0()` reuse one Intl formatter. Sailors tab ~1.1 s → ~0.3 s at 4× CPU throttle.
+- Team hero ranking pill `.tmhr` two lines (max 46 % width) – it ran under the emblem (2 Dec).
 - Changelog `CHT231`; SW cache `gcmb-v25`.
 
 ## Open items (waiting for Hansi)
