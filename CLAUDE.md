@@ -253,6 +253,7 @@ List of 28 Nov done in 2.16, the evening list + glossary long texts in 2.17 (29 
 
 ## UI behaviour notes (2.32, 2 Dec)
 - Team positions follow the official day line-up (see `lineups.json` row): `#no` before each name (`.tpno`), line `.tpsrc` 'Official line-up · <weekday, date>' (`tpLU` in TSX, 19 languages), empty slots show '–'. `lineups.json` is polled every 10 min (`pullLU`) and re-renders an open team/sailor page. Overrides BRA Scheidt / THA Don Whitcraft removed (the line-up covers them). Changelog `CHT232`; SW cache `gcmb-v26`.
+- Race state fix (2 Dec, A1 was shown as running while postponed): a passed start time (schedule or Georacing `plan`) alone never makes a race 'now' – `rState2` needs the actual start in timing.json or Georacing's live status (`rcGo` → `rsRacing`); `nxState` returns `soon` ('Start soon', countdown 0) instead of `live` while the start time has passed but nothing is racing.
 
 ## Open items (waiting for Hansi)
 - Sharper portraits for real: the RAID root portraits are 600×600 – ask Hansi whether bigger originals exist (photographer's shoot folders) and run xl.py from them once the Mac is online; same for team-site/platform originals (tools/photos/dl.py caps at 900 px).

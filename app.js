@@ -2073,8 +2073,10 @@ function rState2(x){if(raceDone(x))return"done";const t=at(x),n=nowMs();
   {const g=tmClean((typeof TIM!="undefined"&&TIM&&TIM.races&&TIM.races[raceKey(x)])||{}),gs=g.s?Date.parse(g.s):0,gf=g.f?Date.parse(g.f):0;
    if(gs&&gs<=n&&gs>t-6*36e5){if(n<(gf?gf+60*60e3:gs+150*60e3))return"now";return"past"}
    /* no start in Georacing yet: the race office's current start time (plan) wins over the schedule – a postponed race is not 'on the water' */
-   const gp=g.plan?Date.parse(g.plan):0;if(gp&&gp>t&&gp-t<6*36e5){if(n<gp-60e3)return"up";if(n<gp+75*60e3)return"now";return"past"}}
-  if(n>=t-5*60e3&&n<t+75*60e3)return"now";if(n>=t+75*60e3)return"past";return"up"}
+   /* 2 Dec: a passed start time alone is NOT 'on the water' – only Georacing (actual start in timing.json above, or its live status) says so */
+   const gp=g.plan?Date.parse(g.plan):0;if(gp&&gp>t&&gp-t<6*36e5){if(n<gp-60e3)return"up";if(n<gp+75*60e3)return rcGo(x)?"now":"up";return"past"}}
+  if(n>=t-5*60e3&&n<t+75*60e3)return rcGo(x)?"now":"up";if(n>=t+75*60e3)return"past";return"up"}
+function rcGo(x){try{return rsRacing(x)}catch(e){return false}}
 function nextFor(rid,gid){return SCH.filter(x=>x.rid==rid&&x.g==gid&&!raceDone(x)&&rState2(x)!="past").sort((a,b)=>at(a)-at(b))[0]}
 const mono=t=>String(t).replace(/\d/g,d=>`<i class="dg">${d}</i>`);
 function cdTxt(t){const d=Math.max(0,Math.round((t-nowMs())/1000)),h=Math.floor(d/3600),m=Math.floor(d%3600/60),sec=d%60,p=n=>String(n).padStart(2,"0");return (h?`${h}:${p(m)}`:`${m}`)+`:${p(sec)}`}
@@ -4716,7 +4718,8 @@ function nxState(x){const t=at(x),n=nowMs(),f=FLG&&FLG.races&&FLG.races[raceKey(
   if(!fl&&st!="racing"){const e=estOf(x);if(e)return{k:"est",to:e,est:e,ap:x.ap};if(x.ap&&n<t)return{k:"est",to:t,est:t,ap:1}}
   if(n<t-5*60e3)return fl?{k:"prob",to:t,nb:0}:{k:"ok",to:t};
   if(n<t)return fl?{k:"prob",to:t,nb:0}:{k:"soon",to:t};
-  return st=="racing"?{k:"racing"}:{k:"live"}}
+  /* start time passed but Georacing says nothing is racing yet → still waiting for the start, not 'live' (2 Dec, A1 shown as running while postponed) */
+  return st=="racing"?{k:"racing"}:{k:"soon",to:Math.max(n,startRef(x))}}
 function nxcPaint(){let b=$("#nxc");const n=nowMs();if(document.documentElement.dataset.tabv!=view)document.documentElement.dataset.tabv=view;
   const cand=SCH.filter(x=>!raceDone(x)&&at(x)>n-150*60e3&&!dayOver(x.d)).sort((a,b)=>at(a)-at(b));let x=null,S0=null;
   let cur=null,CS=null;
