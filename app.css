@@ -3259,7 +3259,7 @@ dialog.phz::backdrop{background:transparent}
 .xs2b{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:8px 14px;border-radius:99px;background:#fff;color:#10306b;font-weight:700;font-size:14px}
 .xs2b svg{width:16px;height:16px}
 .xs2q{position:relative;z-index:1;flex:none;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px;border-radius:16px;background:#fff;transform:rotate(3deg);box-shadow:0 8px 20px rgba(0,0,0,.3)}
-.xs2q img{width:84px;height:84px;display:block}.xs2q small{font-size:9px;font-weight:800;letter-spacing:.14em;color:#10306b}
+.xs2q img,.xs2q svg{width:84px;height:84px;display:block}.xs2q small{font-size:9px;font-weight:800;letter-spacing:.14em;color:#10306b}
 [dir=rtl] .xs2q{transform:rotate(-3deg)}
 .xp .xpt{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:700}.xp .xpt em{font-style:normal;color:#ffd21f}
 .xp{min-height:0!important;padding-top:12px!important;padding-bottom:12px!important}
@@ -3481,3 +3481,6 @@ html.cbmor.cbsd header.top>.brand :is(button,a,#ins){animation:cbhb linear both;
 :root[data-theme=light] .lvx .lvxo .lvg .fgp .ldtx{color:var(--ink,#0b1f44)}
 /* finished = status line under the group like 'Racing' (Hansi 2 Dec) */
 .rcgt.rcfin{color:var(--green);text-transform:uppercase;letter-spacing:.04em}
+.sseg.sm.svr{display:flex;width:max-content;max-width:100%;margin:4px 0 10px}
+.qrw>svg.qrsvg{display:block;width:100%;height:auto}.igqr svg.qrsvg{flex:none;border-radius:8px}
+.sseg.sm.svr button{white-space:nowrap}

@@ -3141,7 +3141,7 @@ function installHelp(first){const I=T("inst"),d=$("#tmd"),x=s=>esc(s);if(!IGDEV)
   const coachB=plan.coach&&(isIOS||isAndroid)&&!IGKEY?`<button class="obgo ${act?"obsec":""}" data-coach="1">${svg('<path d="M12 5v14M6 13l6 6 6-6"/>')}<span>${x(T("showMe"))}</span></button>`:"";
   const steps=plan.steps.length?`<p class="igintro">${x(BIP&&!IGKEY?"":IG("noOne"))}</p><ol class="igsteps">${plan.steps.map(([t,p],n)=>`<li><div class="ign">${n+1}</div><div class="igb"><p>${t}</p>${igPic(p)}</div></li>`).join("")}<li class="igfin"><div class="ign">✓</div><div class="igb"><p>${x(T("done2"))}</p>${igPic({t:"done"})}</div></li></ol>`:"";
   const notes=(plan.notes||[]).filter(Boolean);
-  const qr=plan.qr?`<div class="igqr"><img src="icons/qr.svg" alt="QR" width="132" height="132"><p>${x(IG("qrT"))}</p></div>`:"";
+  const qr=plan.qr?`<div class="igqr">${qrSvg(132,"QR")}<p>${x(IG("qrT"))}</p></div>`:"";
   const perks=T("obPerks").filter((p,i)=>i<2||CFG.push);
   d.classList.add("full");
   d.innerHTML=`<div class="obtop"><select class="oblang" aria-label="Language">${Object.entries(LANGS).map(([k,v])=>`<option value="${k}"${k==lang?" selected":""}>${v}</option>`).join("")}</select><button class="x" aria-label="${T("close")}">✕</button></div><div class="tb ob ig">
@@ -3917,7 +3917,7 @@ function wxChart(H,hrs,st,mx){if(hrs.length<2)return"";const W=320,Hh=110,px=i=>
 const wxLinks=()=>`<h3>Windy</h3><div class="windy"><iframe loading="lazy" title="Windy" src="https://embed.windy.com/embed2.html?lat=${VENUE.lat}&lon=${VENUE.lng}&detailLat=${VENUE.lat}&detailLon=${VENUE.lng}&width=650&height=560&zoom=12&level=surface&overlay=wind&product=ecmwf&menu=&message=true&marker=true&calendar=now&pressure=&type=map&location=coordinates&detail=true&metricWind=kt&metricTemp=%C2%B0C&radarRange=-1"></iframe></div>`;
 /* ---------- share: QR code + short link ---------- */
 function shareSheet(){const d=$("#tmd");openCode=null;
-  d.innerHTML=`<div class="th"><div><div class="nick">SSL Gold Cup</div><h2>${esc(T("share"))}</h2></div><div class="thb"><button class="x" aria-label="${T("close")}">✕</button></div></div><div class="tb shs"><p class="warn" style="text-align:center">${esc(T("qrT"))}</p><div class="qrw"><img src="icons/qr.svg" alt="QR ${esc(SHARE)}" width="260" height="260"><img class="qri" src="icons/icon-192.png" alt=""></div><p class="qru">${esc(SHARE.replace(/^https:\/\//,""))}</p><div class="tact"><button data-shn="1">${esc(T("shareNow"))}</button><button data-shc="1">🔗 ${esc(T("copy"))}</button></div></div>`;
+  d.innerHTML=`<div class="th"><div><div class="nick">SSL Gold Cup</div><h2>${esc(T("share"))}</h2></div><div class="thb"><button class="x" aria-label="${T("close")}">✕</button></div></div><div class="tb shs"><p class="warn" style="text-align:center">${esc(T("qrT"))}</p><div class="qrw">${qrSvg(260,"QR "+esc(SHARE))}<img class="qri" src="icons/icon-192.png" alt=""></div><p class="qru">${esc(SHARE.replace(/^https:\/\//,""))}</p><div class="tact"><button data-shn="1">${esc(T("shareNow"))}</button><button data-shc="1">🔗 ${esc(T("copy"))}</button></div></div>`;
   d.querySelector(".x").onclick=()=>d.close();
   d.querySelector("[data-shn]").onclick=async()=>{try{if(navigator.share){await navigator.share({title:"SSL Gold Cup Rio 2026",text:T("shareMsg"),url:SHARE});gcEvent("share");return}}catch(x){return}try{await navigator.clipboard.writeText(SHARE);toast(T("shared"))}catch(x){toast(SHARE)}};
   d.querySelector("[data-shc]").onclick=async()=>{try{await navigator.clipboard.writeText(SHARE);toast(T("copied"))}catch(x){toast(SHARE)}};
@@ -3930,7 +3930,7 @@ const SECK={"Olympic Games":"secOly","World Championship":"secWc","Continental C
 function rankPill(r){return r<=3?`<span class="rp m${r}">${r}</span>`:`<span class="rp">${r}</span>`}
 function bioClean(t){return String(t).replace(/^.{0,90}?\b(?:auto)?biograph(?:ical|y)(?:\s+summary)?\s*[:–—-]?\s*/i,"").replace(/^(?:bio|about)\s*[:–—-]\s*/i,"").trim()}
 /* ---------- sailors v3: Rio / men / women lists, sailor page with tabs ---------- */
-var SPD={},IND=null,INDL=false,PRON={},SVS=LS.get("svs","rio"),SVF="all",SVSORT=LS.get("svsort","rank"),SVT="s",sq3="",STAB="ov",STT=null;
+var SPD={},IND=null,INDL=false,PRON={},SVS=LS.get("svs","rio"),SVF="all",SVSORT=LS.get("svsort","rank"),SVT="s",SVR="all",sq3="",STAB="ov",STT=null;
 const WOSIMG="https://platform.worldofsailors.com/storage/";
 (async()=>{try{const r=await fetch("pron.json",{cache:"no-cache"});if(r.ok)PRON=await r.json()}catch(e){}})();
 async function spLoad(slug){if(!slug)return null;if(SPD[slug])return SPD[slug];try{const r=await fetch("sp/"+encodeURIComponent(slug)+".json",{cache:"no-cache"});if(r.ok){SPD[slug]=await r.json();return SPD[slug]}}catch(e){}SPD[slug]=false;return false}
@@ -3950,22 +3950,27 @@ function rkChart(H){H=(H||[]).filter(x=>x[1]);if(H.length<2)return "";const w=34
   return `<svg class="rkch" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(T("rkHistT"))}"><path d="${d} L${L[0]} ${h-22} L10 ${h-22}Z" class="rka"/><path d="${d}" class="rkl"/><circle cx="${P[bi][0]}" cy="${P[bi][1]}" r="4.5" class="rkb"/><circle cx="${L[0]}" cy="${L[1]}" r="5" class="rkn"/>${tick(0,"start")}${tick(H.length-1,"end")}</svg>`}
 /* ---- list ---- */
 function rioRows(){const all=[];Object.keys(INFO).forEach(c=>{try{squad(c).ppl.forEach(p=>all.push({c,p,PF:PROF[c+"|"+p.name]||{}}))}catch(e){}});return all}
+/* QR code inline (was icons/qr.svg as <img>: fetched on the first visit of More, so the card appeared before its code – Hansi 3 Dec). Keep in sync with icons/qr.svg */
+const QRB=`<g transform="scale(10)"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#10203f" d="M2 2.5h7m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h7m-29 1h1m5 0h1m1 0h3m1 0h2m4 0h1m1 0h1m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h4m2 0h1m1 0h2m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h2m3 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h3m2 0h2m2 0h1m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-20 1h1m2 0h1m1 0h2m1 0h1m1 0h1m-17 1h1m2 0h1m2 0h2m1 0h2m3 0h2m1 0h1m2 0h3m1 0h2m-28 1h3m1 0h1m2 0h2m1 0h2m2 0h3m2 0h3m3 0h1m1 0h1m-23 1h1m1 0h5m1 0h3m2 0h1m2 0h2m3 0h1m-28 1h1m1 0h3m2 0h1m10 0h1m1 0h4m2 0h2m-24 1h5m2 0h1m1 0h1m3 0h2m3 0h2m1 0h1m-25 1h1m1 0h1m3 0h2m1 0h1m4 0h1m3 0h3m1 0h1m1 0h1m1 0h1m-23 1h3m1 0h2m3 0h1m2 0h2m1 0h2m6 0h1m-29 1h1m1 0h1m1 0h2m1 0h4m2 0h1m2 0h4m2 0h2m3 0h1m-27 1h3m2 0h1m1 0h4m1 0h1m4 0h1m1 0h2m5 0h1m-25 1h2m2 0h3m1 0h2m1 0h2m1 0h2m2 0h3m1 0h4m-29 1h1m1 0h1m1 0h1m1 0h2m1 0h5m1 0h1m2 0h1m1 0h2m2 0h2m1 0h2m-27 1h3m3 0h1m3 0h4m1 0h2m1 0h1m3 0h2m1 0h2m-29 1h1m4 0h2m1 0h3m1 0h3m5 0h7m-19 1h1m2 0h2m2 0h1m1 0h4m3 0h1m2 0h2m-29 1h7m2 0h1m1 0h1m1 0h2m2 0h2m1 0h1m1 0h1m1 0h4m-28 1h1m5 0h1m3 0h1m5 0h3m1 0h1m3 0h1m1 0h1m1 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h2m1 0h1m2 0h6m1 0h2m-29 1h1m1 0h3m1 0h1m1 0h1m1 0h1m6 0h1m1 0h4m1 0h1m3 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h4m3 0h3m3 0h3m1 0h1m-29 1h1m5 0h1m2 0h1m2 0h1m4 0h4m1 0h2m3 0h1m-28 1h7m3 0h1m3 0h1m1 0h2m2 0h1m3 0h2m1 0h1"/></g>`,qrSvg=(w,a)=>`<svg class="qrsvg" viewBox="0 0 330 330" width="${w}" height="${w}" role="img" aria-label="${a||"QR"}" shape-rendering="crispEdges">${QRB}</svg>`;
 function sailorsView(){
   let h=`<div class="sbrow"><div class="sseg" role="tablist">${[["rio","Rio 2026"],["men",T("svMen")],["women",T("svWomen")]].map(([k,l])=>`<button role="tab" data-svs="${k}" class="${SVS==k?"on":""}" aria-selected="${SVS==k}">${esc(l)}</button>`).join("")}</div>${SVS=="rio"?sbBtn("q2",sq2):sbBtn("q3",sq3)}</div>`;
   if(SVS!="rio")return h+indList(SVS);
   const all=rioRows(),qq=sq2.trim().toLowerCase();
   const POS=["Helm","Tactician","Main Trimmer","Trimmer","Grinder","Pit","Mid-Bow","Bow"];
   h+=sbBox("q2",T("sSearch"),sq2);
+  /* Skipper / Crew like the men/women lists (Hansi 3 Dec): skipper = helm (first position, official line-up first) */
+  const isSk=x=>x.p.k=="Helm";
+  h+=`<div class="sseg sm svr">${[["all",T("allS")],["s",T("svSk")],["c",T("svCr")]].map(([k,l])=>`<button data-svr="${k}" class="${SVR==k?"on":""}" aria-pressed="${SVR==k}">${esc(l)}</button>`).join("")}</div>`;
   if(!EXT&&!EXTL)extLoad().then(()=>{if(view=="sailors")render(true)});const isOly=x=>{const E=EXT&&EXT[x.c+"|"+x.p.name];return !!(E&&E.ol&&E.ol.some(r=>r[2]&&!/^sailing$/i.test(r[2])))},nOly=EXT?all.filter(isOly).length:0;
   h+=`<div class="schips">${[["all",T("allS")+" "+all.length],["fav",T("svFav")],["cap",T("svCaps")],...(nOly?[["oly",T("exOlyS")+" "+nOly]]:[]),...POS.map(p=>[p,p])].map(([k,l])=>`<button data-svf="${esc(k)}" class="${SVF==k?"on":""}">${esc(l)}</button>`).join("")}</div>`;
-  let L=all.filter(x=>SVF=="all"||(SVF=="fav"?sfavs.has(x.c+"|"+x.p.name):SVF=="cap"?x.p.cap:SVF=="oly"?isOly(x):(x.p.ks||[x.p.k]).includes(SVF)));
+  let L=all.filter(x=>SVR=="all"||(SVR=="s"?isSk(x):!isSk(x))).filter(x=>SVF=="all"||(SVF=="fav"?sfavs.has(x.c+"|"+x.p.name):SVF=="cap"?x.p.cap:SVF=="oly"?isOly(x):(x.p.ks||[x.p.k]).includes(SVF)));
   if(qq)L=L.filter(x=>(x.p.name+" "+x.c+" "+NM(x.c)+" "+(x.p.k||"")+" "+(squad(x.c).n||"")).toLowerCase().includes(qq));
-  const rk=x=>rioRank(x.PF)||1e9;
+  const rkOf=PF=>SVR=="s"||SVR=="c"?((PF.rk&&PF.rk[SVR])||[])[0]||rioRank(PF):rioRank(PF),rk=x=>rkOf(x.PF)||1e9;
   L.sort(SVSORT=="az"?(a,b)=>surname(a.p.name).localeCompare(surname(b.p.name),lang):SVSORT=="team"?(a,b)=>NM(a.c).localeCompare(NM(b.c),lang)||(+a.p.no||99)-(+b.p.no||99):(a,b)=>rk(a)-rk(b)||NM(a.c).localeCompare(NM(b.c),lang));
   h+=`<div class="ssort"><span>${esc(T("svSortBy"))}</span><label class="ssel"><span>${esc({rank:T("svSortRank"),az:T("svSortAz"),team:T("svSortTeam")}[SVSORT]||T("svSortRank"))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><select id="svsort" aria-label="${esc(T("svSortBy"))}">${[["rank",T("svSortRank")],["az",T("svSortAz")],["team",T("svSortTeam")]].map(([k,l])=>`<option value="${k}"${SVSORT==k?" selected":""}>${esc(l)}</option>`).join("")}</select></label></div>`;
   if(SVF=="fav"&&!L.length)return h+`<p class="warn sfh">${esc(T("sFavHint"))}</p>`;
   if(!L.length)return h+`<p class="warn">${esc(T("svNone"))}</p>`;
-  return h+`<div class="slist3">${L.map(({c,p,PF})=>{const r=rioRank(PF);return `<button class="srow3" data-sc="${esc(c)}" data-si="${p.i}">${av(p,1)}<span class="s3n"><b>${NMH(p.name)}${sfavs.has(c+"|"+p.name)?' <span class="star">★</span>':""}</b><small>${FL(c)}<span class="s3tm">${esc(NM(c))}</span>${p.k?`<span class="s3ps"><i aria-hidden="true">·</i> ${esc(posL(p))}</span>`:""}${p.cap?`<em class="s3c">C</em>`:""}</small>${p.k?`<small class="s3pl">${esc(posL(p))}</small>`:""}</span>${medEm(PF)?`<span class="s3m">${medEm(PF)}</span>`:""}<span class="s3k">${r?`<b>#${nf0(r)}</b><small>SSL</small>`:`<small>${esc(T("svNoRank"))}</small>`}</span></button>`}).join("")}</div>`}
+  return h+`<div class="slist3">${L.map(({c,p,PF})=>{const r=rkOf(PF);return `<button class="srow3" data-sc="${esc(c)}" data-si="${p.i}">${av(p,1)}<span class="s3n"><b>${NMH(p.name)}${sfavs.has(c+"|"+p.name)?' <span class="star">★</span>':""}</b><small>${FL(c)}<span class="s3tm">${esc(NM(c))}</span>${p.k?`<span class="s3ps"><i aria-hidden="true">·</i> ${esc(posL(p))}</span>`:""}${p.cap?`<em class="s3c">C</em>`:""}</small>${p.k?`<small class="s3pl">${esc(posL(p))}</small>`:""}</span>${medEm(PF)?`<span class="s3m">${medEm(PF)}</span>`:""}<span class="s3k">${r?`<b>#${nf0(r)}</b><small>SSL</small>`:`<small>${esc(T("svNoRank"))}</small>`}</span></button>`}).join("")}</div>`}
 function rioSlugs(){const m={};Object.keys(INFO).forEach(c=>{try{squad(c).ppl.forEach(p=>{const s=(PROF[c+"|"+p.name]||{}).slug;if(s)m[s]={c,p}})}catch(e){}});return m}
 function indList(g){if(!IND){indLoad().then(()=>{if(view=="sailors")render(true)});return `${LDR(T("svLoad"))}`}
   const R=IND[g]||{},rows=(SVT=="c"?R.c:R.s)||[],tot=SVT=="c"?R.tc:R.ts,rs=rioSlugs(),qq=sq3.trim().toLowerCase();
@@ -3975,11 +3980,12 @@ function indList(g){if(!IND){indLoad().then(()=>{if(view=="sailors")render(true)
   if(!L.length)return h+`<p class="warn">${esc(T("svNone"))}</p>`;
   return h+`<div class="rtab3"><div class="rth3"><span>#</span><span></span><span>${esc(T("sailors"))}</span><span>${esc(T("stPtsT"))}</span></div>${L.map(({r,n})=>{const io=rs[r[5]],tap=io?`data-sc="${esc(io.c)}" data-si="${io.p.i}"`:n<=100?`data-sx="${esc(r[5])}"`:"";
     return `<${tap?"button":"div"} class="rtr3${io?" rio":""}" ${tap}><b class="rpos">${n}</b>${trendH(r[0],r[2])||'<i class="str"></i>'}<span class="rnm">${r[8]?`<span class="av s ph"><img src="${esc(WOSIMG+r[8])}" alt="" loading="lazy"></span>`:`<span class="av s">${esc(ini(r[3]+" "+r[4]))}</span>`}<span><b>${esc(r[3])} ${esc(r[4])}</b><small>${r[7]?`<img class="flg" src="img/fl/${esc(r[7])}.webp" onerror="this.onerror=null;this.src='img/fl/${esc(r[7])}.svg'" alt="">`:""}${esc(r[6])}${io?` · <em class="rio3">${esc(T("svInRio"))} · ${esc(squad(io.c).n||NM(io.c))}</em>`:""}</small></span></span><b class="rpts">${nf0(r[1])}</b></${tap?"button":"div"}>`}).join("")}</div>`}
-document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-svs],[data-svf],[data-svt],[data-sx]");if(!t)return;
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("[data-svs],[data-svf],[data-svt],[data-svr],[data-sx]");if(!t)return;
   if(t.dataset.sx!=null){e.preventDefault();PGPUSHED=true;pgGo({t:"sx",s:t.dataset.sx});return}
   if(t.dataset.svs){SVS=t.dataset.svs;LS.set("svs",SVS);render(true);return}
   if(t.dataset.svf){SVF=t.dataset.svf;render(true);return}
-  if(t.dataset.svt){SVT=t.dataset.svt;render(true)}});
+  if(t.dataset.svt){SVT=t.dataset.svt;render(true)}
+  if(t.dataset.svr){SVR=t.dataset.svr;render(true)}});
 document.addEventListener("change",e=>{if(e.target&&e.target.id=="svsort"){SVSORT=e.target.value;LS.set("svsort",SVSORT);render(true)}});
 document.addEventListener("input",e=>{if(e.target&&e.target.id=="q3"){sq3=e.target.value;const p=e.target.selectionStart;render(true);const n=$("#q3");if(n){n.focus();n.setSelectionRange(p,p)}}});
 /* ---- sailor page ---- */
@@ -4391,7 +4397,7 @@ function more(){const I=T("inst"),TT=teams().filter(t=>favs.has(t.code)),SF=favS
   const btn=(attr,k,t,s,x)=>`<button class="xr" ${attr}>${inner(k,esc(t),s,x)}</button>`;
   const lnk=(href,k,t,s,attr)=>`<a class="xr" href="${esc(href)}"${/^https?:/.test(href)?' target="_blank" rel="noopener"':""}${attr?" "+attr:""}>${inner(k,esc(t),s)}</a>`;
   /* share the app – first card (Hansi 30 Nov), designed like the merch card */
-  let h=`<button class="xsh2" data-share="1"><span class="xs2t"><em class="xpk">SSL Gold Cup · Rio 2026</em><b>${esc(T("share"))}</b><small>${esc(T("shareSub"))}</small><span class="xs2b">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>')}<span>${esc(T("share"))}</span></span></span><span class="xs2q"><img src="icons/qr.svg" alt="" width="92" height="92"><small>QR</small></span></button>`;
+  let h=`<button class="xsh2" data-share="1"><span class="xs2t"><em class="xpk">SSL Gold Cup · Rio 2026</em><b>${esc(T("share"))}</b><small>${esc(T("shareSub"))}</small><span class="xs2b">${svg('<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>')}<span>${esc(T("share"))}</span></span></span><span class="xs2q">${qrSvg(92)}<small>QR</small></span></button>`;
   h+=isStandalone()?"":installCard(false);
   /* (2.27) no 'What\'s new' card on top any more – it lives under App → What\'s new (Hansi 30 Nov) */
   /* share the app – card right below the favourites (Hansi 30 Nov: must not be hidden) */
