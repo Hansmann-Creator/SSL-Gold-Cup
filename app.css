@@ -3514,3 +3514,9 @@ html.ytmon .pg .tb{padding-bottom:calc(var(--ytmh,220px) + 40px)}
 .ytm .ytmn button{font-size:14px;padding:7px 8px;gap:8px;min-height:38px}
 .ytm{touch-action:auto}
 .wlcw>.wlc{margin:10px 0 2px}
+.ytm .ytbar>*{transition:opacity .45s ease}
+.ytm .ytbar{transition:background .45s ease}
+.ytm.idle .ytbar{background:none}
+.ytm.idle .ytbar>*:not(.ytlv){opacity:0;pointer-events:none}
+.ytm.idle .ytbar .ytgr{opacity:.35}
+.ytm .yts.off{background:rgba(225,37,27,.85)}
