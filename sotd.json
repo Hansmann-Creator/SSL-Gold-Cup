@@ -1,6 +1,60 @@
 {
  "days": [
   {
+   "d": "2026-12-03",
+   "r": "r8",
+   "it": [
+    {
+     "c": "CAN",
+     "no": "8",
+     "n": "Ross MacDonald",
+     "k": "r8|C|2",
+     "h": {
+      "en": "From halyard trouble to victory",
+      "de": "Vom Fallproblem zum Sieg",
+      "fr": "De la drisse cassée à la victoire",
+      "es": "De la avería de driza a la victoria",
+      "pt": "Da adriça avariada à vitória",
+      "it": "Dal guaio alla drizza alla vittoria",
+      "zh": "升帆索故障后强势夺冠",
+      "ar": "من عطل الحبل إلى الفوز",
+      "hi": "हैलयार्ड की गड़बड़ी से जीत तक",
+      "bn": "হ্যালিয়ার্ড বিপত্তি থেকে জয়",
+      "ur": "ہیلیارڈ کی خرابی سے فتح تک",
+      "id": "Dari masalah halyard ke kemenangan",
+      "ms": "Dari masalah halyard ke kemenangan",
+      "ja": "ハリヤードの不運から勝利へ",
+      "th": "จากเชือกชักใบขัดข้องสู่ชัยชนะ",
+      "hu": "Felhúzókötél-gondból győzelem",
+      "cs": "Od potíží s fallem k vítězství",
+      "uk": "Від проблеми з фалом до перемоги",
+      "pl": "Od awarii fału do zwycięstwa"
+     },
+     "w": {
+      "en": "A spinnaker halyard problem left Canada last in Group C's first race. In the back-to-back second race the team led at every mark and won by more than a minute – MacDonald credited his crew for finding pressure and shifts in the rain.",
+      "de": "Ein Problem mit dem Spifall warf Kanada im ersten Rennen der Gruppe C auf den letzten Platz. Im direkt folgenden zweiten Rennen lag das Team an jeder Tonne vorn und gewann mit über einer Minute Vorsprung – MacDonald lobte seine Crew, die im Regen Druck und Winddreher fand.",
+      "fr": "Un problème de drisse de spi a relégué le Canada à la dernière place de la première course du groupe C. Dans la course suivante, enchaînée aussitôt, l'équipe a mené à chaque marque et gagné avec plus d'une minute d'avance – MacDonald salue son équipage, qui a su trouver la pression et les bascules sous la pluie.",
+      "es": "Un problema con la driza del spinnaker dejó a Canadá último en la primera regata del grupo C. En la segunda, disputada a continuación, el equipo lideró en todas las balizas y ganó por más de un minuto; MacDonald elogió a su tripulación por encontrar presión y roles bajo la lluvia.",
+      "pt": "Um problema na adriça do balão deixou o Canadá em último na primeira regata do grupo C. Na segunda, logo em seguida, a equipe liderou em todas as boias e venceu com mais de um minuto de vantagem – MacDonald elogiou a tripulação por achar pressão e rondadas na chuva.",
+      "it": "Un problema alla drizza dello spi ha lasciato il Canada ultimo nella prima regata del gruppo C. Nella seconda, corsa subito dopo, il team è stato in testa a ogni boa e ha vinto con oltre un minuto di margine – MacDonald ha lodato l'equipaggio per aver trovato pressione e salti di vento sotto la pioggia.",
+      "zh": "球帆升帆索故障让加拿大队在C组第一轮垫底。紧接着的第二轮，全队在每个标都领先，以超过一分钟的优势获胜——麦克唐纳称赞队友在雨中找准了风压和风向变化。",
+      "ar": "تسببت مشكلة في حبل رفع شراع السبينكر في حلول كندا أخيرة في السباق الأول للمجموعة C. وفي السباق الثاني الذي تلاه مباشرة تصدّر الفريق عند كل علامة وفاز بفارق يزيد على دقيقة، وأشاد ماكدونالد بطاقمه لالتقاط الرياح وتحوّلاتها تحت المطر.",
+      "hi": "स्पिनेकर हैलयार्ड की खराबी से कनाडा ग्रुप C की पहली रेस में आख़िरी रहा। तुरंत बाद हुई दूसरी रेस में टीम हर मार्क पर आगे रही और एक मिनट से ज़्यादा के अंतर से जीती – मैकडॉनल्ड ने बारिश में हवा का दबाव और बदलाव पकड़ने का श्रेय अपने क्रू को दिया।",
+      "bn": "স্পিনেকার হ্যালিয়ার্ডের সমস্যায় কানাডা গ্রুপ C-র প্রথম রেসে শেষ হয়। ঠিক পরের দ্বিতীয় রেসে দলটি প্রতিটি মার্কে এগিয়ে ছিল এবং এক মিনিটেরও বেশি ব্যবধানে জেতে – বৃষ্টির মধ্যে বাতাসের চাপ ও দিক বদল খুঁজে পাওয়ার কৃতিত্ব ম্যাকডোনাল্ড দিলেন তাঁর ক্রুকে।",
+      "ur": "اسپنیکر ہیلیارڈ کی خرابی کے باعث کینیڈا گروپ C کی پہلی ریس میں آخری رہا۔ فوراً بعد ہونے والی دوسری ریس میں ٹیم ہر مارک پر آگے رہی اور ایک منٹ سے زیادہ کے فرق سے جیتی – میک ڈونلڈ نے بارش میں ہوا کا دباؤ اور رخ کی تبدیلیاں پکڑنے کا سہرا اپنے عملے کو دیا۔",
+      "id": "Masalah halyard spinaker membuat Kanada finis terakhir di race pertama Grup C. Di race kedua yang langsung menyusul, tim memimpin di setiap marka dan menang dengan selisih lebih dari satu menit – MacDonald memuji krunya yang menemukan tekanan dan perubahan arah angin di tengah hujan.",
+      "ms": "Masalah halyard spinaker menyebabkan Kanada tamat terakhir dalam perlumbaan pertama Kumpulan C. Dalam perlumbaan kedua yang terus menyusul, pasukan itu mendahului di setiap tanda dan menang lebih seminit – MacDonald memuji krunya kerana menemui tekanan dan perubahan angin dalam hujan.",
+      "ja": "スピネーカーハリヤードのトラブルで、カナダはグループC第1レースで最下位に。続けて行われた第2レースではすべてのマークで首位を守り、1分以上の差で勝利。マクドナルドは雨の中で風の強弱とシフトを捉えたクルーをたたえた。",
+      "th": "ปัญหาเชือกชักใบสปินเนกเกอร์ทำให้แคนาดาเข้าท้ายสุดในเรซแรกของกลุ่ม C ในเรซที่สองซึ่งแข่งต่อทันที ทีมนำทุกทุ่นและชนะห่างกว่าหนึ่งนาที แมคโดนัลด์ยกความดีให้ลูกเรือที่อ่านแรงลมและการเปลี่ยนทิศลมกลางสายฝนได้",
+      "hu": "A spinnaker-felhúzókötél hibája miatt Kanada utolsó lett a C csoport első futamában. A rögtön utána következő második futamban a csapat minden bójánál vezetett, és több mint egy perccel nyert – MacDonald a legénységet dicsérte, amely az esőben is megtalálta a szelet és a fordulásokat.",
+      "cs": "Problém s fallem spinakru poslal Kanadu v první rozjížďce skupiny C na poslední místo. Ve druhé rozjížďce hned poté tým vedl na každé bóji a vyhrál o víc než minutu – MacDonald ocenil posádku, která v dešti našla tlak i stočení větru.",
+      "uk": "Проблема з фалом спінакера залишила Канаду останньою в першій гонці групи C. У другій гонці, що йшла одразу за нею, команда лідирувала на кожному знаку й перемогла з перевагою понад хвилину – Макдональд віддав належне екіпажу, який під дощем знаходив тиск і зміни вітру.",
+      "pl": "Problem z fałem spinakera zepchnął Kanadę na ostatnie miejsce w pierwszym wyścigu grupy C. W rozgrywanym zaraz potem drugim wyścigu zespół prowadził na każdym znaku i wygrał z ponad minutową przewagą – MacDonald docenił załogę, która w deszczu znajdowała mocniejszy wiatr i jego skręty."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-02",
    "r": "r8",
    "it": [
