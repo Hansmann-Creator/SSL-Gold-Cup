@@ -3517,6 +3517,8 @@ html.ytmon .pg .tb{padding-bottom:calc(var(--ytmh,220px) + 40px)}
 .ytm .ytbar>*{transition:opacity .45s ease}
 .ytm .ytbar{transition:background .45s ease}
 .ytm.idle .ytbar{background:none}
-.ytm.idle .ytbar>*:not(.ytlv){opacity:0;pointer-events:none}
+.ytm.idle .ytbar>*{opacity:0;pointer-events:none}
 .ytm.idle .ytbar .ytgr{opacity:.35}
 .ytm .yts.off{background:rgba(225,37,27,.85)}
+.ytm .ytlv{margin-inline-end:2px}
+.ytm.idle .ytbar{pointer-events:none;cursor:default}
