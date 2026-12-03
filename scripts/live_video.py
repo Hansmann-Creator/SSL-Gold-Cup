@@ -18,6 +18,8 @@ def lang_of(t):
     if re.search(r"\bukr?\b|[іїєґ]", s): return "uk"
     if re.search(r"\bcze?\b|\bden\b|čeština", s): return "cs"
     if re.search(r"\bhun\b|döntő|\bnap\b", s): return "hu"
+    if re.search(r"\bpl\b|dzień|finał|polsk", s): return "pl"
+    if re.search(r"\bita\b|giorno|italiano", s): return "it"
     if re.search(r"\bdia\b|fase de|ao vivo|português|\bpt\b|regata", s): return "pt"
     if re.search(r"\bdía\b|en directo|español|\bes\b", s): return "es"
     if re.search(r"\bjour\b|français|\bfr\b", s): return "fr"
@@ -89,7 +91,7 @@ def main():
     out = {"streams": streams, "id": best["id"] if best else "", "live": bool(best and best["live"]), "t": best["t"] if best else ""}
     try: old = json.load(open(OUT))
     except Exception: old = {}
-    if [(x["id"], x["live"], x["start"]) for x in old.get("streams", [])] != [(x["id"], x["live"], x["start"]) for x in streams]:
+    if [(x["id"], x["live"], x["start"], x.get("lang")) for x in old.get("streams", [])] != [(x["id"], x["live"], x["start"], x["lang"]) for x in streams]:
         out["at"] = datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%M:%SZ")
         json.dump(out, open(OUT, "w"), ensure_ascii=False)
         print("live: changed ->", json.dumps(out, ensure_ascii=False)[:600])
