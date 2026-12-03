@@ -140,6 +140,24 @@
 "n": "Ross MacDonald",
 "d": 122
 }
+],
+"r8|D|1": [
+{
+"s": "itv/261203/ARG_M-PARADA.mp4",
+"p": "itv/261203/ARG_M-PARADA.webp",
+"c": "ARG",
+"n": "Mariano Parada",
+"d": 69
+}
+],
+"r8|D|2": [
+{
+"s": "itv/261203/FRA_ROHART.mp4",
+"p": "itv/261203/FRA_ROHART.webp",
+"c": "FRA",
+"n": "Xavier Rohart",
+"d": 72
+}
 ]
 }
 }
