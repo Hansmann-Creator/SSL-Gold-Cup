@@ -4,9 +4,7 @@
    "Mariana Lobato",
    "Pedro Costa",
    "Beatriz Domingos",
-   "Filipe Silva",
    "Diogo Costa",
-   "Pedro Andrade",
    "Serpa Vasco"
   ],
   "added": [],
@@ -68,8 +66,8 @@
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Floater"
+     "Floater",
+     "Helm"
     ]
    }
   ],
@@ -127,8 +125,8 @@
     ],
     "xls": [],
     "show": [
-     "Mid-Bow",
-     "Floater"
+     "Floater",
+     "Mid-Bow"
     ]
    },
    {
@@ -143,8 +141,8 @@
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Tactician"
+     "Tactician",
+     "Helm"
     ]
    },
    {
@@ -159,8 +157,8 @@
     ],
     "xls": [],
     "show": [
-     "Tactician",
-     "Trimmer"
+     "Trimmer",
+     "Tactician"
     ]
    }
   ],
@@ -182,8 +180,8 @@
     ],
     "xls": [],
     "show": [
-     "Mid-Bow",
-     "Grinder"
+     "Grinder",
+     "Mid-Bow"
     ]
    },
    {
@@ -198,8 +196,8 @@
     ],
     "xls": [],
     "show": [
-     "Pit",
-     "Floater"
+     "Floater",
+     "Pit"
     ]
    }
   ],
@@ -221,8 +219,8 @@
     ],
     "xls": [],
     "show": [
-     "Main Trimmer",
-     "Bow"
+     "Bow",
+     "Main Trimmer"
     ]
    },
    {
@@ -237,8 +235,8 @@
     ],
     "xls": [],
     "show": [
-     "Grinder",
-     "Mid-Bow"
+     "Mid-Bow",
+     "Grinder"
     ]
    },
    {
@@ -253,8 +251,8 @@
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Pit"
+     "Pit",
+     "Helm"
     ]
    },
    {
@@ -269,8 +267,8 @@
     ],
     "xls": [],
     "show": [
-     "Bow",
-     "Grinder"
+     "Grinder",
+     "Bow"
     ]
    },
    {
@@ -285,8 +283,8 @@
     ],
     "xls": [],
     "show": [
-     "Mid-Bow",
-     "Trimmer"
+     "Trimmer",
+     "Mid-Bow"
     ]
    },
    {
@@ -315,8 +313,8 @@
     ],
     "xls": [],
     "show": [
-     "Pit",
-     "Floater"
+     "Floater",
+     "Pit"
     ]
    }
   ],
@@ -341,8 +339,8 @@
     ],
     "xls": [],
     "show": [
-     "Mid-Bow",
-     "Pit"
+     "Pit",
+     "Mid-Bow"
     ]
    }
   ],
@@ -484,8 +482,8 @@
     ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Floater"
+     "Floater",
+     "Trimmer"
     ]
    }
   ],
@@ -519,8 +517,8 @@
     ],
     "xls": [],
     "show": [
-     "Bow",
-     "Tactician"
+     "Tactician",
+     "Bow"
     ]
    },
    {
@@ -535,8 +533,8 @@
     ],
     "xls": [],
     "show": [
-     "Main Trimmer",
-     "Pit"
+     "Pit",
+     "Main Trimmer"
     ]
    },
    {
@@ -551,8 +549,8 @@
     ],
     "xls": [],
     "show": [
-     "Tactician",
-     "Main Trimmer"
+     "Main Trimmer",
+     "Tactician"
     ]
    },
    {
@@ -567,8 +565,8 @@
     ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Helm"
+     "Helm",
+     "Trimmer"
     ]
    },
    {
@@ -626,8 +624,8 @@
     ],
     "xls": [],
     "show": [
-     "Pit",
-     "Bow"
+     "Bow",
+     "Pit"
     ]
    },
    {
@@ -642,8 +640,8 @@
     ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Grinder"
+     "Grinder",
+     "Trimmer"
     ]
    },
    {
@@ -658,8 +656,8 @@
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Pit"
+     "Pit",
+     "Helm"
     ]
    },
    {
@@ -674,8 +672,8 @@
     ],
     "xls": [],
     "show": [
-     "Tactician",
-     "Helm"
+     "Helm",
+     "Tactician"
     ]
    },
    {
@@ -690,8 +688,8 @@
     ],
     "xls": [],
     "show": [
-     "Bow",
-     "Trimmer"
+     "Trimmer",
+     "Bow"
     ]
    },
    {
@@ -706,8 +704,8 @@
     ],
     "xls": [],
     "show": [
-     "Grinder",
-     "Floater"
+     "Floater",
+     "Grinder"
     ]
    }
   ],
@@ -731,8 +729,8 @@
     ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Grinder"
+     "Grinder",
+     "Trimmer"
     ]
    },
    {
@@ -747,8 +745,8 @@
     ],
     "xls": [],
     "show": [
-     "Grinder",
-     "Trimmer"
+     "Trimmer",
+     "Grinder"
     ]
    }
   ],
@@ -882,8 +880,8 @@
     ],
     "xls": [],
     "show": [
-     "Helm",
-     "Tactician"
+     "Tactician",
+     "Helm"
     ]
    }
   ],
@@ -969,22 +967,52 @@
  "NZL": {
   "removed": [],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Oliver Lloyd",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   }
+  ],
   "multi": []
  },
  "SUI": {
-  "removed": [],
+  "removed": [
+   "Nils Frei",
+   "Nils Theuninck",
+   "Florian Trüb",
+   "Mathieu Ravussin",
+   "Maxime Bachelin",
+   "Justine Mettraux",
+   "Maja Siegenthaler",
+   "Lukas Gerig",
+   "Sophie Moosegard",
+   "Marc Monnin"
+  ],
   "added": [],
   "conf": [],
   "multi": []
  },
  "POL": {
-  "removed": [],
+  "removed": [
+   "Slawosz Uznanski"
+  ],
   "added": [],
   "conf": [
    {
     "name": "Mateusz Kusznierewicz",
-    "rio": null,
+    "rio": 10,
     "rioPos": null,
     "chart": [
      "Helm"
@@ -999,44 +1027,130 @@
     ]
    },
    {
-    "name": "Wiktoria Gołebiowska",
-    "rio": null,
-    "rioPos": null,
+    "name": "Dominik Janowczyk",
+    "rio": 3,
+    "rioPos": "Pit",
     "chart": [
-     "Floater"
+     "Mid-Bow"
     ],
     "site": [
-     "Tactician"
+     "Mid-Bow"
     ],
     "xls": [],
     "show": [
-     "Floater",
-     "Tactician"
+     "Mid-Bow",
+     "Pit"
+    ]
+   },
+   {
+    "name": "Tymoteusz Bendyk",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
     ]
    }
   ],
   "multi": []
  },
  "BRA": {
-  "removed": [],
+  "removed": [
+   "Matos Ubiratan",
+   "Marco Grael",
+   "Percilio Gilcimar",
+   "Pedro Trouche",
+   "Gabriel Silva",
+   "Henrique Gomes",
+   "Gabriel Kieling",
+   "CATHERINA GLACHESTER",
+   "Samuel Albrecht",
+   "Isaque Soares"
+  ],
   "added": [],
   "conf": [],
   "multi": []
  },
  "CAN": {
-  "removed": [],
+  "removed": [
+   "Jack Porter",
+   "Alexander Heinzemann",
+   "Julian Hill",
+   "Tuskar Lordly",
+   "Jack Gogan",
+   "Ansel Koehn",
+   "Grace Poole",
+   "Ross Jespersen",
+   "Savannah Taylor",
+   "Henry Simms"
+  ],
   "added": [],
   "conf": [],
   "multi": []
  },
  "SWE": {
-  "removed": [],
+  "removed": [
+   "Hanna Jonsson",
+   "Anton Dahlberg",
+   "Ludvig Lindqvist",
+   "Wilhelm Reischman",
+   "Ida Svensson"
+  ],
   "added": [],
   "conf": [
    {
+    "name": "Emil Järudd",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Emil Wolfgang",
+    "rio": 5,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Main Trimmer"
+    ]
+   },
+   {
+    "name": "Erik Norlén",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Helm"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Helm"
+    ]
+   },
+   {
     "name": "Jesper Stålheim",
-    "rio": null,
-    "rioPos": null,
+    "rio": 7,
+    "rioPos": "Main Trimmer",
     "chart": [
      "Trimmer"
     ],
@@ -1045,14 +1159,15 @@
     ],
     "xls": [],
     "show": [
+     "Main Trimmer",
      "Trimmer",
      "Tactician"
     ]
    },
    {
     "name": "Emil Forsgren",
-    "rio": null,
-    "rioPos": null,
+    "rio": 1,
+    "rioPos": "Bow",
     "chart": [
      "Bow",
      "Trimmer"
@@ -1065,19 +1180,67 @@
      "Bow",
      "Trimmer"
     ]
+   },
+   {
+    "name": "Ida Elfving",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Mid-Bow"
+    ]
    }
   ],
   "multi": []
  },
  "ARG": {
-  "removed": [],
+  "removed": [
+   "Anastacia Bok",
+   "Maciel Cichetti",
+   "Mateo Majdalani",
+   "Diego Garay",
+   "Cruz González Smith"
+  ],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Mariano Caputo",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Bow"
+    ]
+   }
+  ],
   "multi": []
  },
  "FRA": {
   "removed": [],
-  "added": [],
+  "added": [
+   [
+    "Philippe Michel",
+    [
+     "rio"
+    ],
+    25,
+    []
+   ]
+  ],
   "conf": [],
   "multi": []
  },
