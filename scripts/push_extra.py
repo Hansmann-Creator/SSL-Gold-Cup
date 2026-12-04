@@ -67,10 +67,29 @@ def remind(app, key_, dry):
     import build_extras as B
     st = load_state(); sent = set(st.get("rem", []))
     now = datetime.datetime.now(datetime.timezone.utc)
+    # 4 Dec: the reminder follows the race office's current start time (timing.json 'plan', set in Georacing) instead of the
+    # schedule – a postponed race (C3 12:00 → 13:30) must not ping at 11:45, and a race that has started gets none.
+    try:
+        TR = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "timing.json"))).get("races", {})
+    except Exception:
+        TR = {}
     for x in B.SCH:
         at = datetime.datetime.fromisoformat(f"{x['d']}T{x['t']}:00-03:00")
+        k0 = f"{x['rid']}|{x['g']}|{x['n']}"
+        g = TR.get(k0) or {}
+        if g.get("s") or g.get("f"):
+            continue
+        try:
+            pl = datetime.datetime.fromisoformat(g["plan"].replace("Z", "+00:00")) if g.get("plan") else None
+        except Exception:
+            pl = None
+        # plan counts only for this day (race keys repeat when a race moves to another day)
+        if pl and pl.astimezone(datetime.timezone(datetime.timedelta(hours=-3))).date().isoformat() == x["d"] and abs((pl - at).total_seconds()) < 6 * 3600:
+            at = max(at, pl)
+        elif x.get("ap"):
+            continue  # 'after prior race' slot without a fresh start time: no reliable minute for a 15-min reminder
         mins = (at - now).total_seconds() / 60
-        k = f"{x['rid']}|{x['g']}|{x['n']}"
+        k = f"{x['d']}|{k0}"
         if not (12 <= mins <= 16) or k in sent:
             continue
         teams = [t for t in B.teams_of(x["rid"], x["g"]) if re.fullmatch(r"[A-Z]{3}", t)]
@@ -80,8 +99,8 @@ def remind(app, key_, dry):
             lv = APPL.get(L, L)
             grp, rc = W[L][0], W[L][1]
             head = f"⏱ {T[L][0]}"
-            body = f"{RN[L][x['rid']]} · {grp} {x['g']} · {rc} {x['n']} · {x['t']}\n{'  '.join(teams)}"
-            payload = {**common(app, f"{SITE}#race-{x['rid']}-{x['g']}-{x['n']}", f"rem-{k}", 1200),
+            body = f"{RN[L][x['rid']]} · {grp} {x['g']} · {rc} {x['n']} · {at.astimezone(datetime.timezone(datetime.timedelta(hours=-3))).strftime('%H:%M')}\n{'  '.join(teams)}"
+            payload = {**common(app, f"{SITE}#race-{x['rid']}-{x['g']}-{x['n']}", f"rem-{k0}", 1200),
                        "filters": audience(["team_" + t for t in teams], lv, extra=[{"field": "tag", "key": "rem", "relation": "exists"}]),
                        "headings": {"en": head}, "contents": {"en": body}}
             if dry: print(json.dumps(payload["headings"]), body); break
