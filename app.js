@@ -4745,7 +4745,7 @@ function estDay(){const n=nowMs();if(ESTC&&ESTC.D===D&&ESTC.F===FLG&&ESTC.T===TI
     if(gf||raceDone(x)||o.s=="done"){end=gf||(o.doneAt&&n-o.doneAt<3*36e5?o.doneAt:0)||(gs?gs+RDUR:0);endB=gf||(gs?gs+DMIN:0)||end;pdone=!!end;continue}
     const f=FLG&&FLG.races&&FLG.races[k],nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;let st,sb;
     const plan=gp&&Math.abs(gp-t)<6*36e5?gp:(x.ap&&end?0:t);
-    if(gs||(o.s=="racing"&&(!end||pdone&&(o.since||0)>=end-60e3)&&n>=Math.max(plan,nb)-60e3)){st=gs||o.since||Math.max(plan,nb);end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
+    if(gs){st=gs;end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
     /* the race office sets the next start in Georacing once the prior race is over (27 Nov: C2 set to 12:15, started 12:15:08):
        then that time wins over the learned changeover (27 Nov B2: set 16:37 after A2 finished 16:09, i.e. 27 min, shorter than any changeover seen before); only a start less than 10 min after the finish is ignored */
     else if(pdone&&gp&&end&&gp>=end+10*60e3&&Math.abs(gp-t)<6*36e5){st=sb=Math.max(gp,nb,n>=gp?n+3*60e3:0);end=st+RDUR;endB=sb+DMIN;if(gp-t>5*60e3)SURE[k]=1}
@@ -4778,7 +4778,8 @@ function prevRace(x){return SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(
 /* 2 Dec: all groups sail the same four boats one after the other – a race cannot be on the water while the race before it is not finished (B1's Georacing feed said 'racing' during A1) */
 function prevEnd(x){const p=prevRace(x);if(!p)return 0;const g=timOf(p),o=RST[raceKey(p)]||{};if(g.f)return Date.parse(g.f);if(o.doneAt)return o.doneAt;if(raceDone(p))return g.s?Date.parse(g.s)+30*60e3:1;return Infinity}
 /* the live status counts only if it turned to 'racing' after the race before had finished (a feed that already said 'racing' during the prior race is pre-start / test noise) */
-function rsRacing(x){const o=RST[raceKey(x)];return !!(o&&o.s=="racing"&&!dayOver(x.d)&&rsGo(x)&&(o.since||0)>=prevEnd(x)-60e3)}
+/* 4 Dec: Georacing's feed said 'racing' for C3 while the race was postponed (operator moved its plan 12:05 → 13:30). Fix: see below */
+function rsRacing(x){const o=RST[raceKey(x)];if(!(o&&o.s=="racing"&&x.d==today()&&!dayOver(x.d)&&rsGo(x)&&(o.since||0)>=prevEnd(x)-60e3))return false;/* the browser feed's 'racing' is only a guess (boats get race codes in the pre-start, during postponements too): it counts once Georacing has the actual start split (timing.json s, validated against the operator plan by timing.py) */return !!timOf(x).s}
 /* started? -> {go, t}: t = actual start (or the expected one while not started) */
 function lvStart(x){const g=timOf(x),n=nowMs();if(g.s&&Date.parse(g.s)<=n)return{go:1,t:Date.parse(g.s)};const r=startRef(x);if(rsRacing(x))return{go:1,t:r<=n?r:((RST[raceKey(x)]||{}).since||n)};return{go:0,t:r}}
 /* how often to ask Georacing: every 5 s around the start (gun ±4 min) and while a race is on the water, else every 30 s */
