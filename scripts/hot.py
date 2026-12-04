@@ -24,3 +24,19 @@ for k, o in (T.get("races") or {}).items():
     if not f and s + dur - datetime.timedelta(minutes=8) <= now <= s + dur + datetime.timedelta(minutes=60): hot = True
     if f and now - f <= datetime.timedelta(minutes=30): hot = True
 print("hot" if hot else "cold")
+
+# 4 Dec: race starts reached the app only after the Pages deploy (D3 started 15:10, the app showed it ~15:16).
+# The results loop pulls the live job's commits every 30 s and runs this script every minute (every 5 s when hot):
+# when timing.json changed since the last publish, send it over the signed real-time channel (rt_pub.py, needs RT_SEED).
+try:
+    import hashlib, subprocess, sys
+    if os.environ.get("RT_SEED"):
+        h = hashlib.sha256(open(os.path.join(R, "timing.json"), "rb").read()).hexdigest()
+        st = "/tmp/rt_timing.sha"
+        if (open(st).read() if os.path.exists(st) else "") != h:
+            r = subprocess.run([sys.executable, os.path.join(os.path.dirname(__file__), "rt_pub.py"), "timing.json"],
+                               stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=8, text=True)
+            if "published" in (r.stdout or ""): open(st, "w").write(h)
+            sys.stderr.write((r.stdout or "").strip() + "\n")
+except Exception as e:
+    import sys; sys.stderr.write(f"rt timing: {e}\n")

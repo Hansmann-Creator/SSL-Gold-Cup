@@ -34,6 +34,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       ONESIGNAL_REST_KEY: ${{ secrets.ONESIGNAL_REST_KEY }}
+      RT_SEED: ${{ secrets.RT_SEED }}
     steps:
       - uses: actions/checkout@v4
       - name: Race day in Rio / inside the live window?
@@ -52,7 +53,7 @@ jobs:
       - name: Check every minute
         if: steps.day.outputs.run == 'true'
         run: |
-          pip install -q beautifulsoup4 python-docx pillow
+          pip install -q beautifulsoup4 python-docx pillow cryptography
           sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true
           git config user.name "results-bot"; git config user.email "results-bot@users.noreply.github.com"
           START=$(date +%s)
@@ -79,7 +80,7 @@ jobs:
             fi
             # race timing learned from Georacing (actual starts/finishes, operator start times), every minute
             if true; then
-              if timeout 90 python scripts/timing.py | grep -q '^changed'; then git add timing.json; git commit -qm "timing $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
+              if timeout 90 python scripts/timing.py | grep -q '^changed'; then { [ -n "$RT_SEED" ] && timeout 15 python scripts/rt_pub.py timing.json || true; }; git add timing.json; git commit -qm "timing $(date -u +%H:%M)" && { git push -q origin main && gh workflow run deploy.yml --ref main || git reset -q --hard origin/main; }; fi
             fi
             # race ticker (mark roundings, lead changes, finish, Georacing race stats → tk/*.json), every minute
             if true; then
