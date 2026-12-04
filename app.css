@@ -3522,3 +3522,11 @@ html.ytmon .pg .tb{padding-bottom:calc(var(--ytmh,220px) + 40px)}
 .ytm .yts.off{background:rgba(225,37,27,.85)}
 .ytm .ytlv{margin-inline-end:2px}
 .ytm.idle .ytbar{pointer-events:none;cursor:default}
+
+/* live table (4 Dec) */
+#rlt:empty{display:none}
+.ltb table tr.ltcut td{border-bottom:2px dashed color-mix(in srgb,var(--gold,#f5b301) 70%,transparent)}
+.ltb .ltmv{font-size:10.5px;font-weight:800;margin-inline-start:6px;white-space:nowrap}
+.ltb .ltmv.up{color:#3fbf6f}.ltb .ltmv.dn{color:#e25b5b}
+.ltb td.r{font-weight:700;opacity:.85}
+.ltb .ltn{display:flex;align-items:center;gap:6px;font-size:11.5px;opacity:.75;margin:6px 10px 8px}

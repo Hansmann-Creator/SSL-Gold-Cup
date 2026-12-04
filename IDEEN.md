@@ -114,6 +114,7 @@ Stand: 02.12.2026 (Rio) · App-Version 2.32
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 
 ## D. Neue Funktionen
+- ERLEDIGT (2.34, 4.12.) – Live-Tabelle auf der Rennseite über „Gruppe bisher“: Gruppe, wie sie stünde, wenn das laufende Rennen in der aktuellen Reihenfolge endet (Hansi 4.12.).
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
 - **D2 [ENTWURF]** Formanzeige (letzte 5 Platzierungen als Punkte). Entwürfe im selben Canvas. Teilweise schon da: Lauf-Kacheln im Seglerkopf (2.26). (30.11.)
 - **D3 [OFFEN]** „Mein Tag“: Auf Home nur die Rennen der Favoriten, mit Erinnerung vor dem Start.
