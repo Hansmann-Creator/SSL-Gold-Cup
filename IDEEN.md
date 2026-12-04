@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 02.12.2026 (Rio) · App-Version 2.32
+Stand: 04.12.2026 (Rio) · App-Version 2.34
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -114,7 +114,6 @@ Stand: 02.12.2026 (Rio) · App-Version 2.32
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 
 ## D. Neue Funktionen
-- ERLEDIGT (2.34, 4.12.) – Live-Tabelle auf der Rennseite über „Gruppe bisher“: Gruppe, wie sie stünde, wenn das laufende Rennen in der aktuellen Reihenfolge endet (Hansi 4.12.).
 - **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
 - **D2 [ENTWURF]** Formanzeige (letzte 5 Platzierungen als Punkte). Entwürfe im selben Canvas. Teilweise schon da: Lauf-Kacheln im Seglerkopf (2.26). (30.11.)
 - **D3 [OFFEN]** „Mein Tag“: Auf Home nur die Rennen der Favoriten, mit Erinnerung vor dem Start.
@@ -136,6 +135,7 @@ Stand: 02.12.2026 (Rio) · App-Version 2.32
 - **D19 [ERLEDIGT 2.26/2.27]** Merch-Store (Variante A „Store-Front“): Banner-Karussell mit wechselnden Trikot-Ansichten, Kategorien, Reihen, COBI-Banner, Teams-Raster; Bilder vergrößern mit Pinch-Zoom; Suche hinter der Lupe.
 - **D20 [ERLEDIGT 2.25]** Offizielle Teamseiten-Daten: Emblem, Trikot mit Nummer, mögliche Teampositionen auf der SSL47 (interaktiv, Pinch-Zoom).
 - **D21 [ERLEDIGT 2.25]** Offizielle Rennartikel: Fotos, Zusammenfassung, Schlüsselmomente, Zitat, Artikel im App-Reader.
+- **D23 [ERLEDIGT 2.34]** Live-Tabelle auf der Rennseite über „Gruppe bisher“: Gruppe, wie sie stünde, wenn das laufende Rennen in der aktuellen Reihenfolge endet (Live-Leaderboard bzw. letzte Tonne; Strafen nicht eingerechnet). (Hansi 4.12.)
 
 ## E. Daten und Automatik
 - **E1 [ERLEDIGT]** Tägliches Update von Seglern und Teams (`daily.yml` nachts 03:07 Rio, Plausibilitätsprüfung, `overrides.json` hat Vorrang, Protokoll in `updates.json`, Auffälligkeiten als GitHub-Issue).
