@@ -1,6 +1,60 @@
 {
  "days": [
   {
+   "d": "2026-12-04",
+   "r": "r8",
+   "it": [
+    {
+     "c": "SWE",
+     "no": "8",
+     "n": "Oscar Andersson",
+     "k": "r8|C|3",
+     "h": {
+      "en": "Vikings' first win, wire to wire",
+      "de": "Erster Wikinger-Sieg, Start bis Ziel",
+      "fr": "Première victoire viking, de bout en bout",
+      "es": "Primera victoria vikinga, de punta a punta",
+      "pt": "Primeira vitória viking, de ponta a ponta",
+      "it": "Prima vittoria vichinga, sempre in testa",
+      "zh": "维京人首胜，全程领先",
+      "ar": "أول فوز للفايكنغ من البداية للنهاية",
+      "hi": "वाइकिंग्स की पहली जीत, शुरू से अंत तक",
+      "bn": "ভাইকিংসের প্রথম জয়, শুরু থেকে শেষ",
+      "ur": "وائکنگز کی پہلی جیت، شروع سے آخر تک",
+      "id": "Kemenangan pertama Viking, start–finis",
+      "ms": "Kemenangan pertama Viking, mula hingga tamat",
+      "ja": "ヴァイキングス初勝利、完全リード",
+      "th": "ชัยแรกของไวกิ้ง นำตลอดทาง",
+      "hu": "Első viking győzelem, rajttól célig",
+      "cs": "První vikinské vítězství, start–cíl",
+      "uk": "Перша перемога вікінгів, від старту до фінішу",
+      "pl": "Pierwsze zwycięstwo Wikingów, start–meta"
+     },
+     "w": {
+      "en": "Captain and helm Oscar Andersson's Sweden won the start of Group C Race 3, left Hungary in dirty air and forced Lithuania to tack away. The Vikings led at every mark and won by 28 seconds – their first win in the group.",
+      "de": "Schweden mit Kapitän und Steuermann Oscar Andersson gewann den Start von Rennen 3 der Gruppe C, ließ Ungarn im schlechten Wind zurück und zwang Litauen zur Wende. Die Wikinger führten an jeder Tonne und siegten mit 28 Sekunden Vorsprung – ihr erster Sieg in der Gruppe.",
+      "fr": "La Suède du capitaine et barreur Oscar Andersson a remporté le départ de la course 3 du groupe C, laissé la Hongrie dans son air sale et forcé la Lituanie à virer. Les Vikings ont mené à chaque marque et gagné avec 28 secondes d'avance – leur première victoire dans le groupe.",
+      "es": "La Suecia del capitán y timonel Oscar Andersson ganó la salida de la regata 3 del grupo C, dejó a Hungría en su aire sucio y obligó a Lituania a virar. Los Vikingos lideraron en cada baliza y ganaron por 28 segundos: su primera victoria en el grupo.",
+      "pt": "A Suécia do capitão e timoneiro Oscar Andersson venceu a largada da regata 3 do grupo C, deixou a Hungria no vento sujo e forçou a Lituânia a cambar. Os Vikings lideraram em todas as boias e venceram por 28 segundos – a primeira vitória no grupo.",
+      "it": "La Svezia del capitano e timoniere Oscar Andersson ha vinto la partenza della regata 3 del gruppo C, ha lasciato l'Ungheria nell'aria sporca e costretto la Lituania a virare. I Vichinghi sono stati in testa a ogni boa e hanno vinto con 28 secondi di vantaggio – la loro prima vittoria nel gruppo.",
+      "zh": "由队长兼舵手奥斯卡·安德松带领的瑞典队赢得C组第3轮起航，让匈牙利陷入乱流，并逼立陶宛转向。维京人在每个浮标都领先，以28秒优势获胜——这是他们在小组中的首胜。",
+      "ar": "فازت السويد بقيادة القائد ومدير الدفة أوسكار أندرسون بانطلاقة السباق 3 في المجموعة C، وتركت المجر في الرياح المضطربة وأجبرت ليتوانيا على تغيير الاتجاه. تصدّر الفايكنغ عند كل علامة وفازوا بفارق 28 ثانية – أول فوز لهم في المجموعة.",
+      "hi": "कप्तान और हेल्म ऑस्कर एंडरसन की स्वीडन टीम ने ग्रुप C रेस 3 का स्टार्ट जीता, हंगरी को खराब हवा में छोड़ा और लिथुआनिया को टैक करने पर मजबूर किया। वाइकिंग्स हर मार्क पर आगे रहे और 28 सेकंड से जीते – ग्रुप में उनकी पहली जीत।",
+      "bn": "অধিনায়ক ও হেলম অস্কার অ্যান্ডারসনের সুইডেন গ্রুপ C রেস ৩-এর স্টার্ট জেতে, হাঙ্গেরিকে নোংরা বাতাসে ফেলে এবং লিথুয়ানিয়াকে ট্যাক করতে বাধ্য করে। ভাইকিংস প্রতিটি মার্কে এগিয়ে থেকে ২৮ সেকেন্ডে জেতে – গ্রুপে তাদের প্রথম জয়।",
+      "ur": "کپتان اور ہیلم آسکر اینڈرسن کی سویڈن ٹیم نے گروپ C ریس 3 کا اسٹارٹ جیتا، ہنگری کو خراب ہوا میں چھوڑا اور لتھوانیا کو ٹیک کرنے پر مجبور کیا۔ وائکنگز ہر مارک پر آگے رہے اور 28 سیکنڈ سے جیتے – گروپ میں ان کی پہلی جیت۔",
+      "id": "Swedia dengan kapten sekaligus juru mudi Oscar Andersson memenangi start Race 3 Grup C, meninggalkan Hungaria di angin kotor dan memaksa Lituania berganti haluan. Viking memimpin di setiap pelampung dan menang dengan selisih 28 detik – kemenangan pertama mereka di grup.",
+      "ms": "Sweden dengan kapten merangkap jurumudi Oscar Andersson memenangi permulaan Perlumbaan 3 Kumpulan C, meninggalkan Hungary dalam angin kotor dan memaksa Lithuania menukar haluan. Viking mendahului di setiap boya dan menang dengan 28 saat – kemenangan pertama mereka dalam kumpulan.",
+      "ja": "キャプテン兼ヘルムのオスカー・アンデションが率いるスウェーデンは、グループC第3レースのスタートを制し、ハンガリーを乱れた風に残し、リトアニアにタックを強いた。ヴァイキングスは全マークで首位を守り、28秒差で勝利。グループ初勝利だ。",
+      "th": "สวีเดนของกัปตันและนายท้ายออสการ์ แอนเดอร์สสัน ชนะการออกตัวในเรซ 3 กลุ่ม C ทิ้งฮังการีไว้ในลมเสียและบีบให้ลิทัวเนียต้องหักหัวเรือ ไวกิ้งนำทุกทุ่นและชนะห่าง 28 วินาที – ชัยชนะแรกในกลุ่ม",
+      "hu": "Az Oscar Andersson csapatkapitány-kormányos vezette Svédország megnyerte a C csoport 3. futamának rajtját, Magyarországot rossz szélben hagyta, Litvániát pedig fordulásra kényszerítette. A vikingek minden bójánál vezettek és 28 másodperccel nyertek – ez az első győzelmük a csoportban.",
+      "cs": "Švédsko s kapitánem a kormidelníkem Oscarem Anderssonem vyhrálo start 3. rozjížďky skupiny C, nechalo Maďarsko ve špinavém větru a donutilo Litvu k obratu. Vikingové vedli na každé bóji a vyhráli o 28 sekund – první vítězství ve skupině.",
+      "uk": "Швеція капітана й стернового Оскара Андерссона виграла старт 3-ї гонки групи C, залишила Угорщину в «брудному» вітрі й змусила Литву зробити поворот. Вікінги лідирували на кожному знаку й перемогли з перевагою 28 секунд – це їхня перша перемога в групі.",
+      "pl": "Szwecja kapitana i sternika Oscara Anderssona wygrała start 3. wyścigu grupy C, zostawiła Węgry w brudnym wietrze i zmusiła Litwę do zwrotu. Wikingowie prowadzili na każdym znaku i wygrali o 28 sekund – to ich pierwsze zwycięstwo w grupie."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-03",
    "r": "r8",
    "it": [
