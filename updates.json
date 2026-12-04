@@ -1,5 +1,53 @@
 [
 {
+"d": "2026-12-04",
+"roster": {
+"added": {},
+"removed": {
+"POR": [
+"Mariana Lobato",
+"Pedro Costa",
+"Beatriz Domingos",
+"Diogo Costa",
+"Serpa Vasco"
+],
+"POL": [
+"Slawosz Uznanski"
+],
+"ARG": [
+"Anastacia Bok",
+"Maciel Cichetti",
+"Mateo Majdalani",
+"Diego Garay",
+"Cruz González Smith"
+]
+}
+},
+"profiles": {
+"before": 458,
+"after": 461,
+"newBios": 0
+},
+"issues": [
+"UKR: squad would shrink from 18 to 11 – kept as before",
+"COL: squad would shrink from 17 to 10 – kept as before",
+"MAS: squad would shrink from 22 to 11 – kept as before",
+"URU: squad would shrink from 27 to 13 – kept as before",
+"ECU: squad would shrink from 19 to 12 – kept as before",
+"RSA: squad would shrink from 16 to 10 – kept as before",
+"CZE: squad would shrink from 15 to 10 – kept as before",
+"SUI: squad would shrink from 21 to 11 – kept as before",
+"BRA: squad would shrink from 24 to 14 – kept as before",
+"CAN: squad would shrink from 21 to 11 – kept as before",
+"SWE: squad would shrink from 16 to 11 – kept as before"
+],
+"notes": [
+"Line-up applied: HUN: Zsófia Deák ['Tactician'] -> Floater; HUN: Marcell Goszleth #9 -> #5; HUN: Elizabet Virág Tóth ['Pit'] -> Floater; HUN: Aron Nemeth ['Helm'] -> Bow; HUN: Zsombor Berecz #10 -> #1; THA: Navee Thumpsuntorn ['Main Trimmer'] -> Helm; THA: Kan Kachachuen [] -> Floater; THA: Chusit Punjamala ['Grinder'] -> Main Trimmer; THA: Alex Frefel ['Mid-Bow'] -> Bow; POR: Maria Pereira [] -> Floater; POR: Paulo Manso ['Mid-Bow'] -> Tactician; POR: Pedro Andrade [] -> Main Trimmer; NZL: Megan Thomson ['Mid-Bow'] -> Trimmer; FRA: Julia D'AMODIO ['Mid-Bow'] -> Floater; LTU: Rokas Milevičius [] -> Tactician; ARG: Lucia Falasca ['Mid-Bow'] -> Floater",
+"Removed (missing two days): POR: Mariana Lobato, Pedro Costa, Beatriz Domingos, Diogo Costa, Serpa Vasco; POL: Slawosz Uznanski; ARG: Anastacia Bok, Maciel Cichetti, Mateo Majdalani, Diego Garay, Cruz González Smith",
+"Profiles: 461 sailors matched, 4 new, 0 bios new or changed"
+]
+},
+{
 "d": "2026-12-03",
 "roster": {
 "added": {

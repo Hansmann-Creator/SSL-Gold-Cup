@@ -95,22 +95,13 @@
   "multi": []
  },
  "LTU": {
-  "removed": [
-   "Gintarè Scheidt",
-   "Simonas Jeršovas",
-   "Emilis Valentinaitis"
-  ],
+  "removed": [],
   "added": [],
   "conf": [],
   "multi": []
  },
  "TAH": {
-  "removed": [
-   "Manoarii PLICHART",
-   "Vaimiti RIGAL",
-   "Maireraurea TETOHU",
-   "Swann HIRLEMANN"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -321,10 +312,7 @@
   "multi": []
  },
  "EST": {
-  "removed": [
-   "Karl Kolk",
-   "Peter Saraskin"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -496,12 +484,7 @@
   "multi": []
  },
  "HUN": {
-  "removed": [
-   "Domonkos Németh",
-   "Lilik Ákos",
-   "Varjas Sándor",
-   "Huder Lél"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -712,9 +695,7 @@
   "multi": []
  },
  "CHI": {
-  "removed": [
-   "Paula Herman"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -782,10 +763,7 @@
   "multi": []
  },
  "THA": {
-  "removed": [
-   "Anusorn Ngamrit",
-   "Sophia Montgomery"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -894,13 +872,7 @@
   "multi": []
  },
  "PER": {
-  "removed": [
-   "Maria Gracia Vegas",
-   "Renzo Sanguineti",
-   "Florencia Chiarella",
-   "Jean Paul de Trazegnies",
-   "Ismael Muelle"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -1106,31 +1078,19 @@
   "added": [],
   "conf": [
    {
-    "name": "Emil Järudd",
-    "rio": 9,
-    "rioPos": "Tactician",
-    "chart": [
-     "Mid-Bow"
-    ],
-    "site": [],
-    "xls": [],
-    "show": [
-     "Tactician",
-     "Mid-Bow"
-    ]
-   },
-   {
     "name": "Emil Wolfgang",
     "rio": 5,
     "rioPos": "Trimmer",
     "chart": [
      "Main Trimmer"
     ],
-    "site": [],
+    "site": [
+     "Main Trimmer"
+    ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Main Trimmer"
+     "Main Trimmer",
+     "Trimmer"
     ]
    },
    {
@@ -1140,11 +1100,13 @@
     "chart": [
      "Helm"
     ],
-    "site": [],
+    "site": [
+     "Helm"
+    ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Helm"
+     "Helm",
+     "Trimmer"
     ]
    },
    {
@@ -1196,6 +1158,20 @@
      "Floater",
      "Mid-Bow"
     ]
+   },
+   {
+    "name": "Emil Järudd",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Mid-Bow"
+    ]
    }
   ],
   "multi": []
@@ -1231,16 +1207,7 @@
  },
  "FRA": {
   "removed": [],
-  "added": [
-   [
-    "Philippe Michel",
-    [
-     "rio"
-    ],
-    25,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [],
   "multi": []
  },
