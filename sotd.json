@@ -1,6 +1,108 @@
 {
  "days": [
   {
+   "d": "2026-12-05",
+   "r": "r8",
+   "it": [
+    {
+     "c": "MAS",
+     "no": "10",
+     "n": "Khairulnizam Mohd Afendy",
+     "k": "r8|B|4",
+     "h": {
+      "en": "Afendy's Monsoon win Group B",
+      "de": "Afendys Monsoon gewinnt Gruppe B",
+      "fr": "La Mousson d'Afendy gagne le groupe B",
+      "es": "El Monzón de Afendy gana el Grupo B",
+      "pt": "Monção de Afendy vence o Grupo B",
+      "it": "Il Monsone di Afendy vince il Gruppo B",
+      "zh": "阿芬迪的季风队拿下B组第一",
+      "ar": "مونسون أفندي يتصدر المجموعة B",
+      "hi": "अफ़ेंडी की मॉनसून ग्रुप B में अव्वल",
+      "bn": "আফেন্দির মনসুন গ্রুপ B-র শীর্ষে",
+      "ur": "آفندی کی مون سون گروپ B میں اول",
+      "id": "Monsoon Afendy juara Grup B",
+      "ms": "Monsoon Afendy juara Kumpulan B",
+      "ja": "アフェンディのモンスーン、B組首位",
+      "th": "มรสุมของอาเฟนดีครองแชมป์กลุ่ม B",
+      "hu": "Afendy Monszunja nyeri a B csoportot",
+      "cs": "Afendyho Monzun vyhrává skupinu B",
+      "uk": "«Мусон» Афенді виграє групу B",
+      "pl": "Monsun Afendy'ego wygrywa grupę B"
+     },
+     "w": {
+      "en": "Khairulnizam Mohd Afendy's Malaysia did not fall for a fake tack, stayed with Brazil and led at the first two marks. Second place in the double-points race made them Group B winners with 17 points.",
+      "de": "Khairulnizam Mohd Afendys Malaysia fiel auf eine Wende-Finte nicht herein, blieb an Brasilien dran und führte an den ersten beiden Tonnen. Platz zwei im Rennen mit doppelten Punkten machte das Team mit 17 Punkten zum Sieger der Gruppe B.",
+      "fr": "La Malaisie de Khairulnizam Mohd Afendy ne s'est pas laissé piéger par une feinte de virement, a collé au Brésil et menait aux deux premières marques. La 2e place dans la course à points doubles lui offre la victoire du groupe B avec 17 points.",
+      "es": "La Malasia de Khairulnizam Mohd Afendy no picó en una finta de virada, se pegó a Brasil y lideró en las dos primeras boyas. El segundo puesto en la regata de puntos dobles le dio el Grupo B con 17 puntos.",
+      "pt": "A Malásia de Khairulnizam Mohd Afendy não caiu numa finta de cambada, colou no Brasil e liderou nas duas primeiras boias. O segundo lugar na regata de pontos dobrados garantiu o Grupo B com 17 pontos.",
+      "it": "La Malesia di Khairulnizam Mohd Afendy non è cascata in una finta di virata, è rimasta sul Brasile e ha guidato alle prime due boe. Il secondo posto nella regata a punti doppi le vale il Gruppo B con 17 punti.",
+      "zh": "凯鲁尼扎姆·莫·阿芬迪率领的马来西亚没有上当于假换舷，紧盯巴西，在前两个标领先。双倍积分赛中获得第二，以17分拿下B组第一。",
+      "ar": "لم تنخدع ماليزيا بقيادة خير النظام محمد أفندي بمناورة انعطاف وهمية، فبقيت ملاصقة للبرازيل وتصدّرت عند أول علامتين. منحها المركز الثاني في سباق النقاط المضاعفة صدارة المجموعة B برصيد 17 نقطة.",
+      "hi": "खैरुलनिज़ाम मोहद अफ़ेंडी का मलेशिया नकली टैक के झांसे में नहीं आया, ब्राज़ील के साथ बना रहा और पहले दो मार्क पर आगे रहा। डबल पॉइंट्स रेस में दूसरे स्थान से टीम 17 अंकों के साथ ग्रुप B में शीर्ष पर रही।",
+      "bn": "খাইরুলনিজাম মোহদ আফেন্দির মালয়েশিয়া ভুয়া ট্যাকের ফাঁদে পা দেয়নি, ব্রাজিলের সঙ্গে লেগে থেকে প্রথম দুই মার্কে এগিয়ে ছিল। ডাবল পয়েন্টের রেসে দ্বিতীয় হয়ে ১৭ পয়েন্টে গ্রুপ B-র শীর্ষে।",
+      "ur": "خیر النظام محمد آفندی کا ملائیشیا نقلی ٹیک کے دھوکے میں نہیں آیا، برازیل کے ساتھ رہا اور پہلے دو مارکس پر آگے رہا۔ ڈبل پوائنٹس ریس میں دوسری پوزیشن سے ٹیم 17 پوائنٹس کے ساتھ گروپ B میں اول رہی۔",
+      "id": "Malaysia pimpinan Khairulnizam Mohd Afendy tidak terpancing tack tipuan, tetap menempel Brasil dan memimpin di dua marka pertama. Posisi kedua di balapan poin ganda membuat mereka juara Grup B dengan 17 poin.",
+      "ms": "Malaysia pimpinan Khairulnizam Mohd Afendy tidak terpedaya dengan tack tipu, terus mengekori Brazil dan mendahului di dua tanda pertama. Tempat kedua dalam perlumbaan mata berganda menjadikan mereka juara Kumpulan B dengan 17 mata.",
+      "ja": "カイルルニザム・モハド・アフェンディのマレーシアはフェイクタックに乗らずブラジルをマークし、最初の2マークを首位で回航。ダブルポイントレースの2位で、17ポイントのB組首位を決めた。",
+      "th": "มาเลเซียของไครุลนิซัม โมฮัด อาเฟนดี ไม่หลงกลแท็กหลอก ประกบบราซิลและนำที่สองทุ่นแรก อันดับสองในเรซแต้มสองเท่าทำให้คว้าแชมป์กลุ่ม B ด้วย 17 แต้ม",
+      "hu": "Khairulnizam Mohd Afendy Malajziája nem dőlt be egy cselfordulónak, Brazíliára tapadt, és az első két bójánál vezetett. A dupla pontos futam második helyével 17 ponttal megnyerte a B csoportot.",
+      "cs": "Malajsie Khairulnizama Mohd Afendyho nenaletěla na fintu s obratem, držela se Brazílie a vedla na prvních dvou bójích. Druhé místo v rozjížďce za dvojnásobné body jí s 17 body přineslo vítězství ve skupině B.",
+      "uk": "Малайзія Хайрулнізама Мохд Афенді не повелася на фальшивий поворот, трималася Бразилії й лідирувала на перших двох знаках. Друге місце в гонці з подвійними очками дало команді перемогу в групі B із 17 очками.",
+      "pl": "Malezja Khairulnizama Mohd Afendy'ego nie dała się nabrać na zwód ze zwrotem, trzymała się Brazylii i prowadziła na dwóch pierwszych znakach. Drugie miejsce w wyścigu za podwójne punkty dało jej wygraną w grupie B z 17 punktami."
+     }
+    },
+    {
+     "c": "BRA",
+     "no": "10",
+     "n": "Robert Scheidt",
+     "k": "r8|B|4",
+     "h": {
+      "en": "Scheidt covers his way through",
+      "de": "Scheidt deckt sich ins Viertelfinale",
+      "fr": "Scheidt marque et se qualifie",
+      "es": "Scheidt marca y se clasifica",
+      "pt": "Scheidt marca e se classifica",
+      "it": "Scheidt marca e si qualifica",
+      "zh": "舍伊特盯防晋级",
+      "ar": "شايدت يراقب ويتأهل",
+      "hi": "शायड्ट ने कवर कर जगह पक्की की",
+      "bn": "কভার করে শাইডটের অগ্রগতি",
+      "ur": "شائیڈٹ نے کور کر کے جگہ بنائی",
+      "id": "Scheidt menjaga dan lolos",
+      "ms": "Scheidt mengawal dan mara",
+      "ja": "シャイト、カバーで突破",
+      "th": "ชายด์ประกบจนผ่านเข้ารอบ",
+      "hu": "Scheidt fedezve jut tovább",
+      "cs": "Scheidt kryje a postupuje",
+      "uk": "Шайдт накриває й проходить далі",
+      "pl": "Scheidt kryje i awansuje"
+     },
+     "w": {
+      "en": "In the decider Robert Scheidt's Brazil covered Mateusz Kusznierewicz's Poland move for move until Poland broke free too late. Third place was enough to send the home team into the quarter-finals.",
+      "de": "Im Entscheidungsrennen deckte Robert Scheidts Brasilien das Polen von Mateusz Kusznierewicz Zug um Zug, bis Polen sich zu spät befreite. Platz drei reichte dem Gastgeber fürs Viertelfinale.",
+      "fr": "Dans la course décisive, le Brésil de Robert Scheidt a marqué la Pologne de Mateusz Kusznierewicz coup pour coup, jusqu'à ce qu'elle se libère trop tard. La 3e place suffit à envoyer l'équipe hôte en quarts de finale.",
+      "es": "En la regata decisiva, el Brasil de Robert Scheidt marcó a la Polonia de Mateusz Kusznierewicz movimiento a movimiento hasta que Polonia se liberó demasiado tarde. El tercer puesto bastó para llevar al anfitrión a cuartos.",
+      "pt": "Na regata decisiva, o Brasil de Robert Scheidt marcou a Polônia de Mateusz Kusznierewicz lance a lance, até a Polônia se soltar tarde demais. O terceiro lugar bastou para levar a equipe da casa às quartas de final.",
+      "it": "Nella regata decisiva il Brasile di Robert Scheidt ha marcato la Polonia di Mateusz Kusznierewicz mossa su mossa, finché la Polonia si è liberata troppo tardi. Il terzo posto è bastato per portare i padroni di casa ai quarti.",
+      "zh": "决胜轮中，罗伯特·舍伊特的巴西队对库什涅雷维奇的波兰队步步盯防，直到波兰挣脱时为时已晚。第三名足以让东道主晋级四分之一决赛。",
+      "ar": "في السباق الحاسم راقبت برازيل روبرت شايدت بولندا بقيادة ماتيوش كوشنيرفيتش خطوة بخطوة حتى تحررت بولندا بعد فوات الأوان. كفى المركز الثالث لإيصال أصحاب الأرض إلى ربع النهائي.",
+      "hi": "निर्णायक रेस में रॉबर्ट शायड्ट के ब्राज़ील ने मातेउश कुश्नियेरेविच के पोलैंड को हर चाल पर कवर किया, जब तक पोलैंड बहुत देर से आज़ाद हुआ। तीसरा स्थान मेज़बान टीम को क्वार्टर फ़ाइनल में ले जाने के लिए काफ़ी था।",
+      "bn": "নির্ণায়ক রেসে রবার্ট শাইডটের ব্রাজিল মাতেউশ কুশনিয়েরেভিচের পোল্যান্ডকে প্রতিটি চালে কভার করে, পোল্যান্ড বেরিয়ে আসে অনেক দেরিতে। তৃতীয় স্থানেই স্বাগতিকরা কোয়ার্টার ফাইনালে।",
+      "ur": "فیصلہ کن ریس میں رابرٹ شائیڈٹ کے برازیل نے ماتیوش کشنیریوچ کے پولینڈ کو ہر چال پر کور کیا، یہاں تک کہ پولینڈ بہت دیر سے آزاد ہوا۔ تیسری پوزیشن میزبان ٹیم کو کوارٹر فائنل تک لے جانے کے لیے کافی تھی۔",
+      "id": "Di balapan penentu, Brasil pimpinan Robert Scheidt menjaga Polandia pimpinan Mateusz Kusznierewicz langkah demi langkah hingga Polandia lepas terlambat. Posisi ketiga cukup membawa tuan rumah ke perempat final.",
+      "ms": "Dalam perlumbaan penentu, Brazil pimpinan Robert Scheidt mengawal Poland pimpinan Mateusz Kusznierewicz langkah demi langkah sehingga Poland terlepas terlalu lewat. Tempat ketiga cukup membawa tuan rumah ke suku akhir.",
+      "ja": "決勝レースでロバート・シャイトのブラジルは、マテウシュ・クシニェレヴィチのポーランドを一手ずつカバー。ポーランドが抜け出した時には遅すぎた。3位で地元チームが準々決勝へ。",
+      "th": "ในเรซตัดสิน บราซิลของโรเบิร์ต ชายด์ประกบโปแลนด์ของมาเตอุช คุชเนียเรวิชทุกจังหวะ จนโปแลนด์หลุดออกมาได้เมื่อสายเกินไป อันดับสามก็พอพาเจ้าภาพเข้ารอบก่อนรองชนะเลิศ",
+      "hu": "A döntő futamban Robert Scheidt Brazíliája lépésről lépésre fedezte Mateusz Kusznierewicz Lengyelországát, amely túl későn szabadult. A harmadik hely elég volt a hazaiaknak a negyeddöntőhöz.",
+      "cs": "V rozhodující rozjížďce Brazílie Roberta Scheidta kryla Polsko Mateusze Kusznierewicze tah za tahem, dokud se Polsko neuvolnilo příliš pozdě. Třetí místo stačilo domácím na čtvrtfinále.",
+      "uk": "У вирішальній гонці Бразилія Роберта Шайдта накривала Польщу Матеуша Кушнєревича крок за кроком, доки Польща не вирвалася надто пізно. Третього місця господарям вистачило для чвертьфіналу.",
+      "pl": "W decydującym wyścigu Brazylia Roberta Scheidta kryła Polskę Mateusza Kusznierewicza ruch za ruchem, aż Polska uwolniła się za późno. Trzecie miejsce wystarczyło gospodarzom do ćwierćfinału."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-04",
    "r": "r8",
    "it": [
