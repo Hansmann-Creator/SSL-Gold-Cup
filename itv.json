@@ -233,6 +233,29 @@
 "n": "Robert Scheidt",
 "d": 89
 }
+],
+"r8|C|4": [
+{
+"s": "itv/261205/CAN_MACDONALD.mp4",
+"p": "itv/261205/CAN_MACDONALD.webp",
+"c": "CAN",
+"n": "Ross MacDonald",
+"d": 133
+},
+{
+"s": "itv/261205/LTU_MILEVICIUS.mp4",
+"p": "itv/261205/LTU_MILEVICIUS.webp",
+"c": "LTU",
+"n": "Rokas Milevičius",
+"d": 117
+},
+{
+"s": "itv/261205/HUN_BERECZ.mp4",
+"p": "itv/261205/HUN_BERECZ.webp",
+"c": "HUN",
+"n": "Zsombor Berecz",
+"d": 144
+}
 ]
 }
 }
