@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 04.12.2026 (Rio) · App-Version 2.34
+Stand: 05.12.2026 (Rio) · App-Version 2.35
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -112,9 +112,10 @@ Stand: 04.12.2026 (Rio) · App-Version 2.34
 - **D22 [ERLEDIGT 2.31]** Bootszuteilung (Bow #) pro Team und Tag auf der Rennseite (1/8-Finale 2.–5.12., Ersatztag); Zeitplan 2.12. nach Race-Committee-Aushang (Briefing 10:00, A1 12:00, danach B/C/D sobald möglich).
 - **C65 [ERLEDIGT 2.32]** Offizielle Tages-Aufstellungen (Drive-Ordner „Team lineups“, Hansi 2.12.) sind ab sofort die letzte Instanz für Positionen und Trikotnummern: `lineups.json` + `tools/lineups/apply.py`, nächtlicher Roster-Neubau übernimmt sie; Teampositionen zeigen die Aufstellung des Tages mit #Nummern. Tag 1 (1/8, 2.12.) eingepflegt – u. a. BRA Scheidt Helm, THA Navee Helm / Don Whitcraft Taktiker, NZL Thomson Trimmerin, HUN Berecz #1 Taktiker, URU Coll #30; neu im Kader: POR Maria Pereira (#36), MAS Khairunnisa Mohd Afendy (#11). Jeden Renntag vor dem ersten Start den neuen Day-Ordner einlesen.
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
+- **C66 [ERLEDIGT 2.35]** Bow-Anzeige (Bootszuteilung) von der Rennseite entfernt (Hansi 5.12.).
 
 ## D. Neue Funktionen
-- **D1 [ENTWURF]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
+- **D1 [ERLEDIGT 2.35, durch D24]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
 - **D2 [ENTWURF]** Formanzeige (letzte 5 Platzierungen als Punkte). Entwürfe im selben Canvas. Teilweise schon da: Lauf-Kacheln im Seglerkopf (2.26). (30.11.)
 - **D3 [OFFEN]** „Mein Tag“: Auf Home nur die Rennen der Favoriten, mit Erinnerung vor dem Start.
 - **D4 [ERLEDIGT 2.16–2.24]** Segler des Tages: Rennen für Rennen aktualisiert, frühere Tage im selben Band (Datum statt „gestern“, Hansi 29.11.).
@@ -136,6 +137,7 @@ Stand: 04.12.2026 (Rio) · App-Version 2.34
 - **D20 [ERLEDIGT 2.25]** Offizielle Teamseiten-Daten: Emblem, Trikot mit Nummer, mögliche Teampositionen auf der SSL47 (interaktiv, Pinch-Zoom).
 - **D21 [ERLEDIGT 2.25]** Offizielle Rennartikel: Fotos, Zusammenfassung, Schlüsselmomente, Zitat, Artikel im App-Reader.
 - **D23 [ERLEDIGT 2.34]** Live-Tabelle auf der Rennseite über „Gruppe bisher“: Gruppe, wie sie stünde, wenn das laufende Rennen in der aktuellen Reihenfolge endet (Live-Leaderboard bzw. letzte Tonne; Strafen nicht eingerechnet). (Hansi 4.12.)
+- **D24 [ERLEDIGT 2.35 – Variante C „TV-Look“]** Rennseite vor dem Start neu gestalten, mit Szenario-Rechner statt der reinen Textliste „Was jedes Team braucht“ (Hansi 5.12.). Rechner: Zieleinlauf selbst festlegen, dazu Strafpunkte (Berührung 2, mit Schaden ≥3, Verfahren 1) und DSQ/DNF/DNS = 0; Tie-Break nach SI Add. B 2.1 (beste Einzelergebnisse, dann letztes Rennen, dann Nations Ranking 18.11.) wird erklärt. Drei Entwürfe als Screenshots geschickt (5.12.): A „Tabelle + Rechner“ (Chancenbalken x/24, Zieleinlauf mit Pfeilen), B „Entscheidungs-Matrix“ (Team × Platz, grün/gelb/rot, Feld antippen legt den Platz fest), C „TV-Look“ (Plaketten mit Fähnchen, Zieleinlauf tippen, Ergebnis als TV-Grafik, Pfadkarten pro Team). Hansi hat C gewählt (5.12.). Annahme: Strafpunkte werden vom Ergebnis des letzten Rennens abgezogen – mit der SSL prüfen.
 
 ## E. Daten und Automatik
 - **E1 [ERLEDIGT]** Tägliches Update von Seglern und Teams (`daily.yml` nachts 03:07 Rio, Plausibilitätsprüfung, `overrides.json` hat Vorrang, Protokoll in `updates.json`, Auffälligkeiten als GitHub-Issue).
