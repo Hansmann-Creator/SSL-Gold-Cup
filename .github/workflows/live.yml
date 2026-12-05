@@ -124,7 +124,7 @@ jobs:
           W=$(python3 scripts/plan.py window); NOW=$(date +%s); RD=false
           if [ "$W" != "none" ]; then read S E F <<< "$W"; RD=true
             [ "$NOW" -gt "$E" ] && RD=false
-            [ "$NOW" -lt $((S - 50 * 60)) ] && RD=false
+            [ "$NOW" -lt $((S - 180 * 60)) ] && RD=false         # same lead as the live job (5 Dec: the run started 08:50, the results job quit at once and no results came until the next run)
           fi
           [ "${{ github.event_name }}" = "workflow_dispatch" ] && RD=true
           echo "run=$RD" >> $GITHUB_OUTPUT; echo "window=$W run=$RD"
