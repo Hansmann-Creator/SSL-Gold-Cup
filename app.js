@@ -3788,6 +3788,7 @@ var PRVL={};async function provPoll(){if(document.hidden)return;const n=nowMs(),
       (Array.isArray(j)?j:[]).forEach(sn=>(sn.positions||[]).forEach(p=>{const c=A.get(+p.id),ft=p.ftime&&Date.parse(p.ftime);if(c&&ft&&!F.has(c))F.set(c,ft)}));
       if(tm.every(t=>F.has(t))){ord=[...F].sort((a,b)=>a[1]-b[1]).map(z=>z[0]);PRFT[k]=Math.min(...F.values())}}}catch(e){}
     if(!ord&&g.f)try{const d=await geoJ(`tk/${k.replace(/\|/g,"_")}.json?t=${Math.floor(Date.now()/6e4)}`),m=(d.m||[]).slice(-1)[0];if(m&&m.r=="finish"){const o=m.t.map(z=>z[0]);if(tm.every(t=>o.includes(t)))ord=o}}catch(e){}
+    if(FLG&&FLG.prov&&FLG.prov[k])ord=FLG.prov[k];
     if(ord)provSet(k,ord)}}
 setInterval(provPoll,5000);setTimeout(provPoll,3000);
 function hiddenRace(x){if(!SPOIL||at(x)<=SPCUT)return false;const r=RAWD.rounds.find(y=>y.id==x.rid),g=r&&r.groups.find(y=>y.id==x.g);return !!(g&&g.rows.some(z=>String(z.r[x.n-1]??"").trim()!==""))}
@@ -4877,7 +4878,9 @@ const timOf=x=>tmClean((TIM&&TIM.races&&TIM.races[raceKey(x)])||{});
 function tmClean(g){if(g.s&&g.plan&&Date.parse(g.plan)-Date.parse(g.s)>60e3)return{...g,s:null,f:null};return g}
 /* estDay covers today's races only and is keyed by race key – a race moved to the next day (2 Dec: C1/D1 → 3 Dec) shares its key, so never hand today's estimate to another day */
 const estOf=x=>{if(x.d!=today())return 0;const k=raceKey(x),e=estDay()[k],n=nowMs(),op=ESTC&&ESTC.OP&&ESTC.OP[k];return e&&(x.ap||op?Math.abs(e-at(x))>=60e3:e-at(x)>=10*60e3)&&e>n+4*60e3?e:0};
-var FLG={},TIM=null,TIMRT=null;async function pullFlags(){try{const r=await fetch("timing.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();/* 4 Dec: a timing.json that came over the real-time channel in the last 6 min is newer than the Pages copy (deploys took up to 4.5 min – D3 started 15:10, the app showed it ~15:16) */if(TIMRT&&Date.now()-TIMRT.at<6*60e3)throw 0;const ch=JSON.stringify(j)!==JSON.stringify(TIM);TIM=j;ESTC=null;if(ch)try{render(true)}catch(e){}}}catch(e){}try{const r=await fetch("flags.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(FLG);FLG=j;if(ch)try{render(true)}catch(e){}}}catch(e){}}
+var FLG={},TIM=null,TIMRT=null;async function pullFlags(){try{const r=await fetch("timing.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json();/* 4 Dec: a timing.json that came over the real-time channel in the last 6 min is newer than the Pages copy (deploys took up to 4.5 min – D3 started 15:10, the app showed it ~15:16) */if(TIMRT&&Date.now()-TIMRT.at<6*60e3)throw 0;const ch=JSON.stringify(j)!==JSON.stringify(TIM);TIM=j;ESTC=null;if(ch)try{render(true)}catch(e){}}}catch(e){}try{const r=await fetch("flags.json?t="+Date.now(),{cache:"no-store"});if(r.ok){const j=await r.json(),ch=JSON.stringify(j)!==JSON.stringify(FLG);FLG=j;if(ch)try{render(true)}catch(e){}provMan()}}catch(e){}}
+/* 5 Dec: Hansi's manual provisional order (flags.json "prov":{"r8|C|4":["CAN","LTU","SWE","HUN"]}) wins over the tracking finish line until the official result is in (C4: tracking had SWE 0.23 s ahead of LTU, the finish judges saw LTU ahead) */
+function provMan(){const p=(FLG&&FLG.prov)||{};for(const k in p)if(Array.isArray(p[k])&&p[k].length)provSet(k,p[k])}
 pullFlags();setInterval(()=>{if(!document.hidden)pullFlags()},60000);
 /* race status from Georacing's live feed (CORS-open): waiting = boats on the water, none past the start; racing = someone past the start */
 const RST={};try{window.__rst=RST}catch(e){}
