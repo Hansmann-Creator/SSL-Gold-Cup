@@ -1,12 +1,6 @@
 {
  "POR": {
-  "removed": [
-   "Mariana Lobato",
-   "Pedro Costa",
-   "Beatriz Domingos",
-   "Diogo Costa",
-   "Serpa Vasco"
-  ],
+  "removed": [],
   "added": [],
   "conf": [],
   "multi": []
@@ -977,9 +971,7 @@
   "multi": []
  },
  "POL": {
-  "removed": [
-   "Slawosz Uznanski"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -1177,13 +1169,7 @@
   "multi": []
  },
  "ARG": {
-  "removed": [
-   "Anastacia Bok",
-   "Maciel Cichetti",
-   "Mateo Majdalani",
-   "Diego Garay",
-   "Cruz González Smith"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
