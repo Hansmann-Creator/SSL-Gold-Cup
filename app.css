@@ -3575,3 +3575,22 @@ html.ytmon .pg .tb{padding-bottom:calc(var(--ytmh,220px) + 40px)}
 :root[data-theme=light] .tnwx{background:#f1f4f8}:root[data-theme=light] .tnws.tso{color:#b35c00}:root[data-theme=light] .tnb.n{background:#e3e8ef}
 :root[data-theme=light] .tnf em{background:#ffd21f}
 :root[data-theme=light] .tnb.y{color:#fff}
+
+/* 6 Dec – matchboard: plaques beside the chosen team, solid lines in the plaque colour (1st gold, 2nd green), dashed cut line between 2nd and 3rd */
+.mbpq{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:0}
+.mbpq .pq{position:absolute;display:flex;align-items:center;justify-content:center;padding-left:6px;box-sizing:border-box;border-radius:0 8px 8px 0;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.3);animation:pqin .38s cubic-bezier(.2,.9,.3,1.15) both}
+.mbpq .pq.p1{background:linear-gradient(180deg,#ffe27a,#f2b705);color:#3a2700}
+.mbpq .pq.p2{background:linear-gradient(180deg,#8ff0bf,#3fcf8c);color:#063d22}
+.mbpq .pq.p3{background:rgba(160,172,200,.42);color:#fff}
+.mbpq .pq.lv{opacity:.85}
+@keyframes pqin{from{transform:translateX(-34px);opacity:0}to{transform:none;opacity:1}}
+svg.mbl path,svg.mbl path.q2,svg.mbl path.q3{stroke-dasharray:none}
+svg.mbl path.q1{stroke:#ffd21f;stroke-width:2.4}svg.mbl circle.q1{fill:#ffd21f}
+svg.mbl path.q2{stroke:#5fe3a1;stroke-width:2.4}svg.mbl circle.q2{fill:#5fe3a1}
+svg.mbl path.q3{stroke:rgba(190,200,225,.6);opacity:1}svg.mbl circle.q3{fill:rgba(190,200,225,.8)}
+svg.mbl path.pot{opacity:.45}svg.mbl circle.pot{opacity:.6}
+.mblg i.l1{border-top:2.5px solid #ffd21f}.mblg i.l2{border-top:2.5px solid #5fe3a1}
+.mbg:not([data-lk]) .mc[data-rid=r32] .mb>.mr:nth-child(3),.mbg:not([data-lk]) .mc[data-rid=r16] .mb>.mr:nth-child(3),.mbg:not([data-lk]) .mc[data-rid=r8] .mb>.mr:nth-child(3),.mbg:not([data-lk]) .mc[data-rid=r4] .mb>.mr:nth-child(3){position:relative;margin-bottom:9px}
+.mbg:not([data-lk]) .mc[data-rid=r32] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r16] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r8] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r4] .mb>.mr:nth-child(3)::after{content:"";position:absolute;left:4px;right:4px;bottom:-6px;border-top:1.5px dashed rgba(255,255,255,.4);pointer-events:none}
+:root[data-theme=light] .mbg .mb>.mr:nth-child(3)::after{border-top-color:rgba(25,37,80,.35)}
+:root[data-theme=light] svg.mbl path.q1{stroke:#d99a00}:root[data-theme=light] svg.mbl path.q2{stroke:#1f9e64}

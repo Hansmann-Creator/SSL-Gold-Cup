@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 05.12.2026 (Rio) · App-Version 2.36
+Stand: 06.12.2026 (Rio) · App-Version 2.37
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -113,6 +113,7 @@ Stand: 05.12.2026 (Rio) · App-Version 2.36
 - **C65 [ERLEDIGT 2.32]** Offizielle Tages-Aufstellungen (Drive-Ordner „Team lineups“, Hansi 2.12.) sind ab sofort die letzte Instanz für Positionen und Trikotnummern: `lineups.json` + `tools/lineups/apply.py`, nächtlicher Roster-Neubau übernimmt sie; Teampositionen zeigen die Aufstellung des Tages mit #Nummern. Tag 1 (1/8, 2.12.) eingepflegt – u. a. BRA Scheidt Helm, THA Navee Helm / Don Whitcraft Taktiker, NZL Thomson Trimmerin, HUN Berecz #1 Taktiker, URU Coll #30; neu im Kader: POR Maria Pereira (#36), MAS Khairunnisa Mohd Afendy (#11). Jeden Renntag vor dem ersten Start den neuen Day-Ordner einlesen.
 - **C60 [ERLEDIGT 2.31]** Tempo: Segler-Tab ca. 3–4× schneller, lange Listen bauen nur das Sichtbare auf, keine ständige Namensvermessung mehr im Hintergrund.
 - **C66 [ERLEDIGT 2.35]** Bow-Anzeige (Bootszuteilung) von der Rennseite entfernt (Hansi 5.12.).
+- **C67 [ERLEDIGT 2.37]** Matchboard (Hansi 6.12.): fehlende Verbindungslinie behoben (MAS 1/16 → 1/8 fiel wegen doppeltem Linien-Schlüssel weg); Plaketten fahren beim angetippten Team neben jeder Gruppe aus (1st gold, 2nd grün, 3rd/4th grau), Linien durchgezogen in Plakettenfarbe, gestrichelte Trennlinie zwischen 2. und 3. Platz in jeder Gruppe (1/32 bis 1/4).
 
 ## D. Neue Funktionen
 - **D1 [ERLEDIGT 2.35, durch D24]** Golden-Day-Szenario-Rechner. Drei Entwürfe im Design-Canvas „Matchboard – Szenario-Rechner & Formanzeige“. Vorher klären: Tie-Break-Regel, Anzahl Qualifizierte pro Gruppe. (30.11.)
