@@ -231,6 +231,35 @@
     "t": "13:20",
     "ap": 1
    }
+  ],
+  "2026-12-07": [
+   {
+    "rid": "r4",
+    "g": "A",
+    "n": 1,
+    "t": "11:00"
+   },
+   {
+    "rid": "r4",
+    "g": "B",
+    "n": 1,
+    "t": "12:20",
+    "ap": 1
+   },
+   {
+    "rid": "r4",
+    "g": "C",
+    "n": 1,
+    "t": "13:40",
+    "ap": 1
+   },
+   {
+    "rid": "r4",
+    "g": "D",
+    "n": 1,
+    "t": "15:00",
+    "ap": 1
+   }
   ]
  },
  "briefing": {
@@ -240,7 +269,8 @@
   "2026-12-02": "10:00",
   "2026-12-03": "09:30",
   "2026-12-04": "10:00",
-  "2026-12-05": "10:00"
+  "2026-12-05": "10:00",
+  "2026-12-07": "09:15"
  },
  "bows": {
   "2026-12-02": {
@@ -424,5 +454,5 @@
    "USA": 7
   }
  },
- "bows_note": "Boat allocation (bow number per team and day), Race Committee notice NoR 13.2, 1/8 Finals 1–5 Dec; 'spare' = spare day if sailed"
+ "bows_note": "Boat allocation (bow number per team and day), Race Committee notice NoR 13.2: 1/8 Finals 2–5 Dec ('spare'), 1/4 Finals 7–10 Dec ('spare_r4'); spare = spare day if sailed"
 }
