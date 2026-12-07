@@ -207,6 +207,20 @@
 "c": "ARG",
 "n": "Cecilia Carranza Saroli",
 "d": 123
+},
+{
+"s": "itv/261205/FRA_ROHART.mp4",
+"p": "itv/261205/FRA_ROHART.webp",
+"c": "FRA",
+"n": "Xavier Rohart",
+"d": 72
+},
+{
+"s": "itv/261205/URU_UMPIERRE.mp4",
+"p": "itv/261205/URU_UMPIERRE.webp",
+"c": "URU",
+"n": "Hernán Umpierre",
+"d": 88
 }
 ],
 "r8|A|3": [
@@ -216,6 +230,20 @@
 "c": "SUI",
 "n": "Eric Monnin",
 "d": 96
+},
+{
+"s": "itv/261205/SUI_MONNIN.mp4",
+"p": "itv/261205/SUI_MONNIN.webp",
+"c": "SUI",
+"n": "Eric Monnin",
+"d": 59
+},
+{
+"s": "itv/261205/POR_DOMINGOS.mp4",
+"p": "itv/261205/POR_DOMINGOS.webp",
+"c": "POR",
+"n": "Afonso Domingos",
+"d": 98
 }
 ],
 "r8|B|4": [
