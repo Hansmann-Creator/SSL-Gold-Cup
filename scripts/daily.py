@@ -60,7 +60,7 @@ def roster():
         s = fetch(f"https://{code.lower()}.sslgoldcup.com/")
         pages[code] = text(s) if s else None
         time.sleep(0.3)
-    missing = [c for c, t in pages.items() if not t or "|Squad|" not in t]
+    missing = [c for c, t in pages.items() if not t or "|squad|" not in t.lower()]
     if len(missing) > 5:
         issues.append(f"{len(missing)} team pages not reachable or without squad ({', '.join(missing[:12])}) – squads unchanged")
         return

@@ -1,5 +1,5 @@
 {
- "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec).",
+ "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec). ren: {\"CODE|Name as on the team page\":\"Correct spelling\"} (6 Dec: GER Richard Schulteis → Schultheis, squad table + chart spell it Schultheis).",
  "set": {
   "FRA|EMERIC MICHEL": {
    "no": 5
@@ -54,5 +54,8 @@
    ],
    "why": "Sydney 2000 Soling: 4th, no medal (Olympedia)"
   }
+ },
+ "ren": {
+  "GER|Richard Schulteis": "Richard Schultheis"
  }
 }

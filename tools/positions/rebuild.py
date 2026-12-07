@@ -44,10 +44,11 @@ def match(n,cands,used=None):
     s=mscore(n,c)
     if s>bs: bs=s;best=c
   return best if bs>=2 or (best and len(tok(n))==1) else None
+POSW0=re.compile(r"^(main ?trimmer|trimmer|bow|pit|helms?|grinder|tactician|floater|captain|mid-?bow|tbd)$",re.I)
 def parse_site(t):
-  if not t: return [],[]
-  i=t.find("|Squad|");m=re.search(r"\|(Potential|Theoretical) Team Position\|",t,re.I)
-  if i<0: return [],[]
+  if not t: return [],[],[]
+  mi=re.search(r"\|Squad\|",t,re.I);i=mi.start() if mi else -1;m=re.search(r"\|(Potential|Theoretical) Team Position\|",t,re.I)
+  if i<0: return [],[],[]
   sq=t[i+7:m.start() if m else None].strip("|").split("|")
   rows=[]
   # groups of 4: first,last,pos,num  (num = digits or TBD/TBC/-)
@@ -72,7 +73,14 @@ def parse_site(t):
         else: q+=2
         ch.append([num,pos,nm])
       else: q+=1
-  return rows,ch
+  # (6 Dec) the name-only SQUAD table after the chart is the full Rio squad (GBR's slider listed only 7 of 14)
+  tail=[]
+  if m:
+    rest=t[m.end():];k=[x.start() for x in re.finditer(r"\|SQUAD\|",rest,re.I)]
+    if k:
+      seg=rest[k[-1]+7:];e=re.search(r"\|Shop\|",seg,re.I);seg=seg[:e.start()] if e else seg[:1500]
+      tail=[x.strip() for x in seg.strip("|").split("|") if x.strip() and len(tok(x))>=2 and not POSW0.match(x.strip())]
+  return rows,ch,tail
 a=json.load(open(sys.argv[1]))
 OLD=json.load(open('roster.json'))
 TI=json.load(open('teaminfo.json'))
@@ -112,7 +120,7 @@ def find(nm,people,minsc=2,no=None):
   return best if bs>=minsc else None
 NEW={};REPORT={}
 for code,old in OLD.items():
-  site,chart=parse_site(a["teams"].get(code))
+  site,chart,tail=parse_site(a["teams"].get(code))
   people=[]
   rep={"removed":[],"added":[],"conf":[],"multi":[]}
   def add(nm,src,**kw):
@@ -124,6 +132,10 @@ for code,old in OLD.items():
       p=find(nm,people,2.5)
       if p: p["site"]+= [k for k in canon(pos) if k not in p["site"]];p["cap"]|=iscap(pos);continue
       add(nm,"site",site=canon(pos),sitepos=pos,siteno=no,cap=iscap(pos))
+    for nm in tail:
+      p=find(nm,people,2.5)
+      if p: p["al"].append(nm);continue
+      add(nm,"site")
   for row in old["s"]:
     nm,pos,no=row[:3]
     p=find(nm,people)
@@ -134,7 +146,12 @@ for code,old in OLD.items():
     if not nm: continue
     names=[nm] if "/" not in nm else []
     for n in names:
-      if POSW.match(n.strip()) or len(tok(n))<2: continue
+      if POSW.match(n.strip()): continue
+      if len(set(tok(n)))==1 and len(tok(n))==2:   # 'Mitchell Mitchell' on the GBR chart = Gerry Mitchell: match the surname alone, only if unique
+        sn=tok(n)[0];hit=[q for q in people if any(tok(al) and tok(al)[-1]==sn for al in q["al"])]
+        if len(hit)==1: hit[0]["chart"]+=[k for k in canon(pos) if k not in hit[0]["chart"]];hit[0]["src"].add("chart")
+        continue
+      if len(tok(n))<2: continue
       p=find(n,people)
       if p: p["al"].append(n);p["chart"]+=[k for k in canon(pos) if k not in p["chart"]];p["cap"]|=iscap(pos);p["src"].add("chart")
       else: q=add(n,"chart",chart=canon(pos),cap=iscap(pos))
