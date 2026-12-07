@@ -1,0 +1,1758 @@
+{
+ "POR": {
+  "removed": [],
+  "added": [
+   [
+    "Mariana Lobato",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Vasco Serpa",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Diogo Costa",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Beatriz Domingos",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Pedro Costa",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [],
+  "multi": []
+ },
+ "UKR": {
+  "removed": [],
+  "added": [
+   [
+    "Valeriy Kudryashov",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Stanislav Mulko",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "YULIYA FREESPIRIT",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Heorhii Paches",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Semen Khashchyna",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "ANASTASIA KOLESNICHENKO",
+    "rio": 11,
+    "rioPos": null,
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Trimmer"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "COL": {
+  "removed": [
+   "Adriana Rodriguez"
+  ],
+  "added": [],
+  "conf": [
+   {
+    "name": "Paula Sanchez",
+    "rio": 8,
+    "rioPos": "Helm",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Helm"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "ANT": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Shanoy Malone",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Floater"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "LTU": {
+  "removed": [],
+  "added": [
+   [
+    "Gintarè Scheidt",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Emilis Valentinaitis",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Simonas Jeršovas",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [],
+  "multi": []
+ },
+ "TAH": {
+  "removed": [],
+  "added": [
+   [
+    "Vaimiti RIGAL",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Manoarii PLICHART",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Maireraurea TETOHU",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Swann HIRLEMANN",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Heiniti Maiarii",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Teiki Hacheche",
+    "rio": 8,
+    "rioPos": "Helm",
+    "chart": [
+     "Tactician"
+    ],
+    "site": [
+     "Tactician"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Helm"
+    ]
+   },
+   {
+    "name": "Hervé Cunningham",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Tactician"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "GRE": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Antonios BOUGIOURIS",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Chrysa Marinou",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Pit"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "KOR": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Juhyeon Park",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Bow"
+    ],
+    "site": [
+     "Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Bow",
+     "Main Trimmer"
+    ]
+   },
+   {
+    "name": "SIYOU SUNG",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Grinder"
+    ]
+   },
+   {
+    "name": "SUNGBIN SON",
+    "rio": 8,
+    "rioPos": "Helm",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Helm"
+    ]
+   },
+   {
+    "name": "MINJE LEE",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Bow"
+    ]
+   },
+   {
+    "name": "DAJEONG KIM",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Sunjin An",
+    "rio": 5,
+    "rioPos": "Trimmer",
+    "chart": [],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Main Trimmer"
+    ]
+   },
+   {
+    "name": "Yeongun Kim",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Pit"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "EST": {
+  "removed": [],
+  "added": [
+   [
+    "Peter Saraskin",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "August Luure",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Karl Kolk",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Ago Rebane",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "MAS": {
+  "removed": [
+   "Mohamad Faizal Norizan",
+   "Nur Shazrin Mohamad Latif",
+   "Mohd Saifullah Mohd Esa",
+   "Mohd Azhar Sadon Zubir",
+   "Muhammad Farhan Hamid"
+  ],
+  "added": [],
+  "conf": [
+   {
+    "name": "Khairulnizam Mohd Afendy",
+    "rio": 10,
+    "rioPos": null,
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Floater"
+    ]
+   },
+   {
+    "name": "Nasrul Syazwi Hanami",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Bow",
+     "Floater"
+    ],
+    "site": [
+     "Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Bow",
+     "Floater"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "CUB": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "SEY": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "URU": {
+  "removed": [],
+  "added": [
+   [
+    "Dolores Moreira",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [],
+  "multi": []
+ },
+ "MYA": {
+  "removed": [],
+  "added": [
+   [
+    "Min Min",
+    [
+     "rio",
+     "site"
+    ],
+    6,
+    [
+     "Trimmer"
+    ]
+   ],
+   [
+    "Min Min",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [],
+  "multi": []
+ },
+ "OMA": {
+  "removed": [],
+  "added": [
+   [
+    "Ahmed Al Hasani",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Nawaf Al Ghdani",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Marwa Al Khaifi",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Trimmer"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "SGP": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "HUN": {
+  "removed": [],
+  "added": [
+   [
+    "Domonkos Németh",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Lilik Ákos",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Huder Lél",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Dorottya Csermák",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Natasa Hammer",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Sándor Varjas",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Zsombor Berecz",
+    "rio": 10,
+    "rioPos": null,
+    "chart": [
+     "Bow",
+     "Tactician"
+    ],
+    "site": [
+     "Tactician"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Bow"
+    ]
+   },
+   {
+    "name": "Zsombor Gyapjas",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Main Trimmer"
+    ]
+   },
+   {
+    "name": "Marcell Goszleth",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Tactician"
+    ]
+   },
+   {
+    "name": "Róbert Bakóczy",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Helm"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Elizabet Virág Tóth",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Floater"
+    ]
+   },
+   {
+    "name": "Zsófia Deák",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Floater"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "ECU": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Samuel Herrera",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Bow"
+    ],
+    "site": [
+     "Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Bow",
+     "Pit"
+    ]
+   },
+   {
+    "name": "Tadas Koreiva",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Juan Andres Santos",
+    "rio": 8,
+    "rioPos": "Helm",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Helm"
+    ]
+   },
+   {
+    "name": "John Birkett",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Helm"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Tactician"
+    ]
+   },
+   {
+    "name": "Sebastian Herrera",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Bow"
+    ]
+   },
+   {
+    "name": "Daniela Rodriguez",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Grinder"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "CHI": {
+  "removed": [],
+  "added": [
+   [
+    "Paula Herman",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Andrés Ducasse",
+    "rio": 5,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Rafaela Salvatore",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Grinder"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "RSA": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Georgou Divaris",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "THA": {
+  "removed": [],
+  "added": [
+   [
+    "Anusorn Ngamrit",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Suthon Yampinid",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Jaray Tipsuk",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Sophia Montgomery",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Patteera Meeyousamsen",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Totsapon Mahawichean",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Grace Montgomery",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Jirrawat Jadklay",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Chanyim Kamolwan",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "ML Weka Bhanubandh",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Kala Phiriyaporn",
+    "rio": 17,
+    "rioPos": null,
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [
+     "Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Bow"
+    ]
+   },
+   {
+    "name": "Alex Frefel",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Bow"
+    ],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Bow"
+    ]
+   },
+   {
+    "name": "Chusit Punjamala",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Main Trimmer"
+    ]
+   },
+   {
+    "name": "Nut Butmarasri",
+    "rio": 21,
+    "rioPos": null,
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Navee Thumpsuntorn",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Helm"
+    ]
+   },
+   {
+    "name": "Don Whitcraft",
+    "rio": 8,
+    "rioPos": "Helm",
+    "chart": [
+     "Tactician"
+    ],
+    "site": [
+     "Tactician"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Helm"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "JPN": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "PER": {
+  "removed": [],
+  "added": [
+   [
+    "Jean Paul de Trazegnies",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Renzo Sanguineti",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Daniel Mendoza",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Ismael Muelle",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Florencia Chiarella",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Caterina Romero",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Maria Gracia Vegas",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Javier Figueroa",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Adriana Barrón",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Floater"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "CZE": {
+  "removed": [],
+  "added": [
+   [
+    "Beáta Dokoupilova",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Tomas Vika",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder"
+    ]
+   },
+   {
+    "name": "Martin Trcka",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Main Trimmer"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "NZL": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Oliver Lloyd",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "SUI": {
+  "removed": [
+   "Nils Frei",
+   "Nils Theuninck",
+   "Florian Trüb",
+   "Mathieu Ravussin",
+   "Maxime Bachelin",
+   "Justine Mettraux",
+   "Maja Siegenthaler",
+   "Lukas Gerig",
+   "Sophie Moosegard",
+   "Marc Monnin"
+  ],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "POL": {
+  "removed": [],
+  "added": [
+   [
+    "Slawosz Uznanski",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Mateusz Kusznierewicz",
+    "rio": 10,
+    "rioPos": null,
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Pit"
+    ]
+   },
+   {
+    "name": "Dominik Janowczyk",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Pit"
+    ]
+   },
+   {
+    "name": "Tymoteusz Bendyk",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "BRA": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "CAN": {
+  "removed": [],
+  "added": [
+   [
+    "Benjamin Daniel",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [],
+  "multi": []
+ },
+ "SWE": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Emil Wolfgang",
+    "rio": 5,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Main Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Erik Norlén",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Helm"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Jesper Stålheim",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Tactician"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Trimmer",
+     "Tactician"
+    ]
+   },
+   {
+    "name": "Emil Forsgren",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Bow",
+     "Trimmer"
+    ],
+    "site": [
+     "Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Bow",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Ida Elfving",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Emil Järudd",
+    "rio": 9,
+    "rioPos": "Tactician",
+    "chart": [
+     "Mid-Bow"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Mid-Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "ARG": {
+  "removed": [],
+  "added": [
+   [
+    "Diego Garay",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Cruz González Smith",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Mateo Majdalani",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Anastacia Bok",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Maciel Cichetti",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Mariano Caputo",
+    "rio": 1,
+    "rioPos": "Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Bow"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "FRA": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "GBR": {
+  "removed": [
+   "Nic Asher",
+   "James Peters"
+  ],
+  "added": [
+   [
+    "Gerry Mitchell",
+    [
+     "chart",
+     "site"
+    ],
+    null,
+    [
+     "Helm"
+    ]
+   ],
+   [
+    "Hannah Peters",
+    [
+     "chart",
+     "site"
+    ],
+    null,
+    [
+     "Pit"
+    ]
+   ],
+   [
+    "Krishan Bhogal",
+    [
+     "chart",
+     "site"
+    ],
+    null,
+    [
+     "Main Trimmer"
+    ]
+   ],
+   [
+    "Nick Rogers",
+    [
+     "chart",
+     "site"
+    ],
+    null,
+    [
+     "Tactician"
+    ]
+   ],
+   [
+    "Dave Carr",
+    [
+     "site"
+    ],
+    null,
+    []
+   ],
+   [
+    "Matilda Nicholls",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "James Dodd",
+    "rio": null,
+    "rioPos": null,
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Pit"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "DEN": {
+  "removed": [],
+  "added": [
+   [
+    "Gustav Schwennesen",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
+  "conf": [
+   {
+    "name": "Sebastian Wright Olsen",
+    "rio": null,
+    "rioPos": null,
+    "chart": [
+     "Main Trimmer"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Main Trimmer",
+     "Grinder"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "AUS": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "NED": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "ESP": {
+  "removed": [],
+  "added": [],
+  "conf": [
+   {
+    "name": "Alfredo Gonzalez",
+    "rio": null,
+    "rioPos": null,
+    "chart": [
+     "Tactician"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Tactician",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Roberto Bermudez",
+    "rio": null,
+    "rioPos": null,
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Helm"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Helm"
+    ]
+   }
+  ],
+  "multi": []
+ },
+ "ITA": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "GER": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ },
+ "USA": {
+  "removed": [],
+  "added": [],
+  "conf": [],
+  "multi": []
+ }
+}
