@@ -919,7 +919,7 @@ const TPSK=[[1,"bow"],[2,"midbow"],[3,"pit"],[4,"grinder"],[5,"trimmer"],[6,"tri
 /* positions from the day line-up: each sailor into the first free slot of their role; a 3rd trimmer / 2nd floater goes to slot 11 (off the deck) with their own role label */
 function luPos(code,t){const lu=luOf(code);if(!lu)return null;const cap=t&&t.pos&&t.pos.find(p=>p.n==10);
   const S=TPSK.map(([n,p])=>({n,p,nm:n==10&&cap?cap.nm||[]:[],no:[],ro:[]}));
-  lu.L.forEach(([no,nm,pos,rn])=>{const k=TPK[pos]||"floater";let s=S.find(x=>x.p==k&&x.n!=10&&!x.nm.length)||S.find(x=>x.n==11);s.nm.push(rn||nm);s.no.push(no);s.ro.push(pos)});
+  lu.L.forEach(([no,nm,pos,rn])=>{const k=TPK[pos]||TPK[Object.keys(TPK).find(q=>q.toLowerCase().replace(/[^a-z]/g,"")==String(pos).toLowerCase().replace(/[^a-z]/g,""))]||"floater";let s=S.find(x=>x.p==k&&x.n!=10&&!x.nm.length)||S.find(x=>x.n==11);s.nm.push(rn||nm);s.no.push(no);s.ro.push(pos)});
   return{lu,pos:S}}
 function tPos(code){const t0=tsOf(code),LU=luPos(code,t0);let t=LU||t0;if(!t||!t.pos||!t.pos.length)return"";const sq=squad(code),pn=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
   /* 7 Dec: also match by surname alone when it is unique in the squad (chart 'Nikolaus Beulke' = roster 'Nick Beulke') */const fnd=nm=>{const k=pn(nm),b=k.split(/\s+/);return sq.ppl.find(x=>pn(x.name)==k)||sq.ppl.find(x=>{const a=pn(x.name).split(/\s+/);return a[0]==b[0]&&a[a.length-1]==b[b.length-1]})||(()=>{const L=sq.ppl.filter(x=>{const a=pn(x.name).split(/\s+/);return a[a.length-1]==b[b.length-1]});return L.length==1?L[0]:null})()};
@@ -929,6 +929,8 @@ function tPos(code){const t0=tsOf(code),LU=luPos(code,t0);let t=LU||t0;if(!t||!t
   const RC=!LU&&sq.ppl.filter(x=>x.raid).length>=6;const inRio=nm=>{const P=fnd(nm);return !!(P&&P.raid)};
   t=Object.assign({},t,{pos:t.pos.map(p=>{if(!p.nm||p.nm.length<2)return p;const seen=new Set(),keep=[];p.nm.forEach((x,i)=>{const P=fnd(x),id=P?"i"+P.i:pn(x);if(!seen.has(id)){seen.add(id);keep.push([x,p.no&&p.no[i]])}});return Object.assign({},p,{nm:keep.map(z=>z[0]),no:p.no?keep.map(z=>z[1]):p.no})})});
   if(RC)t=Object.assign({},t,{pos:t.pos.map(p=>{if(!p.nm||!p.nm.length)return p;const keep=p.nm.map((x,i)=>[x,p.no&&p.no[i]]).filter(z=>inRio(z[0]));return Object.assign({},p,{nm:keep.map(z=>z[0]),no:p.no?keep.map(z=>z[1]):p.no})})});
+  /* 7 Dec (Hansi: 'Open' everywhere): with an official line-up only the 9 sailed positions (+ captain) are listed; a boat sails mid-bow OR floater, so the other slot stays out instead of showing a dash */
+  if(LU)t=Object.assign({},t,{pos:t.pos.filter(p=>p.nm&&p.nm.length)});
   const rows=t.pos.filter(p=>TPXY[p.n]).map(p=>{const ro=p.ro&&p.ro.length?[...new Set(p.ro)]:null,lab=p.p=="captain"?T("captain"):ro?ro.join(" / "):TPLB[p.p]||p.lab||"",rd=p.p=="captain"?"":RO[ro?ro[0]:TPLB[p.p]]||"";
     return `<div class="tpr${p.nm&&p.nm.length?"":" emp"}" data-tp="${p.n}" role="button" tabindex="0"><span class="tpn">${p.n}</span><span class="tpl"><b>${esc(lab)}</b>${rd?`<small>${esc(rd)}</small>`:""}</span><span class="tpns">${p.nm&&p.nm.length?p.nm.map((x,i)=>link(x,p.no&&p.no[i])).join(""):`<span class="tpnm nx">${esc(LU?"–":T("tpOpen"))}</span>`}</span></div>`}).join("");
   return `<h3 class="tsec">${esc(T("tpT"))}</h3>${LU?`<p class="tpsrc">${esc(T("tpLU"))} · ${esc(wday(LU.lu.d))}</p>`:""}<div class="tpw" data-team="${esc(code)}"><div class="tpz"><div class="tpzi">${tpBoat(t.pos)}</div></div><div class="tpl2">${rows}</div></div>`}
