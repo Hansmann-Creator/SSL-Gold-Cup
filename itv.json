@@ -284,6 +284,47 @@
 "n": "Zsombor Berecz",
 "d": 144
 }
+],
+"r4|A|1": [
+{
+"s": "itv/261207/GBR_ROGERS.mp4",
+"p": "itv/261207/GBR_ROGERS.webp",
+"c": "GBR",
+"n": "Nick Rogers",
+"d": 59
+},
+{
+"s": "itv/261207/DEN_RADICH.mp4",
+"p": "itv/261207/DEN_RADICH.webp",
+"c": "DEN",
+"n": "Jesper Radich",
+"d": 100
+}
+],
+"r4|B|1": [
+{
+"s": "itv/261207/NED_HEINER.mp4",
+"p": "itv/261207/NED_HEINER.webp",
+"c": "NED",
+"n": "Roy Heiner",
+"d": 71
+}
+],
+"r4|C|1": [
+{
+"s": "itv/261207/FRA_ROHART.mp4",
+"p": "itv/261207/FRA_ROHART.webp",
+"c": "FRA",
+"n": "Xavier Rohart",
+"d": 91
+},
+{
+"s": "itv/261207/ITA_VASCOTTO.mp4",
+"p": "itv/261207/ITA_VASCOTTO.webp",
+"c": "ITA",
+"n": "Vasco Vascotto",
+"d": 74
+}
 ]
 }
 }
