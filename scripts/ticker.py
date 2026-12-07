@@ -11,7 +11,13 @@ import json, urllib.request, re, datetime, os, sys, statistics
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "tk")
 H = {"User-Agent": "Mozilla/5.0 Chrome/131", "Referer": "https://player.georacing.com/"}
-RM = [("1/32", "r32"), ("1/16", "r16"), ("1/8", "r8"), ("1/4", "r4"), ("Quarter", "r4"), ("1/2", "sf"), ("Semi", "sf")]
+RM = [("1/32", "r32"), ("1/16", "r16"), ("1/8", "r8"), ("1/4", "r4"), ("Quarter", "r4"), ("QF", "r4"), ("1/2", "sf"), ("Semi", "sf")]
+
+def _rn(s):
+    """6 Dec: tolerate other Georacing race names for the later rounds ('Group A - Race 1', 'Race 1 - G1', 'Race 1 – Group 1')."""
+    s = re.sub(r"\bG(?:roup)?\s*-?\s*([1-4])\b", lambda m: "Group " + "ABCD"[int(m.group(1)) - 1], s or "", flags=re.I)
+    m = re.match(r"\s*Group\s*([A-D])\s*[-–·,]?\s*Race\s*(\d)", s, re.I)
+    return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
 
@@ -21,7 +27,7 @@ def get(u):
 
 def race_key(evname, name):
     rid = next((v for k, v in RM if k in evname), None)
-    m = re.match(r"Race\s*(\d)\s*-\s*Group\s*([A-D])", name or "", re.I)
+    m = re.match(r"Race\s*(\d)\s*[-–·,]\s*Group\s*([A-D])", _rn(name), re.I)
     if m and rid: return f"{rid}|{m.group(2).upper()}|{m.group(1)}"
     if re.search(r"petit", name or "", re.I): return "pf|A|1"
     if re.fullmatch(r"\s*(grand\s*)?final\s*", name or "", re.I): return "f|A|1"

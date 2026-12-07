@@ -4,7 +4,13 @@ Writes timing.json (read by the app to estimate delays). Prints 'changed' when t
 import json, urllib.request, re, statistics, datetime, os, sys
 H = {"User-Agent": "Mozilla/5.0 Chrome/131", "Referer": "https://player.georacing.com/"}
 get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=20))
-RM = [("1/32", "r32"), ("1/16", "r16"), ("1/8", "r8"), ("1/4", "r4"), ("Quarter", "r4"), ("1/2", "sf"), ("Semi", "sf")]
+RM = [("1/32", "r32"), ("1/16", "r16"), ("1/8", "r8"), ("1/4", "r4"), ("Quarter", "r4"), ("QF", "r4"), ("1/2", "sf"), ("Semi", "sf")]
+
+def _rn(s):
+    """6 Dec: tolerate other Georacing race names for the later rounds ('Group A - Race 1', 'Race 1 - G1', 'Race 1 – Group 1')."""
+    s = re.sub(r"\bG(?:roup)?\s*-?\s*([1-4])\b", lambda m: "Group " + "ABCD"[int(m.group(1)) - 1], s or "", flags=re.I)
+    m = re.match(r"\s*Group\s*([A-D])\s*[-–·,]?\s*Race\s*(\d)", s, re.I)
+    return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 Z = lambda d: d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if d else None
 out, rows = {}, []
@@ -16,7 +22,7 @@ try:
         rid = next((v for k, v in RM if k in e["name"]), None)
         for x in get(f"https://player.georacing.com/datas/{e['id']}/races.json"):
             nm = x.get("name") or ""
-            m = re.match(r"Race\s*(\d)\s*-\s*Group\s*([A-D])", nm, re.I)
+            m = re.match(r"Race\s*(\d)\s*[-–·,]\s*Group\s*([A-D])", _rn(nm), re.I)
             if m and rid: key = f"{rid}|{m.group(2).upper()}|{m.group(1)}"
             elif re.search(r"petit", nm, re.I): key = "pf|A|1"
             elif re.fullmatch(r"\s*(grand\s*)?final\s*", nm, re.I): key = "f|A|1"

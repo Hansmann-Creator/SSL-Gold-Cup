@@ -2087,6 +2087,8 @@ function rState2(x){if(raceDone(x))return"done";const t=at(x),n=nowMs();
    const gp=g.plan?Date.parse(g.plan):0;if(gp&&gp>t&&gp-t<6*36e5){if(n<gp-60e3)return"up";if(n<gp+75*60e3)return rcGo(x)?"now":"up";return"past"}}
   if(n>=t-5*60e3&&n<t+75*60e3)return rcGo(x)?"now":"up";if(n>=t+75*60e3)return"past";return"up"}
 function rcGo(x){try{return rsRacing(x)}catch(e){return false}}
+/* 6 Dec: group card "Next race" uses the same live start reference as the race rows (~12:12 instead of the old 12:20 slot) */
+function gnxT(x){try{if(x.d==today()&&!timOf(x).s){const r=startRef(x);if(r&&Math.abs(r-at(x))>6e4)return "~"+rioHM(r).replace(/^0(\d)/,"$1")}}catch(e){}return (x.ap?"~":"")+x.t}
 function nextFor(rid,gid){return SCH.filter(x=>x.rid==rid&&x.g==gid&&!raceDone(x)&&rState2(x)!="past").sort((a,b)=>at(a)-at(b))[0]}
 const mono=t=>String(t).replace(/\d/g,d=>`<i class="dg">${d}</i>`);
 function cdTxt(t){const d=Math.max(0,Math.round((t-nowMs())/1000)),h=Math.floor(d/3600),m=Math.floor(d%3600/60),sec=d%60,p=n=>String(n).padStart(2,"0");return (h?`${h}:${p(m)}`:`${m}`)+`:${p(sec)}`}
@@ -2249,7 +2251,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function boardGroups(r){let h="";
   if(r.id=="f"||r.id=="pf")h+=`<p class="warn">${T("oneRace")}</p>`;
   h+=`<div class="grid">`+r.groups.map(g=>{const gs=gState(g,r),nx=gs!="done"?nextFor(r.id,g.id):null;
-    return `<section class="g"><div class="gh"><b>${r.groups.length>1?T("group")+" "+esc(g.id):esc(RNm(r))}</b><span class="st">${gs=="live"&&raceNow(r.id,g.id)?`<b class="racenow"><span class="dot live"></span>${esc(T("racingNow"))}</b>`:gs=="done"?`<span class="dot done"></span>${T("decided")}`:""}${gs!="up"?`<button class="shbtn" data-shimg="${r.id}|${esc(g.id)}" aria-label="${esc(T("shareImg"))}" title="${esc(T("shareImg"))}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg></button>`:""}</span></div>${nx?`<div class="gnx">${T("nextRace")}: <b>${["sf","pf","f"].includes(nx.rid)?"":T("race")+" "+nx.n+" · "}${esc(wday(nx.d))} · ${nx.t}</b>${showLocal?` (${esc(locT(nx))} ${T("loc")})`:""}</div>`:""}${gtable(r,g,true)}${needBox(r,g)}</section>`}).join("")+`</div>`;
+    return `<section class="g"><div class="gh"><b>${r.groups.length>1?T("group")+" "+esc(g.id):esc(RNm(r))}</b><span class="st">${gs=="live"&&raceNow(r.id,g.id)?`<b class="racenow"><span class="dot live"></span>${esc(T("racingNow"))}</b>`:gs=="done"?`<span class="dot done"></span>${T("decided")}`:""}${gs!="up"?`<button class="shbtn" data-shimg="${r.id}|${esc(g.id)}" aria-label="${esc(T("shareImg"))}" title="${esc(T("shareImg"))}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3M8 7l4-4 4 4M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg></button>`:""}</span></div>${nx?`<div class="gnx">${T("nextRace")}: <b>${["sf","pf","f"].includes(nx.rid)?"":T("race")+" "+nx.n+" · "}${esc(wday(nx.d))} · ${esc(gnxT(nx))}</b>${showLocal?` (${esc(locT(nx))} ${T("loc")})`:""}</div>`:""}${gtable(r,g,true)}${needBox(r,g)}</section>`}).join("")+`</div>`;
   return h+schedFor(r)}
 const MBC={r32:"R1",r16:"R2",r8:"EF",r4:"QF",sf:"SF"};
 const KO=["r32","r16","r8","r4","sf"];
@@ -2347,7 +2349,7 @@ function home(){let h=liveBar()+delayBanner()+champ()+heroA();
   h+=todayCard()+sotdHome();
   const lr=latestRound();
   if(lr)h+=`<a class="sec dv secl" href="#round-${lr.id}"><span>${T("latest")} · ${esc(RNm(lr))}</span><i aria-hidden="true">›</i></a><div class="lat">${lr.groups.map(g=>mbox(lr,g,{go:"round-"+lr.id,nob:1})).join("")}</div>`;
-  h+=videosHome();
+  h+=videosHome(h.includes('class="wlcw"'));
   h+=newsHome();
   h+=`<h3 class="sec dv">${T("explore")}</h3><div class="tiles2">${["board","bracket","teams","sailors","qualifying","gc2023"].map(k=>`<button class="xt xt-${k}" data-go="${k=="board"?"round-"+current():k}"><span class="xti">${svg(TI[k])}</span><span class="xtw" aria-hidden="true">${svg(TI[k])}</span><b>${esc(T("tiles")[k][0])}</b><small>${esc(T("tiles")[k][1])}</small></button>`).join("")}</div>`;
   return h}
@@ -3893,10 +3895,11 @@ const ISLIVE=()=>!!(LIVEV&&LIVEV.live);
 function lvBtnHtml(){const L=ISLIVE();return `<button class="lvbtn${L?" on":""}" data-lvx="1"><span class="lvi">${L?'<i class="ldot"></i>':'<svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>'}</span><span><b>${L?"LIVE":esc(T("liveStream"))}</b><small>${esc(L?T("watchLive"):"YouTube")}</small></span></button>`}
 function liveCard(){/* 4 Dec: 'The race is on' only while a race really is on the water – the stream runs long before the first start (13:30: 'Das Rennen läuft' 15 min before the postponed C3) */const L=ISLIVE()?(SCH.filter(x=>rState2(x)=="now"&&!FINT(x))[0]||{}):null,N=L&&L.d?null:nextRaceX();
   return `<button class="wlc${L?" on":""}" data-live="1">${LIVEV&&LIVEV.id?`<span class="wlt"><img src="https://i.ytimg.com/vi/${esc(LIVEV.id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><i>${L?'<span class="ldot"></span>':"▶"}</i></span>`:`<span class="wli">${L?'<span class="ldot"></span>':"▶"}</span>`}<span><b>${esc(L?T("watchLive"):T("liveStream"))}</b><small>${esc(L&&L.d?T("liveNow"):LIVEV&&LIVEV.start&&LIVEV.start*1e3>nowMs()?`${wday(new Date(LIVEV.start*1e3-3*36e5).toISOString().slice(0,10))} · ${rioClock(LIVEV.start*1e3)} ${T("rioT")}`:N?`${T("nextRace")}: ${nxWhen(N)}`:"YouTube · Star Sailors League")}</small></span><span aria-hidden="true">›</span></button>`}
-function videosHome(){if(!VIDS.length)return `<h3 class="sec dv">${T("vidT")}</h3>${liveCard()}`;let L=VIDS.filter(v=>!SPOIL||Date.parse(v.d)<=SPCUT);const hid=VIDS.length-L.length;
+/* 6 Dec: no second/third "Watch live" card when the day card already shows one (videos.json does not exist, so the section was only that duplicate) */
+function videosHome(hasLive){const LC=hasLive?"":liveCard();if(!VIDS.length)return LC?`<h3 class="sec dv">${T("vidT")}</h3>${LC}`:"";let L=VIDS.filter(v=>!SPOIL||Date.parse(v.d)<=SPCUT);const hid=VIDS.length-L.length;
   const hl=L.filter(isHL),list=(hl.length?hl:L).slice(0,6);if(!list.length&&!hid)return"";
   const card=(v,big)=>`<button class="vid${big?" big":""}" data-vid="${esc(v.id)}"><span class="vth"><img src="https://i.ytimg.com/vi/${esc(v.id)}/${big?"hqdefault":"mqdefault"}.jpg" alt="" loading="lazy"><i aria-hidden="true">▶</i></span><b>${esc(v.t)}</b><small>${esc(wday(String(v.d).slice(0,10)))}</small></button>`;
-  return `<h3 class="sec dv">${T("vidT")}</h3>${list.length?card(list[0],1)+`<div class="vrow">${list.slice(1).map(v=>card(v)).join("")}</div>`:""}${hid?`<p class="warn">🙈 ${esc(T("vidHid")(hid))}</p>`:""}${liveCard()}<p class="more1"><a href="https://www.youtube.com/@Starsailors/videos" target="_blank" rel="noopener">${T("vidAll")}</a></p>`}
+  return `<h3 class="sec dv">${T("vidT")}</h3>${list.length?card(list[0],1)+`<div class="vrow">${list.slice(1).map(v=>card(v)).join("")}</div>`:""}${hid?`<p class="warn">🙈 ${esc(T("vidHid")(hid))}</p>`:""}${LC}<p class="more1"><a href="https://www.youtube.com/@Starsailors/videos" target="_blank" rel="noopener">${T("vidAll")}</a></p>`}
 function openVideo(id){const v=VIDS.find(x=>x.id==id);if(!v)return;const d=$("#tmd");openCode=null;
   d.innerHTML=`<div class="th"><div><div class="nick">YouTube · Star Sailors League</div><h2 style="font-size:19px">${esc(v.t)}</h2></div><div class="thb"><button class="x" aria-label="${T("close")}">✕</button></div></div><div class="tb"><div class="vframe"><iframe src="https://www.youtube-nocookie.com/embed/${esc(v.id)}?autoplay=1&playsinline=1&rel=0" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe></div><div class="tact"><a class="tbtn" href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${T("vidOpen")}</a></div></div>`;
   d.querySelector(".x").onclick=()=>d.close();show(d);gcEvent("video")}
@@ -5080,6 +5083,8 @@ function render0(keepScroll){const y=scrollY;chrome();
   ladder();const M=$("#main");const dir=COMP?RDIR:0;RDIR=0;
   M.innerHTML=(["home","board","bracket","teams"].includes(view)?spoilBanner():"")+(view=="home"?home():view=="more"?more():view=="sailors"?sailorsView():view=="board"?board():view=="bracket"?bracket():view=="qualifying"?qualifying():view=="gc2023"?gc23():view=="results"?results():teamView());
   document.body.dataset.view=view;if(view=="home")try{dchipsPos()}catch(e){}
+  /* 6 Dec: the Final Series matchboard opens at the round that is on (one column of context to the left), not at the 1/32 column */
+  if(view!="bracket")window.__mbx=null;else try{const w=document.querySelector("#main .mbw");if(w&&!w.__auto){w.__auto=1;if(window.__mbx!=null)w.scrollLeft=window.__mbx;else{const c=w.querySelector(`.mc[data-rid="${current()}"]`),p=c&&c.previousElementSibling;if(c&&c.offsetLeft>w.clientWidth*.6)w.scrollLeft=Math.max(0,(p&&p.classList.contains("mc")?p.offsetLeft:c.offsetLeft)-8)}window.__mbx=w.scrollLeft;w.addEventListener("scroll",()=>{window.__mbx=w.scrollLeft},{passive:true})}}catch(e){}
   if(dir){M.classList.remove("swl","swr");void M.offsetWidth;M.classList.add(dir>0?"swl":"swr");setTimeout(()=>M.classList.remove("swl","swr"),400)}
   else if(TABPREV&&TW!=TABPREV){const o=TORD.indexOf(TW)-TORD.indexOf(TABPREV);M.classList.remove("tbl","tbr");void M.offsetWidth;M.classList.add(o>0?"tbl":"tbr");clearTimeout(M._tt);M._tt=setTimeout(()=>M.classList.remove("tbl","tbr"),300)}
   TABPREV=TW;if(MBV.includes(view)){if(MBS&&MBS.v&&MBS.v!=view)MBS=null;const g=M.querySelector(".mbg");if(g&&MBZ!=1)g.style.zoom=MBZ;requestAnimationFrame(mbLines)}
