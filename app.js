@@ -921,9 +921,14 @@ function luPos(code,t){const lu=luOf(code);if(!lu)return null;const cap=t&&t.pos
   const S=TPSK.map(([n,p])=>({n,p,nm:n==10&&cap?cap.nm||[]:[],no:[],ro:[]}));
   lu.L.forEach(([no,nm,pos,rn])=>{const k=TPK[pos]||"floater";let s=S.find(x=>x.p==k&&x.n!=10&&!x.nm.length)||S.find(x=>x.n==11);s.nm.push(rn||nm);s.no.push(no);s.ro.push(pos)});
   return{lu,pos:S}}
-function tPos(code){const t0=tsOf(code),LU=luPos(code,t0),t=LU||t0;if(!t||!t.pos||!t.pos.length)return"";const sq=squad(code),pn=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
-  const link=(nm,no)=>{const N=no?`<i class="tpno">#${esc(no)}</i>`:"",k=pn(nm),P=sq.ppl.find(x=>pn(x.name)==k)||sq.ppl.find(x=>{const a=pn(x.name).split(/\s+/),b=k.split(/\s+/);return a[0]==b[0]&&a[a.length-1]==b[b.length-1]});return P?`<span class="tpnm" data-tps="${P.i}">${N}${esc(P.name)}</span>`:`<span class="tpnm nx">${N}${esc(nm)}</span>`};
+function tPos(code){const t0=tsOf(code),LU=luPos(code,t0);let t=LU||t0;if(!t||!t.pos||!t.pos.length)return"";const sq=squad(code),pn=x=>String(x).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().trim();
+  /* 7 Dec: also match by surname alone when it is unique in the squad (chart 'Nikolaus Beulke' = roster 'Nick Beulke') */const fnd=nm=>{const k=pn(nm),b=k.split(/\s+/);return sq.ppl.find(x=>pn(x.name)==k)||sq.ppl.find(x=>{const a=pn(x.name).split(/\s+/);return a[0]==b[0]&&a[a.length-1]==b[b.length-1]})||(()=>{const L=sq.ppl.filter(x=>{const a=pn(x.name).split(/\s+/);return a[a.length-1]==b[b.length-1]});return L.length==1?L[0]:null})()};
+  const link=(nm,no)=>{const N=no?`<i class="tpno">#${esc(no)}</i>`:"",P=fnd(nm);return P?`<span class="tpnm" data-tps="${P.i}">${N}${esc(P.name)}</span>`:`<span class="tpnm nx">${N}${esc(nm)}</span>`};
   const RO=T("roles")||{};
+  /* 7 Dec: without an official line-up the team-site chart can be stale (USA: Shampain, Barnes … are not in Rio) – when the team has Rio portraits, only names of that crew are shown */
+  const RC=!LU&&sq.ppl.filter(x=>x.raid).length>=6;const inRio=nm=>{const P=fnd(nm);return !!(P&&P.raid)};
+  t=Object.assign({},t,{pos:t.pos.map(p=>{if(!p.nm||p.nm.length<2)return p;const seen=new Set(),keep=[];p.nm.forEach((x,i)=>{const P=fnd(x),id=P?"i"+P.i:pn(x);if(!seen.has(id)){seen.add(id);keep.push([x,p.no&&p.no[i]])}});return Object.assign({},p,{nm:keep.map(z=>z[0]),no:p.no?keep.map(z=>z[1]):p.no})})});
+  if(RC)t=Object.assign({},t,{pos:t.pos.map(p=>{if(!p.nm||!p.nm.length)return p;const keep=p.nm.map((x,i)=>[x,p.no&&p.no[i]]).filter(z=>inRio(z[0]));return Object.assign({},p,{nm:keep.map(z=>z[0]),no:p.no?keep.map(z=>z[1]):p.no})})});
   const rows=t.pos.filter(p=>TPXY[p.n]).map(p=>{const ro=p.ro&&p.ro.length?[...new Set(p.ro)]:null,lab=p.p=="captain"?T("captain"):ro?ro.join(" / "):TPLB[p.p]||p.lab||"",rd=p.p=="captain"?"":RO[ro?ro[0]:TPLB[p.p]]||"";
     return `<div class="tpr${p.nm&&p.nm.length?"":" emp"}" data-tp="${p.n}" role="button" tabindex="0"><span class="tpn">${p.n}</span><span class="tpl"><b>${esc(lab)}</b>${rd?`<small>${esc(rd)}</small>`:""}</span><span class="tpns">${p.nm&&p.nm.length?p.nm.map((x,i)=>link(x,p.no&&p.no[i])).join(""):`<span class="tpnm nx">${esc(LU?"–":T("tpOpen"))}</span>`}</span></div>`}).join("");
   return `<h3 class="tsec">${esc(T("tpT"))}</h3>${LU?`<p class="tpsrc">${esc(T("tpLU"))} · ${esc(wday(LU.lu.d))}</p>`:""}<div class="tpw" data-team="${esc(code)}"><div class="tpz"><div class="tpzi">${tpBoat(t.pos)}</div></div><div class="tpl2">${rows}</div></div>`}
@@ -2046,9 +2051,9 @@ function squad(code){if(SQ[code])return SQ[code];const t=RO[code],I=INFO[code]||
   const capn=tc(t?t.c:(I.captain||"")).toLowerCase();out.forEach(p=>{if(p.name.toLowerCase()==capn)p.cap=true});
   out.forEach(p=>{const pt=tok(p.name);let best=null,bs=0;
     crew.forEach(c=>{if(c.used)return;let s=c.t.filter(w=>pt.includes(w)).length*2;if(!s){const f=c.t.filter(w=>pt.some(v=>near(v,w))).length;if(f>=2||(f&&String(c.no)==p.no))s=f*2}/* 7 Dec: one shared given name is not enough (USA Ian Coleman ≠ Ian Liberty) – then the surname must match too */if(s==2&&String(c.no)!=p.no){const a=c.t[c.t.length-1],b=pt[pt.length-1];if(!(a==b||near(a,b)))s=0}if(s&&String(c.no)==p.no)s+=1;if(s>bs){bs=s;best=c}});
-    if(best){best.used=true;p.img=best.img;if(!/^\d+$/.test(p.no))p.no=String(best.no)}});
+    if(best){best.used=true;p.img=best.img;p.raid=1;if(!/^\d+$/.test(p.no))p.no=String(best.no)}});
   out.forEach(p=>{if(!p.img){const f=PFM[C+"|"+p.name];if(f){p.img="img/pf/"+f+".webp";p.pf=1}}});
-  crew.filter(c=>!c.used).forEach(c=>out.push({name:c.name,no:String(c.no),img:c.img,cap:false,k:null,extra:true}));
+  crew.filter(c=>!c.used).forEach(c=>out.push({name:c.name,no:String(c.no),img:c.img,cap:false,k:null,extra:true,raid:1}));
   out.forEach((p,i)=>{p.i=i;p.code=C});
   return SQ[code]={n:NICKFIX[C]||(t&&t.n)||I.nick||"",c:t?tc(t.c):(I.captain||""),ppl:out}}
 const av=(p,small)=>`<span class="av${small?" s":""}${p.img?" ph":""}">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:esc(ini(p.name))}${/^\d+$/.test(p.no)?`<i>${esc(p.no)}</i>`:""}</span>`;
@@ -2924,7 +2929,8 @@ function pTeam(code){if(!isTeam(code))return;openCode=code;const d=$("#pg"),sq=s
   let h=`<div class="th"><span class="fg">${FL(code)}</span><div><div class="nick">${esc(sq.n||code)}</div><h2>${esc(NM(code))}</h2></div>
   <div class="thb"><button class="fv ${favs.has(code)?"on":""}" aria-pressed="${favs.has(code)}" title="${favs.has(code)?T("favOn"):T("favOff")}">${favs.has(code)?"★":"☆"}</button><button class="ln" title="${T("ui").share}" aria-label="${T("ui").share}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg></button><button class="x" aria-label="${T("close")}">✕</button></div></div><div class="tb">${tsHero(code)}`;
   const lp=TM&&TM.path[TM.path.length-1],tnx=lp&&!TM.out?nextFor(lp.r.id,lp.g.id):null;
-  const pics=sq.ppl.filter(p=>p.img);
+  /* 7 Dec (Hansi): sailors with an official Rio (RAID) portrait = the crew actually in Rio → first, by jersey number; older platform/team-site photos after them */
+  const pics=sq.ppl.filter(p=>p.img).map((p,j)=>[p,j]).sort((a,b)=>((b[0].raid?1:0)-(a[0].raid?1:0))||(a[0].raid&&b[0].raid?((+a[0].no||99)-(+b[0].no||99)):0)||a[1]-b[1]).map(x=>x[0]);
   if(pics.length)h+=`<h3 class="tsec">${esc(T("lineup"))}</h3><div class="strip" aria-label="${esc(T("lineup"))}">${pics.map(p=>`<figure role="button" tabindex="0" data-pi="${p.i}"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy"><figcaption><span class="fitn"><b>${/^\d+$/.test(p.no)?esc(p.no):""}</b> ${esc(surname(p.name))}</span>${p.k||p.cap?`<small class="fpos">${esc(p.k?posL(p):T("captain"))}</small>`:""}</figcaption></figure>`).join("")}</div>`;
   h+=tPos(code);
   /* placement: current group table, then the race-by-race status card, then the path through the rounds */
