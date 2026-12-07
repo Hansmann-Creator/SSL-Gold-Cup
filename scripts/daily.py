@@ -93,6 +93,7 @@ def roster():
         for row in o["s"]:
             if row[0] in gone:
                 k = f"{code}|{row[0]}"
+                if any(len(set(tok(row[0])) & set(tok(r[0]))) >= 2 for r in n["s"]): continue   # same sailor, new spelling on the page
                 if in_rio(row[0]): keep_rows.append(row)
                 elif k in pend or FORCE: removed.setdefault(code, []).append(row[0])
                 else: nxt[k] = today; keep_rows.append(row)

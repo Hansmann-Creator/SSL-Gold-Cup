@@ -198,6 +198,11 @@ for code,old in OLD.items():
     if len(dist)>1: rep["conf"].append({"name":p["name"],"rio":p["rio"],"rioPos":rp,"chart":p["chart"],"site":sitek,"xls":xl,"show":ks})
     if "old" not in p["src"] or (site and "site" not in p["src"] and p["src"]!={"old"}): 
       if p["src"]-{"old"} and "old" not in p["src"]: rep["added"].append((p["name"],sorted(p["src"]),p["rio"],ks))
+  # (6 Dec) a team-page number shared by several sailors is a position, not a jersey (NED: three '#3 Pit', ESP: two #3, two #5) -> TBD
+  sn=collections.Counter(r_[2] for r_ in rows if re.fullmatch(r"\d+",r_[2]))
+  rioN={str(p["rio"]) for p in people if p["rio"]}
+  for r_ in rows:
+    if sn.get(r_[2],0)>1 and r_[2] not in rioN: r_[2]="TBD"
   NEW[code]={"n":old.get("n",""),"c":old.get("c",""),"s":rows}
   REPORT[code]=rep
 json.dump(NEW,open('roster.json','w'),ensure_ascii=False,separators=(',',':'))

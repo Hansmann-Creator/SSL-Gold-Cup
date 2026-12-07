@@ -1,5 +1,5 @@
 {
- "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec). ren: {\"CODE|Name as on the team page\":\"Correct spelling\"} (6 Dec: GER Richard Schulteis → Schultheis, squad table + chart spell it Schultheis).",
+ "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec). ren: {\"CODE|Name as on the team page\":\"Correct spelling\"} (6 Dec: GER Richard Schulteis → Schultheis, squad table + chart spell it Schultheis). MAS Akiyuddin Mat Zaki, BRA Guilherme Hamelmann, POR Francisca Pinho = spelling of the official line-up graphics.",
  "set": {
   "FRA|EMERIC MICHEL": {
    "no": 5
@@ -56,6 +56,9 @@
   }
  },
  "ren": {
-  "GER|Richard Schulteis": "Richard Schultheis"
+  "GER|Richard Schulteis": "Richard Schultheis",
+  "MAS|Mohd Akiyuddin Mat ZakI": "Mohd Akiyuddin Mat Zaki",
+  "BRA|Guilherme Hamellman": "Guilherme Hamelmann",
+  "POR|Pinho Francisca": "Francisca Pinho"
  }
 }
