@@ -1,6 +1,108 @@
 {
  "days": [
   {
+   "d": "2026-12-07",
+   "r": "r4",
+   "it": [
+    {
+     "c": "FRA",
+     "no": "7",
+     "n": "Xavier Rohart",
+     "k": "r4|C|1",
+     "h": {
+      "en": "Rohart's Les Bleus shine in rain",
+      "de": "Roharts Les Bleus glänzen im Regen",
+      "fr": "Les Bleus de Rohart brillent sous la pluie",
+      "es": "Les Bleus de Rohart brillan bajo la lluvia",
+      "pt": "Les Bleus de Rohart brilham na chuva",
+      "it": "Les Bleus di Rohart brillano sotto la pioggia",
+      "zh": "罗哈特的法国队雨中闪耀",
+      "ar": "فريق روهارت يتألق تحت المطر",
+      "hi": "बारिश में चमके रोहार्ट के ले ब्लू",
+      "bn": "বৃষ্টিতে উজ্জ্বল রোহার্টের লে ব্লু",
+      "ur": "بارش میں روہارٹ کی لے بلو چمکی",
+      "id": "Les Bleus Rohart bersinar di hujan",
+      "ms": "Les Bleus Rohart menyerlah dalam hujan",
+      "ja": "ロアールのレ・ブルー、雨中で輝く",
+      "th": "เลส์ เบลอของโรฮาร์ตเฉิดฉายกลางฝน",
+      "hu": "Rohart Les Bleus-je ragyogott az esőben",
+      "cs": "Rohartovi Les Bleus září v dešti",
+      "uk": "Les Bleus Роара сяють під дощем",
+      "pl": "Les Bleus Roharta błyszczą w deszczu"
+     },
+     "w": {
+      "en": "Xavier Rohart's French crew went left on the first run to take the lead in Group C. They sailed a strong downwind leg in the rain to win the opener ahead of Italy, Spain and Brazil.",
+      "de": "Xavier Rohart und seine französische Crew gingen auf dem ersten Vorwindgang nach links und übernahmen in Gruppe C die Führung. Mit einem starken Vorwindgang im Regen gewannen sie den Auftakt vor Italien, Spanien und Brasilien.",
+      "fr": "L'équipage français de Xavier Rohart est parti à gauche au premier vent arrière pour prendre la tête du groupe C. Un excellent dernier vent arrière sous la pluie lui a offert la victoire devant l'Italie, l'Espagne et le Brésil.",
+      "es": "La tripulación francesa de Xavier Rohart se fue a la izquierda en la primera popa y tomó el liderato del Grupo C. Una gran popa bajo la lluvia le dio la victoria por delante de Italia, España y Brasil.",
+      "pt": "A tripulação francesa de Xavier Rohart foi para a esquerda no primeiro popa e assumiu a liderança do Grupo C. Um ótimo popa debaixo de chuva garantiu a vitória à frente de Itália, Espanha e Brasil.",
+      "it": "L'equipaggio francese di Xavier Rohart è andato a sinistra nella prima poppa ed è passato in testa nel Gruppo C. Un'ottima poppa sotto la pioggia gli ha dato la vittoria davanti a Italia, Spagna e Brasile.",
+      "zh": "哈维尔·罗哈特所在的法国队在第一段顺风走左侧，取得C组领先。他们在雨中顺风航段表现出色，力压意大利、西班牙和巴西赢下首轮。",
+      "ar": "اتجه طاقم كزافييه روهارت الفرنسي يسارًا في أول مسار مع الريح ليتصدر المجموعة C. وأبحر بقوة مع الريح تحت المطر ليفوز بالسباق الافتتاحي أمام إيطاليا وإسبانيا والبرازيل.",
+      "hi": "ज़ेवियर रोहार्ट की फ़्रांसीसी टीम पहले डाउनविंड में बाईं ओर गई और ग्रुप C में आगे निकल गई। बारिश में शानदार डाउनविंड सेलिंग से उसने इटली, स्पेन और ब्राज़ील से आगे पहली रेस जीती।",
+      "bn": "জাভিয়ের রোহার্টের ফরাসি দল প্রথম ডাউনউইন্ডে বাঁ দিকে গিয়ে গ্রুপ C-তে এগিয়ে যায়। বৃষ্টির মধ্যে দুর্দান্ত ডাউনউইন্ডে তারা ইতালি, স্পেন ও ব্রাজিলের আগে প্রথম রেস জেতে।",
+      "ur": "زاویئر روہارٹ کی فرانسیسی ٹیم پہلے ڈاؤن وِنڈ میں بائیں گئی اور گروپ C میں آگے نکل گئی۔ بارش میں شاندار ڈاؤن وِنڈ سیلنگ سے اس نے اٹلی، اسپین اور برازیل سے آگے پہلی ریس جیتی۔",
+      "id": "Kru Prancis Xavier Rohart mengambil kiri di downwind pertama dan memimpin Grup C. Downwind yang apik di tengah hujan membawa mereka menang di depan Italia, Spanyol, dan Brasil.",
+      "ms": "Kru Perancis Xavier Rohart ke kiri pada larian pertama dan mendahului Kumpulan C. Larian ikut angin yang hebat dalam hujan membawa kemenangan di depan Itali, Sepanyol dan Brazil.",
+      "ja": "グザビエ・ロアールらフランスは最初のダウンウインドで左に出てグループCの首位に。雨の中の見事なダウンウインドで、イタリア、スペイン、ブラジルを抑えて初戦を制した。",
+      "th": "ทีมฝรั่งเศสของซาเวียร์ โรฮาร์ตไปทางซ้ายในช่วงตามลมแรกและขึ้นนำกลุ่ม C พวกเขาแล่นตามลมได้ยอดเยี่ยมท่ามกลางสายฝน คว้าชัยเรซแรกเหนืออิตาลี สเปน และบราซิล",
+      "hu": "Xavier Rohart francia legénysége az első hátszeles szakaszon balra húzódott, és átvette a vezetést a C csoportban. Az esőben vitorlázott erős hátszeles szakasszal megnyerték a nyitófutamot Olaszország, Spanyolország és Brazília előtt.",
+      "cs": "Francouzská posádka Xaviera Roharta šla na první zadní plavbě doleva a ujala se vedení ve skupině C. Silnou zadní plavbou v dešti vyhrála úvodní rozjížďku před Itálií, Španělskem a Brazílií.",
+      "uk": "Французький екіпаж Ксав'є Роара пішов ліворуч на першому повному курсі й очолив групу C. Сильний повний курс під дощем приніс перемогу в перших перегонах попереду Італії, Іспанії та Бразилії.",
+      "pl": "Francuska załoga Xaviera Roharta poszła w lewo na pierwszym kursie z wiatrem i objęła prowadzenie w grupie C. Mocny kurs z wiatrem w deszczu dał jej wygraną przed Włochami, Hiszpanią i Brazylią."
+     }
+    },
+    {
+     "c": "ITA",
+     "no": "10",
+     "n": "Vasco Vascotto",
+     "k": "r4|C|1",
+     "h": {
+      "en": "Vascotto's early tack pays off",
+      "de": "Vascottos frühe Wende zahlt sich aus",
+      "fr": "Le virement précoce de Vascotto paie",
+      "es": "La virada temprana de Vascotto rinde",
+      "pt": "Virada antecipada de Vascotto compensa",
+      "it": "La virata anticipata di Vascotto paga",
+      "zh": "瓦斯科托提前换舷奏效",
+      "ar": "انعطافة فاسكوتو المبكرة تؤتي ثمارها",
+      "hi": "वास्कोटो का जल्दी टैक काम आया",
+      "bn": "ভাসকোত্তোর আগেভাগে ট্যাক কাজে লাগল",
+      "ur": "واسکوتو کا جلد ٹیک کام آیا",
+      "id": "Tack awal Vascotto berbuah hasil",
+      "ms": "Tack awal Vascotto membuahkan hasil",
+      "ja": "ヴァスコットの早めのタックが奏功",
+      "th": "การเปลี่ยนใบเร็วของวาสคอตโตได้ผล",
+      "hu": "Megérte Vascotto korai fordulója",
+      "cs": "Vascottův brzký obrat se vyplatil",
+      "uk": "Ранній поворот Васкотто окупився",
+      "pl": "Wczesny zwrot Vascotto się opłacił"
+     },
+     "w": {
+      "en": "Italy's captain Vasco Vascotto, a 29-time world champion, called an early tack on the second beat. The Gladiators passed Brazil and Spain and sealed second place.",
+      "de": "Italiens Kapitän Vasco Vascotto, 29-facher Weltmeister, ließ auf der zweiten Kreuz früh wenden. Die Gladiators zogen an Brasilien und Spanien vorbei und sicherten sich Platz zwei.",
+      "fr": "Le capitaine italien Vasco Vascotto, 29 fois champion du monde, a fait virer tôt dans le deuxième près. Les Gladiators ont dépassé le Brésil et l'Espagne et assuré la 2e place.",
+      "es": "El capitán de Italia, Vasco Vascotto, 29 veces campeón del mundo, ordenó una virada temprana en la segunda ceñida. Los Gladiators superaron a Brasil y España y aseguraron el segundo puesto.",
+      "pt": "O capitão da Itália, Vasco Vascotto, 29 vezes campeão mundial, mandou virar cedo na segunda orça. Os Gladiators passaram Brasil e Espanha e garantiram o segundo lugar.",
+      "it": "Il capitano azzurro Vasco Vascotto, 29 volte campione del mondo, ha chiamato una virata anticipata nella seconda bolina. I Gladiators hanno superato Brasile e Spagna e chiuso secondi.",
+      "zh": "意大利队长、29次世界冠军瓦斯科·瓦斯科托在第二段迎风果断提前换舷。“角斗士”超越巴西和西班牙，锁定第二名。",
+      "ar": "قرر قائد إيطاليا فاسكو فاسكوتو، بطل العالم 29 مرة، الانعطاف مبكرًا في الصعود الثاني. فتجاوز فريق المصارعين البرازيل وإسبانيا وحسم المركز الثاني.",
+      "hi": "इटली के कप्तान वास्को वास्कोटो, 29 बार के विश्व चैंपियन, ने दूसरी बीट पर जल्दी टैक का फ़ैसला किया। ग्लैडिएटर्स ने ब्राज़ील और स्पेन को पीछे छोड़कर दूसरा स्थान पक्का किया।",
+      "bn": "ইতালির অধিনায়ক, ২৯ বারের বিশ্বচ্যাম্পিয়ন ভাস্কো ভাসকোত্তো দ্বিতীয় বিটে আগেভাগে ট্যাকের সিদ্ধান্ত নেন। গ্ল্যাডিয়েটর্স ব্রাজিল ও স্পেনকে ছাড়িয়ে দ্বিতীয় স্থান নিশ্চিত করে।",
+      "ur": "اٹلی کے کپتان واسکو واسکوتو، 29 بار کے عالمی چیمپئن، نے دوسری بیٹ پر جلد ٹیک کا فیصلہ کیا۔ گلیڈی ایٹرز نے برازیل اور اسپین کو پیچھے چھوڑ کر دوسری پوزیشن پکی کی۔",
+      "id": "Kapten Italia Vasco Vascotto, 29 kali juara dunia, memutuskan tack lebih awal di upwind kedua. Gladiators melewati Brasil dan Spanyol lalu mengunci posisi kedua.",
+      "ms": "Kapten Itali Vasco Vascotto, 29 kali juara dunia, memutuskan tack awal pada pukulan kedua. Gladiators memintas Brazil dan Sepanyol lalu mengunci tempat kedua.",
+      "ja": "世界選手権29度優勝のイタリア主将ヴァスコ・ヴァスコットが2回目のアップウインドで早めのタックを指示。グラディエーターズはブラジルとスペインをかわし2位を確保した。",
+      "th": "วาสโก วาสคอตโต กัปตันอิตาลีและแชมป์โลก 29 สมัย สั่งเปลี่ยนใบเร็วในช่วงทวนลมที่สอง ทีมกลาดิเอเตอร์แซงบราซิลและสเปน ปิดอันดับสองได้",
+      "hu": "Olaszország csapatkapitánya, a 29-szeres világbajnok Vasco Vascotto a második kreuzon korai fordulót rendelt el. A Gladiators megelőzte Brazíliát és Spanyolországot, és bebiztosította a második helyet.",
+      "cs": "Italský kapitán Vasco Vascotto, 29násobný mistr světa, nařídil na druhé křižovačce brzký obrat. Gladiators předjeli Brazílii i Španělsko a zajistili si druhé místo.",
+      "uk": "Капітан Італії Васко Васкотто, 29-разовий чемпіон світу, скомандував ранній поворот на другій лавіровці. «Гладіатори» обійшли Бразилію та Іспанію й закріпили друге місце.",
+      "pl": "Kapitan Włoch Vasco Vascotto, 29-krotny mistrz świata, zarządził wczesny zwrot na drugiej halsówce. Gladiators wyprzedzili Brazylię i Hiszpanię i zapewnili sobie drugie miejsce."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-05",
    "r": "r8",
    "it": [
