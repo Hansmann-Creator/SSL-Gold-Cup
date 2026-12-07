@@ -1,5 +1,37 @@
 [
 {
+"d": "2026-12-07",
+"roster": {
+"added": {
+"POR": [
+"Pinho Francisca"
+],
+"MAS": [
+"Mohd Akiyuddin Mat ZakI"
+],
+"BRA": [
+"Guilherme Hamellman"
+],
+"GER": [
+"Richard Schulteis"
+]
+},
+"removed": {}
+},
+"profiles": {
+"before": 461,
+"after": 485,
+"newBios": 11
+},
+"issues": [],
+"notes": [
+"Line-up applied: BRA: Robert Scheidt ['Pit'] -> Helm; BRA: Bruna Patricio ['Mid-Bow'] -> Floater; HUN: Zsófia Deák ['Tactician'] -> Floater; HUN: Marcell Goszleth #9 -> #5; HUN: Elizabet Virág Tóth ['Pit'] -> Floater; HUN: Aron Nemeth ['Helm'] -> Bow; HUN: Zsombor Berecz #10 -> #1; THA: Navee Thumpsuntorn ['Main Trimmer'] -> Helm; THA: Kan Kachachuen [] -> Floater; THA: Chusit Punjamala ['Grinder'] -> Main Trimmer; THA: Alex Frefel ['Mid-Bow'] -> Bow; POR: Maria Pereira [] -> Floater; POR: Paulo Manso ['Mid-Bow'] -> Tactician; POR: Pedro Andrade [] -> Main Trimmer; URU: Juan Pedro Coll #4 -> #30; URU: Fernando Taboada ['Trimmer'] -> Main Trimmer; NZL: Megan Thomson ['Mid-Bow'] -> Trimmer; SWE: Emil Wolfgang ['Main Trimmer'] -> Trimmer; SWE: Erik Norlén ['Helm'] -> Trimmer; FRA: Julia D'AMODIO ['Mid-Bow'] -> Floater; LTU: Rokas Milevičius [] -> Tactician; UKR: Heorhii Paches #TBD -> #7; UKR: Heorhii Paches [] -> Main Trimmer; ARG: Lucia Falasca ['Mid-Bow'] -> Floater",
+"New sailors: POR: Pinho Francisca; MAS: Mohd Akiyuddin Mat ZakI; BRA: Guilherme Hamellman; GER: Richard Schulteis",
+"1 sailor(s) missing on a team page today – removed tomorrow if still missing",
+"Profiles: 485 sailors matched, 34 new, 11 bios new or changed"
+]
+},
+{
 "d": "2026-12-06",
 "roster": {
 "added": {},

@@ -1,95 +1,13 @@
 {
  "POR": {
   "removed": [],
-  "added": [
-   [
-    "Mariana Lobato",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Vasco Serpa",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Diogo Costa",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Beatriz Domingos",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Pedro Costa",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [],
   "multi": []
  },
  "UKR": {
   "removed": [],
-  "added": [
-   [
-    "Valeriy Kudryashov",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Stanislav Mulko",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "YULIYA FREESPIRIT",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Heorhii Paches",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Semen Khashchyna",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "ANASTASIA KOLESNICHENKO",
@@ -111,9 +29,7 @@
   "multi": []
  },
  "COL": {
-  "removed": [
-   "Adriana Rodriguez"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -158,71 +74,13 @@
  },
  "LTU": {
   "removed": [],
-  "added": [
-   [
-    "Gintarè Scheidt",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Emilis Valentinaitis",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Simonas Jeršovas",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [],
   "multi": []
  },
  "TAH": {
   "removed": [],
-  "added": [
-   [
-    "Vaimiti RIGAL",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Manoarii PLICHART",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Maireraurea TETOHU",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Swann HIRLEMANN",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Heiniti Maiarii",
@@ -433,32 +291,7 @@
  },
  "EST": {
   "removed": [],
-  "added": [
-   [
-    "Peter Saraskin",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "August Luure",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Karl Kolk",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Ago Rebane",
@@ -480,13 +313,7 @@
   "multi": []
  },
  "MAS": {
-  "removed": [
-   "Mohamad Faizal Norizan",
-   "Nur Shazrin Mohamad Latif",
-   "Mohd Saifullah Mohd Esa",
-   "Mohd Azhar Sadon Zubir",
-   "Muhammad Farhan Hamid"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -539,16 +366,7 @@
  },
  "URU": {
   "removed": [],
-  "added": [
-   [
-    "Dolores Moreira",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [],
   "multi": []
  },
@@ -580,24 +398,7 @@
  },
  "OMA": {
   "removed": [],
-  "added": [
-   [
-    "Ahmed Al Hasani",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Nawaf Al Ghdani",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Marwa Al Khaifi",
@@ -626,56 +427,7 @@
  },
  "HUN": {
   "removed": [],
-  "added": [
-   [
-    "Domonkos Németh",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Lilik Ákos",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Huder Lél",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Dorottya Csermák",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Natasa Hammer",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Sándor Varjas",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Zsombor Berecz",
@@ -878,16 +630,7 @@
  },
  "CHI": {
   "removed": [],
-  "added": [
-   [
-    "Paula Herman",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Andrés Ducasse",
@@ -948,88 +691,7 @@
  },
  "THA": {
   "removed": [],
-  "added": [
-   [
-    "Anusorn Ngamrit",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Suthon Yampinid",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Jaray Tipsuk",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Sophia Montgomery",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Patteera Meeyousamsen",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Totsapon Mahawichean",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Grace Montgomery",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Jirrawat Jadklay",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Chanyim Kamolwan",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "ML Weka Bhanubandh",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Kala Phiriyaporn",
@@ -1138,72 +800,7 @@
  },
  "PER": {
   "removed": [],
-  "added": [
-   [
-    "Jean Paul de Trazegnies",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Renzo Sanguineti",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Daniel Mendoza",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Ismael Muelle",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Florencia Chiarella",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Caterina Romero",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Maria Gracia Vegas",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Javier Figueroa",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Adriana Barrón",
@@ -1226,16 +823,7 @@
  },
  "CZE": {
   "removed": [],
-  "added": [
-   [
-    "Beáta Dokoupilova",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Tomas Vika",
@@ -1293,34 +881,14 @@
   "multi": []
  },
  "SUI": {
-  "removed": [
-   "Nils Frei",
-   "Nils Theuninck",
-   "Florian Trüb",
-   "Mathieu Ravussin",
-   "Maxime Bachelin",
-   "Justine Mettraux",
-   "Maja Siegenthaler",
-   "Lukas Gerig",
-   "Sophie Moosegard",
-   "Marc Monnin"
-  ],
+  "removed": [],
   "added": [],
   "conf": [],
   "multi": []
  },
  "POL": {
   "removed": [],
-  "added": [
-   [
-    "Slawosz Uznanski",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Mateusz Kusznierewicz",
@@ -1381,16 +949,7 @@
  },
  "CAN": {
   "removed": [],
-  "added": [
-   [
-    "Benjamin Daniel",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [],
   "multi": []
  },
@@ -1499,48 +1058,7 @@
  },
  "ARG": {
   "removed": [],
-  "added": [
-   [
-    "Diego Garay",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Cruz González Smith",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Mateo Majdalani",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Anastacia Bok",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Maciel Cichetti",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Mariano Caputo",
@@ -1568,72 +1086,8 @@
   "multi": []
  },
  "GBR": {
-  "removed": [
-   "Nic Asher",
-   "James Peters"
-  ],
-  "added": [
-   [
-    "Gerry Mitchell",
-    [
-     "chart",
-     "site"
-    ],
-    null,
-    [
-     "Helm"
-    ]
-   ],
-   [
-    "Hannah Peters",
-    [
-     "chart",
-     "site"
-    ],
-    null,
-    [
-     "Pit"
-    ]
-   ],
-   [
-    "Krishan Bhogal",
-    [
-     "chart",
-     "site"
-    ],
-    null,
-    [
-     "Main Trimmer"
-    ]
-   ],
-   [
-    "Nick Rogers",
-    [
-     "chart",
-     "site"
-    ],
-    null,
-    [
-     "Tactician"
-    ]
-   ],
-   [
-    "Dave Carr",
-    [
-     "site"
-    ],
-    null,
-    []
-   ],
-   [
-    "Matilda Nicholls",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "removed": [],
+  "added": [],
   "conf": [
    {
     "name": "James Dodd",
@@ -1656,16 +1110,7 @@
  },
  "DEN": {
   "removed": [],
-  "added": [
-   [
-    "Gustav Schwennesen",
-    [
-     "site"
-    ],
-    null,
-    []
-   ]
-  ],
+  "added": [],
   "conf": [
    {
     "name": "Sebastian Wright Olsen",
