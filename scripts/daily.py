@@ -12,6 +12,7 @@ Steps
 import json, os, re, subprocess, sys, time, datetime, copy
 sys.path.insert(0, os.path.dirname(__file__))
 from profiles import text, fetch
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'tools', 'positions'))
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 P = lambda *a: os.path.join(ROOT, *a)
@@ -24,8 +25,36 @@ issues, notes = [], []
 def names(r): return {row[0] for row in r["s"]}
 
 
+def tok(s):
+    import unicodedata
+    s = "".join(ch for ch in unicodedata.normalize("NFD", str(s)) if unicodedata.category(ch) != "Mn").lower()
+    return [w for w in re.split(r"[^a-z]+", s) if len(w) > 2 and w not in {"mohd", "muhamad", "muhammad", "mohamed", "mohamad", "bin", "binti", "nur", "abdul", "van", "von", "the"}]
+
+
+def rio_seen():
+    """Sailors documented in Rio (official day line-ups, RAID portraits, interviews, Sailors of the Day):
+    never dropped just because a team page trims its squad (6 Dec: SSL cut the squads to the Rio crews)."""
+    seen = {}
+    def add(c, n):
+        if c and n: seen.setdefault(c, []).append(n)
+    for d in (load("lineups.json", {}) or {}).get("days", {}).values():
+        for c, rows in d.get("t", {}).items():
+            for r in rows: add(c, r[3] if len(r) > 3 and r[3] else r[1])
+    for c, t in (load("teaminfo.json", {}) or {}).items():
+        for m in t.get("crew", []) or []: add(c, m.get("name"))
+    for L in ((load("itv.json", {}) or {}).get("races") or {}).values():
+        for e in L: add(e.get("c"), e.get("n"))
+    so = load("sotd.json", {}) or {}
+    for d in (so.get("days") or []) + (so.get("rounds") or []):
+        for e in d.get("it", []): add(e.get("c"), e.get("n"))
+    return seen
+
+
 def roster():
+    FORCE = os.environ.get("ROSTER_FORCE") == "1"   # one-off: accept trimmed squads at once (no 2-day wait, no size checks)
     old = load("roster.json")
+    sys.path.insert(0, P("tools", "positions"))
+    seen = rio_seen()
     pages = {}
     for code in old:
         s = fetch(f"https://{code.lower()}.sslgoldcup.com/")
@@ -50,14 +79,22 @@ def roster():
     for code, o in old.items():
         n = new.get(code) or copy.deepcopy(o)
         a = names(n) - names(o); gone = names(o) - names(n)
-        if len(n["s"]) < 0.7 * len(o["s"]) or not n["s"]:
+        # a page with a real squad (>= 9 named sailors) may shrink: SSL trims the squads to the crews in Rio (6 Dec);
+        # sailors documented in Rio (line-ups, RAID portraits, interviews, Sailors of the Day) are always kept
+        if not n["s"] or (len(n["s"]) < 0.7 * len(o["s"]) and len(n["s"]) < 9):
             issues.append(f"{code}: squad would shrink from {len(o['s'])} to {len(n['s'])} – kept as before"); new[code] = o; continue
-        # removals need two days in a row
+        if len(n["s"]) < 0.7 * len(o["s"]): notes.append(f"{code}: team page trimmed the squad from {len(o['s'])} to {len(n['s'])}")
+        S = seen.get(code, [])
+        def in_rio(nm):
+            t = set(tok(nm))
+            return any(len(t & set(tok(x))) >= 2 or (t and set(tok(x)) == t) for x in S)
+        # removals need two days in a row (FORCE: at once); Rio sailors are never removed
         keep_rows = []
         for row in o["s"]:
             if row[0] in gone:
                 k = f"{code}|{row[0]}"
-                if k in pend: removed.setdefault(code, []).append(row[0])
+                if in_rio(row[0]): keep_rows.append(row)
+                elif k in pend or FORCE: removed.setdefault(code, []).append(row[0])
                 else: nxt[k] = today; keep_rows.append(row)
         n["s"] += keep_rows
         if a: added[code] = sorted(a)
@@ -74,6 +111,10 @@ def roster():
         have = names(new.get(code, {"s": []}))
         for row in old.get(code, {}).get("s", []):
             if row[0] in L and row[0] not in have: new[code]["s"].append(row)
+    for key, nm2 in (ov.get("ren") or {}).items():   # spelling fixes {"CODE|Name on the page": "Correct name"}
+        code, nm = key.split("|", 1)
+        for row in new.get(code, {}).get("s", []):
+            if row[0] == nm: row[0] = nm2
     for code, L in (ov.get("drop") or {}).items():
         if code in new: new[code]["s"] = [r for r in new[code]["s"] if r[0] not in L]
     # official day line-ups (Hansi's Drive folder, lineups.json) are the final authority: latest day wins over everything above
@@ -85,7 +126,7 @@ def roster():
     except FileNotFoundError: pass
     except Exception as e: issues.append(f"line-up apply failed: {e}")
     tot_o = sum(len(v["s"]) for v in old.values()); tot_n = sum(len(v["s"]) for v in new.values())
-    if abs(tot_n - tot_o) > 0.15 * tot_o:
+    if abs(tot_n - tot_o) > 0.15 * tot_o and not FORCE:
         issues.append(f"roster would change from {tot_o} to {tot_n} sailors – kept as before"); save("roster.json", old); return
     save("roster.json", new)
     save("sp/_daily_state.json", {"pending": nxt}, indent=0)
@@ -112,6 +153,8 @@ def profiles():
 
 def main():
     ro = roster() or {}
+    if os.environ.get("ROSTER_ONLY") == "1":
+        open("/tmp/report.md", "w").write("\n".join(["ISSUES:"] + issues + ["", "NOTES:"] + notes)); print(open("/tmp/report.md").read()); return
     pr = profiles()
     log = load("updates.json", []) or []
     log.insert(0, {"d": today, "roster": ro, "profiles": pr, "issues": issues, "notes": notes})

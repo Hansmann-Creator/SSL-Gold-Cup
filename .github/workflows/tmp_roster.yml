@@ -1,0 +1,26 @@
+name: tmp roster check (remove after use)
+on:
+  push:
+    paths: [".github/workflows/tmp_roster.yml"]
+permissions:
+  contents: write
+jobs:
+  r:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p /tmp/o
+          python3 - <<'PY'
+          import sys,json,time
+          sys.path.insert(0,"scripts")
+          from profiles import fetch,text
+          for c in json.load(open("roster.json")):
+            s=fetch(f"https://{c.lower()}.sslgoldcup.com/")
+            open(f"/tmp/o/{c}.txt","w").write(text(s) if s else "")
+            time.sleep(0.3)
+          PY
+          ROSTER_FORCE=1 ROSTER_ONLY=1 python3 scripts/daily.py || true
+          cp roster.json positions_report.json /tmp/report.md /tmp/o/ 2>/dev/null; cp sp/_daily_state.json /tmp/o/ 2>/dev/null || true
+          cd /tmp/o && git init -q -b tmp-roster && git add -A && git -c user.name=bot -c user.email=bot@x commit -qm out
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-roster

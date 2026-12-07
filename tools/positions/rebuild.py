@@ -81,7 +81,7 @@ NUMPOS={1:"Bow",2:"Mid-Bow",3:"Pit",4:"Grinder",5:"Trimmer",6:"Trimmer",7:"Main 
 POSW=re.compile(r"^(main ?trimmer|trimmer|bow|pit|helm|grinder|tactician|floater|captain|mid-?bow)$",re.I)
 def norm(s):
   s=unicodedata.normalize("NFD",s);return "".join(ch for ch in s if unicodedata.category(ch)!="Mn").lower()
-SYN={"honza":"jan","ondra":"ondrej","alex":"alexander","georgiy":"george","georgou":"georgeo"}
+SYN={"nick":"nikolaus","honza":"jan","ondra":"ondrej","alex":"alexander","georgiy":"george","georgou":"georgeo"}
 def same(x,y):
   a=[SYN.get(w,w) for w in tok(x)];b=[SYN.get(w,w) for w in tok(y)]
   if not a or not b: return 0
