@@ -2045,7 +2045,7 @@ function squad(code){if(SQ[code])return SQ[code];const t=RO[code],I=INFO[code]||
     if(seen[k]){if(!seen[k].k&&o.k)Object.assign(seen[k],o);return}seen[k]=o;out.push(o)});
   const capn=tc(t?t.c:(I.captain||"")).toLowerCase();out.forEach(p=>{if(p.name.toLowerCase()==capn)p.cap=true});
   out.forEach(p=>{const pt=tok(p.name);let best=null,bs=0;
-    crew.forEach(c=>{if(c.used)return;let s=c.t.filter(w=>pt.includes(w)).length*2;if(!s){const f=c.t.filter(w=>pt.some(v=>near(v,w))).length;if(f>=2||(f&&String(c.no)==p.no))s=f*2}if(s&&String(c.no)==p.no)s+=1;if(s>bs){bs=s;best=c}});
+    crew.forEach(c=>{if(c.used)return;let s=c.t.filter(w=>pt.includes(w)).length*2;if(!s){const f=c.t.filter(w=>pt.some(v=>near(v,w))).length;if(f>=2||(f&&String(c.no)==p.no))s=f*2}/* 7 Dec: one shared given name is not enough (USA Ian Coleman ≠ Ian Liberty) – then the surname must match too */if(s==2&&String(c.no)!=p.no){const a=c.t[c.t.length-1],b=pt[pt.length-1];if(!(a==b||near(a,b)))s=0}if(s&&String(c.no)==p.no)s+=1;if(s>bs){bs=s;best=c}});
     if(best){best.used=true;p.img=best.img;if(!/^\d+$/.test(p.no))p.no=String(best.no)}});
   out.forEach(p=>{if(!p.img){const f=PFM[C+"|"+p.name];if(f){p.img="img/pf/"+f+".webp";p.pf=1}}});
   crew.filter(c=>!c.used).forEach(c=>out.push({name:c.name,no:String(c.no),img:c.img,cap:false,k:null,extra:true}));

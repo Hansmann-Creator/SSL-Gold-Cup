@@ -116,6 +116,8 @@ def roster():
         code, nm = key.split("|", 1)
         for row in new.get(code, {}).get("s", []):
             if row[0] == nm: row[0] = nm2
+    for code in new:   # a respelt row can collide with the correct one (7 Dec: GER Richard Schultheis twice)
+        sn = set(); new[code]["s"] = [r for r in new[code]["s"] if not (r[0] in sn or sn.add(r[0]))]
     for code, L in (ov.get("drop") or {}).items():
         if code in new: new[code]["s"] = [r for r in new[code]["s"] if r[0] not in L]
     # official day line-ups (Hansi's Drive folder, lineups.json) are the final authority: latest day wins over everything above
