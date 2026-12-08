@@ -1,6 +1,108 @@
 {
  "days": [
   {
+   "d": "2026-12-08",
+   "r": "r4",
+   "it": [
+    {
+     "c": "GER",
+     "no": "10",
+     "n": "Frithjof Kleen",
+     "k": "r4|D|1",
+     "h": {
+      "en": "Kleen drives Germany's crisp crew",
+      "de": "Kleen treibt Deutschlands Crew an",
+      "fr": "Kleen mène un équipage allemand affûté",
+      "es": "Kleen impulsa a una Alemania precisa",
+      "pt": "Kleen comanda a afiada Alemanha",
+      "it": "Kleen guida un'Germania affiatata",
+      "zh": "克莱恩带领德国队配合默契",
+      "ar": "كلين يقود طاقم ألمانيا المتقن",
+      "hi": "क्लीन ने जर्मनी की चुस्त टीम को चलाया",
+      "bn": "ক্লিনের নেতৃত্বে জার্মানির ঝরঝরে দল",
+      "ur": "کلین نے جرمنی کی چست ٹیم کو چلایا",
+      "id": "Kleen motori kru Jerman yang rapi",
+      "ms": "Kleen pacu kru Jerman yang kemas",
+      "ja": "クリーン、ドイツの切れ味ある連係を牽引",
+      "th": "คลีนนำทีมเยอรมนีที่แม่นยำ",
+      "hu": "Kleen hajtja a pontos német csapatot",
+      "cs": "Kleen žene přesnou německou posádku",
+      "uk": "Клеен веде злагоджений екіпаж Німеччини",
+      "pl": "Kleen napędza zgraną załogę Niemiec"
+     },
+     "w": {
+      "en": "On Germany's debut in Rio, captain Frithjof Kleen called the manoeuvres and put in the power on the grinders himself. The official report praised the crew work despite little practice on the SSL47 – Germany finished a comfortable second behind Lithuania.",
+      "de": "Bei Deutschlands Debüt in Rio gab Kapitän Frithjof Kleen die Manöver vor und brachte selbst an den Grindern die Kraft. Der offizielle Bericht lobte die Crewarbeit trotz wenig Training auf der SSL47 – Deutschland wurde souverän Zweiter hinter Litauen.",
+      "fr": "Pour les débuts de l'Allemagne à Rio, le capitaine Frithjof Kleen a orchestré les manœuvres et apporté lui-même la puissance aux moulins. Le rapport officiel a salué le travail de l'équipage malgré peu d'entraînement sur le SSL47 – l'Allemagne a terminé deuxième derrière la Lituanie.",
+      "es": "En el debut de Alemania en Río, el capitán Frithjof Kleen dirigió las maniobras y puso él mismo la potencia en los molinillos. El informe oficial elogió el trabajo de la tripulación pese a la poca práctica en el SSL47: Alemania fue segunda con holgura tras Lituania.",
+      "pt": "Na estreia da Alemanha no Rio, o capitão Frithjof Kleen comandou as manobras e ainda deu força nos grinders. O relatório oficial elogiou o trabalho da tripulação apesar do pouco treino no SSL47 – a Alemanha terminou em segundo, com folga, atrás da Lituânia.",
+      "it": "All'esordio della Germania a Rio il capitano Frithjof Kleen ha diretto le manovre e ha dato lui stesso potenza ai grinder. Il resoconto ufficiale ha lodato il lavoro dell'equipaggio nonostante il poco allenamento sull'SSL47: la Germania è arrivata seconda dietro la Lituania.",
+      "zh": "德国队在里约首秀，队长弗里特约夫·克莱恩指挥各项操作，还亲自在绞盘上出力。官方报道称赞了他们的配合，尽管在SSL47上练习不多——德国稳居第二，仅次于立陶宛。",
+      "ar": "في أول ظهور لألمانيا في ريو، أدار القائد فريتيوف كلين المناورات وقدّم القوة بنفسه على الرافعات. أشاد التقرير الرسمي بعمل الطاقم رغم قلة التدريب على قارب SSL47، وأنهت ألمانيا السباق ثانية خلف ليتوانيا بأريحية.",
+      "hi": "रियो में जर्मनी के पहले मुकाबले में कप्तान फ्रिटयोफ़ क्लीन ने मैनूवर संभाले और खुद ग्राइंडर पर ताकत लगाई। आधिकारिक रिपोर्ट ने SSL47 पर कम अभ्यास के बावजूद टीम के काम की तारीफ़ की – जर्मनी लिथुआनिया के पीछे आराम से दूसरे स्थान पर रहा।",
+      "bn": "রিওতে জার্মানির অভিষেকে অধিনায়ক ফ্রিটইয়োফ ক্লিন কৌশলগুলো পরিচালনা করেন এবং নিজেই গ্রাইন্ডারে শক্তি দেন। অফিসিয়াল রিপোর্ট SSL47-এ কম অনুশীলন সত্ত্বেও দলের কাজের প্রশংসা করে – জার্মানি স্বচ্ছন্দে লিথুয়ানিয়ার পরে দ্বিতীয় হয়।",
+      "ur": "ریو میں جرمنی کے پہلے مقابلے میں کپتان فریتیوف کلین نے مینووَرز سنبھالے اور خود گرائنڈر پر طاقت لگائی۔ سرکاری رپورٹ نے SSL47 پر کم مشق کے باوجود ٹیم کے کام کی تعریف کی – جرمنی آرام سے لتھوانیا کے بعد دوسرے نمبر پر رہا۔",
+      "id": "Pada debut Jerman di Rio, kapten Frithjof Kleen memimpin manuver dan ikut menyumbang tenaga di grinder. Laporan resmi memuji kerja kru meski minim latihan di SSL47 – Jerman finis kedua dengan nyaman di belakang Lituania.",
+      "ms": "Dalam penampilan sulung Jerman di Rio, kapten Frithjof Kleen mengatur manuver dan turut menyumbang tenaga di grinder. Laporan rasmi memuji kerja kru walaupun kurang latihan di SSL47 – Jerman selesa di tempat kedua di belakang Lithuania.",
+      "ja": "リオでのドイツ初陣、キャプテンのフリトヨフ・クリーンはマニューバーを指揮し、自らグラインダーでパワーも供給。公式レポートはSSL47での練習が少ない中での連係を称賛し、ドイツはリトアニアに次ぐ余裕の2位。",
+      "th": "ในการลงแข่งครั้งแรกของเยอรมนีที่ริโอ กัปตันฟริทยอฟ คลีนสั่งการทุกการเปลี่ยนท่าและออกแรงที่กว้านเอง รายงานทางการชมการทำงานของลูกเรือแม้ซ้อมกับเรือ SSL47 น้อย เยอรมนีได้ที่สองอย่างสบายตามหลังลิทัวเนีย",
+      "hu": "Németország riói bemutatkozásán Frithjof Kleen csapatkapitány vezényelte a manővereket, és maga is erőt adott a grindereknél. A hivatalos beszámoló dicsérte a csapatmunkát az SSL47-en töltött kevés gyakorlás ellenére – Németország magabiztosan lett második Litvánia mögött.",
+      "cs": "Při debutu Německa v Riu řídil kapitán Frithjof Kleen manévry a sám přidal sílu na grinderech. Oficiální zpráva ocenila práci posádky i přes málo tréninku na SSL47 – Německo dojelo s přehledem druhé za Litvou.",
+      "uk": "У дебюті Німеччини в Ріо капітан Фрітйоф Клеен керував маневрами й сам додавав сили на грайндерах. Офіційний звіт похвалив роботу екіпажу попри мало тренувань на SSL47 – Німеччина впевнено фінішувала другою після Литви.",
+      "pl": "W debiucie Niemiec w Rio kapitan Frithjof Kleen dyrygował manewrami i sam dokładał siły na grinderach. Oficjalna relacja chwaliła pracę załogi mimo małej liczby treningów na SSL47 – Niemcy pewnie zajęli drugie miejsce za Litwą."
+     }
+    },
+    {
+     "c": "USA",
+     "no": "7",
+     "n": "James Golden",
+     "k": "r4|D|2",
+     "h": {
+      "en": "Golden holds off Lithuania",
+      "de": "Golden hält Litauen auf Distanz",
+      "fr": "Golden contient la Lituanie",
+      "es": "Golden contiene a Lituania",
+      "pt": "Golden segura a Lituânia",
+      "it": "Golden tiene a bada la Lituania",
+      "zh": "戈尔登顶住立陶宛",
+      "ar": "غولدن يصد ليتوانيا",
+      "hi": "गोल्डन ने लिथुआनिया को रोका",
+      "bn": "গোল্ডেন ঠেকালেন লিথুয়ানিয়াকে",
+      "ur": "گولڈن نے لتھوانیا کو روکا",
+      "id": "Golden tahan Lituania",
+      "ms": "Golden tahan Lithuania",
+      "ja": "ゴールデン、リトアニアを封じる",
+      "th": "โกลเดนต้านลิทัวเนียไว้ได้",
+      "hu": "Golden feltartja Litvániát",
+      "cs": "Golden udržel Litvu za sebou",
+      "uk": "Голден стримав Литву",
+      "pl": "Golden powstrzymuje Litwę"
+     },
+     "w": {
+      "en": "Helm James Golden steered the USA to their first race win in Rio. His crew led from the windward mark and stayed composed when Lithuania closed right up after the leeward gate, crossing the line just ahead.",
+      "de": "Steuermann James Golden führte die USA zum ersten Laufsieg in Rio. Seine Crew lag ab der Luvmarke vorn und blieb ruhig, als Litauen nach dem Leetor ganz heranfuhr – knapp vorn über die Ziellinie.",
+      "fr": "Le barreur James Golden a mené les États-Unis à leur première victoire de manche à Rio. Son équipage menait depuis la marque au vent et est resté calme quand la Lituanie est revenue au contact après la porte, franchissant la ligne juste devant.",
+      "es": "El timonel James Golden llevó a Estados Unidos a su primera victoria en Río. Su tripulación lideró desde la baliza de barlovento y mantuvo la calma cuando Lituania se pegó tras la puerta de sotavento, cruzando la meta justo por delante.",
+      "pt": "O timoneiro James Golden levou os EUA à primeira vitória em regata no Rio. A tripulação liderou desde a boia de barlavento e manteve a calma quando a Lituânia colou após o portão de sotavento, cruzando a linha logo à frente.",
+      "it": "Il timoniere James Golden ha portato gli USA alla prima vittoria di regata a Rio. Il suo equipaggio era in testa dalla boa di bolina ed è rimasto calmo quando la Lituania si è riavvicinata dopo il cancello, tagliando il traguardo appena davanti.",
+      "zh": "舵手詹姆斯·戈尔登带领美国队在里约赢得首个单轮胜利。他的团队从上风标起一路领先，下风门后立陶宛追到身后时依然冷静，最终以微弱优势冲线。",
+      "ar": "قاد الدفّة جيمس غولدن الولايات المتحدة إلى أول فوز لها بسباق في ريو. تصدّر طاقمه منذ علامة الريح وحافظ على هدوئه حين اقتربت ليتوانيا كثيرًا بعد بوابة ظهر الريح، وعبر خط النهاية متقدمًا بفارق ضئيل.",
+      "hi": "हेल्म जेम्स गोल्डन ने अमेरिका को रियो में पहली रेस जीत दिलाई। उनकी टीम विंडवर्ड मार्क से आगे रही और लीवर्ड गेट के बाद लिथुआनिया के बिल्कुल करीब आने पर भी शांत रही, और ज़रा आगे रहकर लाइन पार की।",
+      "bn": "হেলম জেমস গোল্ডেন যুক্তরাষ্ট্রকে রিওতে প্রথম রেস জয় এনে দেন। তাঁর দল উইন্ডওয়ার্ড মার্ক থেকে এগিয়ে ছিল এবং লিওয়ার্ড গেটের পর লিথুয়ানিয়া একদম কাছে এলেও শান্ত থেকে সামান্য ব্যবধানে লাইন পার করে।",
+      "ur": "ہیلم جیمز گولڈن نے امریکہ کو ریو میں پہلی ریس جیت دلائی۔ ان کی ٹیم ونڈورڈ مارک سے آگے رہی اور لیورڈ گیٹ کے بعد لتھوانیا کے بالکل قریب آنے پر بھی پرسکون رہی اور معمولی برتری سے لائن عبور کی۔",
+      "id": "Helm James Golden membawa AS meraih kemenangan race pertama di Rio. Krunya memimpin sejak windward mark dan tetap tenang saat Lituania menempel setelah leeward gate, lalu melintasi garis finis tipis di depan.",
+      "ms": "Jurumudi James Golden membawa AS meraih kemenangan perlumbaan pertama di Rio. Krunya mendahului sejak tanda angin dan kekal tenang ketika Lithuania merapat selepas pintu bawah angin, lalu melintasi garisan tipis di hadapan.",
+      "ja": "ヘルムのジェームズ・ゴールデンがアメリカをリオでの初のレース勝利に導いた。風上マークから先頭を守り、リーワードゲート後にリトアニアに迫られても落ち着いて、わずかな差でフィニッシュ。",
+      "th": "นายท้ายเจมส์ โกลเดนพาสหรัฐฯ คว้าชัยเรซแรกที่ริโอ ทีมของเขานำตั้งแต่ทุ่นต้นลมและยังนิ่งเมื่อลิทัวเนียไล่มาติดหลังประตูท้ายลม ก่อนเข้าเส้นชัยนำอย่างเฉียดฉิว",
+      "hu": "James Golden kormányos vezette az USA-t az első riói futamgyőzelméhez. Csapata a szél felőli bójától vezetett, és higgadt maradt, amikor Litvánia a hátszeles kapu után egészen felzárkózott – épphogy előttük értek célba.",
+      "cs": "Kormidelník James Golden dovedl USA k prvnímu vítězství v rozjížďce v Riu. Jeho posádka vedla od návětrné bóje a zůstala klidná, když se Litva po závětrné bráně dotáhla až za ni – cílem projela těsně první.",
+      "uk": "Стерновий Джеймс Голден привів США до першої перемоги в перегонах у Ріо. Його екіпаж лідирував від навітряного знака й зберіг спокій, коли Литва після підвітряних воріт підійшла впритул, – і перетнув фініш трохи попереду.",
+      "pl": "Sternik James Golden poprowadził USA do pierwszego zwycięstwa w wyścigu w Rio. Jego załoga prowadziła od boi nawietrznej i zachowała spokój, gdy Litwa po bramce zawietrznej podeszła tuż za nich – linię mety minęli minimalnie z przodu."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-07",
    "r": "r4",
    "it": [
