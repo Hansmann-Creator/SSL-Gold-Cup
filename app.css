@@ -3594,3 +3594,9 @@ svg.mbl path.pot{opacity:.45}svg.mbl circle.pot{opacity:.6}
 .mbg:not([data-lk]) .mc[data-rid=r32] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r16] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r8] .mb>.mr:nth-child(3)::after,.mbg:not([data-lk]) .mc[data-rid=r4] .mb>.mr:nth-child(3)::after{content:"";position:absolute;left:4px;right:4px;bottom:-6px;border-top:1.5px dashed rgba(255,255,255,.4);pointer-events:none}
 :root[data-theme=light] .mbg .mb>.mr:nth-child(3)::after{border-top-color:rgba(25,37,80,.35)}
 :root[data-theme=light] svg.mbl path.q1{stroke:#d99a00}:root[data-theme=light] svg.mbl path.q2{stroke:#1f9e64}
+/* 8 Dec: logo = Home button */
+header.top>.brand>.lkp,header.top>.brand>.sslg,#cbar>img{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rcb.trk2.inc,.rcb.trk2[disabled]{background:rgba(255,255,255,.1)!important;color:rgba(255,255,255,.5)!important;cursor:default;box-shadow:none!important;pointer-events:none}
+.rcb.trk2.inc svg{opacity:.5}
+/* 8 Dec: the height glide never ran – an earlier '.dtrack{transition:none!important}' beat it, so the page below jumped when the day changed */
+.dtrack:not(.noan){transition:height .28s cubic-bezier(.2,.8,.25,1)!important}
