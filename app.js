@@ -2120,9 +2120,15 @@ function raceLi(x,nx,cnt){const st=rState2(x),r=rnd(x.rid),g=r&&r.groups.find(y=
 const trkUrl=x=>{try{const u=TRK[x.rid][x.g][String(x.n)];return /^https:\/\/player\.georacing\.com\//.test(u)?u:""}catch(e){return""}};
 /* wind forecast (Open-Meteo, no key) */
 let WX=null;
-async function loadWx(){try{const c=LS.get("wx",null);if(c&&Date.now()-c.at<30*6e4){WX=c.d;return}
-  const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude=-22.9196&longitude=-43.1700&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&wind_speed_unit=kn&timezone=America%2FSao_Paulo&forecast_days=7");
-  if(!r.ok)return;const j=await r.json();if(!j.hourly||!Array.isArray(j.hourly.time))return;WX=j.hourly;LS.set("wx",{at:Date.now(),d:WX});if(view=="home")render(true)}catch(e){}}
+/* Wind model (checked 8 Dec against METAR SBRJ Santos Dumont, 12–18 Rio, 19 Nov–7 Dec, 133 h; SBRJ direction agrees with
+   Georacing's race-course direction within ~10°): the old default (best_match, land cell -22.95/-43.22 in the hills) was
+   3.8 kn too light (6.6 vs 10.3 kn, MAE 4.3). GFS on the nearest sea cell + 1.5 kn: bias 0, MAE 3.0, 61 % within ±3 kn.
+   tools/wx/probe.py + tools/wx/README.md. Speed/gusts only; temperature, rain etc. stay best_match. */
+const WXM="models=gfs_seamless&cell_selection=sea",WXB=1.5;
+const wxFix=h=>{if(h&&h.wind_speed_10m)["wind_speed_10m","wind_gusts_10m"].forEach(k=>{if(h[k])h[k]=h[k].map(v=>v==null?v:v+WXB)});return h};
+async function loadWx(){try{const c=LS.get("wx2",null);if(c&&Date.now()-c.at<30*6e4){WX=c.d;return}
+  const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=-22.9196&longitude=-43.1700&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&${WXM}&wind_speed_unit=kn&timezone=America%2FSao_Paulo&forecast_days=7`);
+  if(!r.ok)return;const j=await r.json();if(!j.hourly||!Array.isArray(j.hourly.time))return;WX=wxFix(j.hourly);LS.set("wx2",{at:Date.now(),d:WX});if(view=="home")render(true)}catch(e){}}
 function wxAt(x){if(!WX)return"";const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i<0)return"";const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];
   if(!isFinite(w))return"";return `<span class="wx" title="${esc(T("wxT"))}"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w}<small> ${uW()}</small></span>`}
 const NXG={en:["started","planned"],de:["gestartet","geplant"],fr:["départ","prévu"],es:["salida","prevista"],pt:["largada","prevista"],it:["partenza","prevista"],zh:["已开赛","计划"],ar:["انطلق","مخطط"],hi:["शुरू","निर्धारित"],bn:["শুরু","নির্ধারিত"],ur:["شروع","طے شدہ"],id:["dimulai","dijadwalkan"],ms:["bermula","dijadual"],ja:["スタート","予定"],th:["ออกตัว","กำหนดการ"],hu:["rajt","tervezett"],cs:["start","plán"],uk:["старт","план"],pl:["start","plan"]};
@@ -4019,9 +4025,12 @@ function sustSheet(){sheetWrap("Star Sailors League",T("suT"),`<p>${esc(T("suInt
 /* ---------- detailed sailing weather for a race (Open-Meteo forecast + marine) ---------- */
 const WXC={};
 async function wxDay(d){if(WXC[d])return WXC[d];const base=`timezone=America%2FSao_Paulo&start_date=${d}&end_date=${d}`;
-  const [a,m]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${VENUE.lat}&longitude=${VENUE.lng}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation_probability,cloud_cover,pressure_msl&daily=sunrise,sunset&wind_speed_unit=kn&${base}`).then(r=>r.ok?r.json():null).catch(()=>null),
-    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=-22.94&longitude=-43.14&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction&${base}`).then(r=>r.ok?r.json():null).catch(()=>null)]);
-  if(!a||!a.hourly)return null;return WXC[d]={a,m}}
+  const [a,m,w]=await Promise.all([fetch(`https://api.open-meteo.com/v1/forecast?latitude=${VENUE.lat}&longitude=${VENUE.lng}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m,temperature_2m,precipitation_probability,cloud_cover,pressure_msl&daily=sunrise,sunset&wind_speed_unit=kn&${base}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`https://marine-api.open-meteo.com/v1/marine?latitude=-22.94&longitude=-43.14&hourly=wave_height,wave_period,wave_direction,sea_surface_temperature,sea_level_height_msl,ocean_current_velocity,ocean_current_direction&${base}`).then(r=>r.ok?r.json():null).catch(()=>null),
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=${VENUE.lat}&longitude=${VENUE.lng}&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&${WXM}&wind_speed_unit=kn&${base}`).then(r=>r.ok?r.json():null).catch(()=>null)]);
+  if(!a||!a.hourly)return null;
+  if(w&&w.hourly&&Array.isArray(w.hourly.time)&&w.hourly.time.join()==a.hourly.time.join()){wxFix(w.hourly);["wind_speed_10m","wind_gusts_10m","wind_direction_10m"].forEach(k=>{if(w.hourly[k])a.hourly[k]=w.hourly[k]})}
+  return WXC[d]={a,m}}
 const CMP={de:"N NNO NO ONO O OSO SO SSO S SSW SW WSW W WNW NW NNW",fr:"N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO",es:"N NNE NE ENE E ESE SE SSE S SSO SO OSO O ONO NO NNO",pt:"N NNE NE ENE L ESE SE SSE S SSO SO OSO O ONO NO NNO"};
 const cmp16=deg=>(CMP[lang]||"N NNE NE ENE E ESE SE SSE S SSW SW WSW W WNW NW NNW").split(" ")[Math.round(((deg%360)+360)%360/22.5)%16];
 const arr=(deg,go)=>`<i class="wa" style="transform:rotate(${(deg+(go?180:0))%360}deg)">↓</i>`;
