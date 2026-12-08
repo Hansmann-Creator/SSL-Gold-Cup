@@ -28,25 +28,29 @@ try:
     save("metar.json", get("https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?" + q, js=False)); log["metar"] = 1
 except Exception: log["metar_err"] = traceback.format_exc()
 PTS = {"app": (-22.9196, -43.1700), "bay": (-22.905, -43.150), "inner": (-22.925, -43.160), "mouth": (-22.945, -43.145), "sea": (-22.99, -43.12)}
-MODELS = "best_match,ecmwf_ifs025,ecmwf_aifs025_single,gfs_seamless,icon_seamless,meteofrance_seamless,ukmo_seamless,gem_seamless,jma_seamless,cma_grf_cn,kma_seamless,bom_access_global"
+MODELS = ["best_match","ecmwf_ifs025","ecmwf_ifs","ecmwf_aifs025_single","gfs_seamless","gfs_global","icon_seamless","icon_global","meteofrance_seamless","meteofrance_arpege_world","ukmo_seamless","ukmo_global_deterministic_10km","gem_seamless","jma_seamless","cma_grf_global","kma_seamless","bom_access_global"]
 HV = "wind_speed_10m,wind_direction_10m,wind_gusts_10m"
-for nm, (la, lo) in PTS.items():
-    try:
-        u = f"https://historical-forecast-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&start_date=2026-11-17&end_date=2026-12-08&hourly={HV}&wind_speed_unit=kn&timezone=UTC&models={MODELS}"
-        save(f"hf_{nm}.json", get(u)); log["hf_" + nm] = 1
-    except Exception as ex: log["hf_" + nm + "_err"] = str(ex)[:300]
-# 3) day-1 runs (what the app showed the day before) at the app point
-for nm in ["app", "bay"]:
-    la, lo = PTS[nm]
-    try:
-        hv = "wind_speed_10m,wind_speed_10m_previous_day1,wind_direction_10m_previous_day1,wind_speed_10m_previous_day2"
-        u = f"https://previous-runs-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&start_date=2026-11-17&end_date=2026-12-08&hourly={hv}&wind_speed_unit=kn&timezone=UTC&models=best_match,ecmwf_ifs025,gfs_seamless,icon_seamless,meteofrance_seamless,ukmo_seamless"
-        save(f"pr_{nm}.json", get(u)); log["pr_" + nm] = 1
-    except Exception as ex: log["pr_" + nm + "_err"] = str(ex)[:300]
-# 4) today's forecast, all models
-try:
+def tryget(u):
+    try: return get(u), None
+    except urllib.error.HTTPError as ex: return None, f"{ex.code} {ex.read()[:200]!r}"
+    except Exception as ex: return None, str(ex)[:200]
+res = {}
+for cs in ["land", "sea", "nearest"]:
+    for nm, (la, lo) in PTS.items():
+        for mo in MODELS:
+            if cs != "sea" and nm not in ("app",): continue
+            u = f"https://historical-forecast-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&start_date=2026-11-17&end_date=2026-12-08&hourly={HV}&wind_speed_unit=kn&timezone=UTC&models={mo}&cell_selection={cs}"
+            d, e = tryget(u)
+            if d: res[f"{cs}|{nm}|{mo}"] = {"lat": d.get("latitude"), "lon": d.get("longitude"), "el": d.get("elevation"), "h": d["hourly"]}
+            else: log[f"hf {cs} {nm} {mo}"] = e
+save("hf.json", res); log["hf_n"] = len(res)
+for cs in ["land", "sea"]:
     la, lo = PTS["app"]
-    u = f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&hourly={HV}&wind_speed_unit=kn&timezone=America%2FSao_Paulo&forecast_days=4&models={MODELS}"
-    save("fc_now.json", get(u)); log["fc_now"] = 1
-except Exception as ex: log["fc_now_err"] = str(ex)[:300]
+    hv = "wind_speed_10m,wind_speed_10m_previous_day1,wind_direction_10m,wind_direction_10m_previous_day1,wind_gusts_10m"
+    u = f"https://previous-runs-api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&start_date=2026-11-17&end_date=2026-12-08&hourly={hv}&wind_speed_unit=kn&timezone=UTC&models=best_match,ecmwf_ifs025,gfs_seamless,icon_seamless,meteofrance_seamless,ukmo_seamless&cell_selection={cs}"
+    d, e = tryget(u); save(f"pr_{cs}.json", d) if d else log.__setitem__("pr_" + cs, e)
+for cs in ["land", "sea"]:
+    la, lo = PTS["app"]
+    u = f"https://api.open-meteo.com/v1/forecast?latitude={la}&longitude={lo}&hourly={HV}&wind_speed_unit=kn&timezone=America%2FSao_Paulo&forecast_days=4&models=best_match,meteofrance_seamless,ukmo_seamless,ecmwf_ifs025,gfs_seamless,icon_seamless&cell_selection={cs}"
+    d, e = tryget(u); save(f"fc_{cs}.json", d) if d else log.__setitem__("fc_" + cs, e)
 save("log.json", log); print(json.dumps(log, indent=1)[:3000])
