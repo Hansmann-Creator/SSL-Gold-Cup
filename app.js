@@ -1915,7 +1915,9 @@ document.addEventListener("touchstart",()=>{},{passive:true});
 /* ---------- sailors of the day (sotd.json, written after each race day) ---------- */
 function sotdSets(){const td=today(),D0=((SOTD&&SOTD.days)||[]).filter(x=>x&&x.it&&x.it.length&&x.d<=td).sort((a,b)=>a.d<b.d?1:-1),tdE=D0.find(x=>x.d==td),prev=D0.find(x=>x.d<td),fin=SCH.some(x=>x.d==td&&raceDone(x));
   if(tdE&&(fin||!prev))return{main:tdE,y:prev||null,mode:"today"};if(prev)return{main:prev,y:null,mode:"yest"};return null}
-function sotdItems(d){return (d.it||[]).map(o=>{let p=null;try{const sq=squad(o.c),b=tok(o.n);p=sq.ppl.find(x=>String(x.no)==String(o.no)&&tok(x.name).some(w=>b.includes(w)))||sq.ppl.find(x=>{const a=tok(x.name);return b.filter(w=>a.includes(w)).length>=Math.min(2,b.length)})||null}catch(e){}return Object.assign({},o,{p,d:d.d})}).filter(o=>INFO[o.c])}
+/* 7 Dec (Hansi: Loïck Peyron is not sailing in Rio): a Sailor of the Day / round must be in the official line-up of that round when line-ups exist for the team */
+function luSailed(c,n,rid){if(!LUD||!LUD.days)return true;const E=Object.values(LUD.days).filter(v=>v.t&&v.t[c]&&(!rid||v.r==rid)).flatMap(v=>v.t[c]);if(!E.length)return true;const b=tok(n);return E.some(x=>{const a=[...new Set([...tok(x[1]||""),...tok(x[3]||"")])],m=b.filter(w=>a.includes(w)).length;return m>=Math.min(2,b.length)})}
+function sotdItems(d){return (d.it||[]).filter(o=>luSailed(o.c,o.n||"",(o.k||"").split("|")[0]||d.r||"")).map(o=>{let p=null;try{const sq=squad(o.c),b=tok(o.n);p=sq.ppl.find(x=>String(x.no)==String(o.no)&&tok(x.name).some(w=>b.includes(w)))||sq.ppl.find(x=>{const a=tok(x.name);return b.filter(w=>a.includes(w)).length>=Math.min(2,b.length)})||null}catch(e){}return Object.assign({},o,{p,d:d.d})}).filter(o=>INFO[o.c])}
 function sotdList(){if(SDVL)return SDVL;const S0=sotdSets();if(!S0)return[];return [...sotdItems(S0.main),...(S0.y?sotdItems(S0.y):[])]}
 function sotdRound(){const R=((SOTD&&SOTD.rounds)||[]).filter(x=>x&&x.it&&x.it.length&&rnd(x.r));return R[R.length-1]||null}
 function sotdLbl(d){return T("sotdT")}
@@ -1936,14 +1938,14 @@ function sotdHomeV(){const td=today(),sn=LS.get("sotdK",[]),D0=sdvDays(),tdE=D0.
   /* every earlier day follows to the right, newest first, each with its calendar tile (Hansi 30 Nov) */
   {let n=A.length;for(const o of OI){h+=sdvCal(o.d,false)+o.L.map(it=>sotRing(it,n++,sn)).join("")}}
   return h+`</div>`}
-function sotdHomeR(){const R=sotdRound();if(!R)return"";const L=sotdItems({d:"",it:R.it});if(!L.length)return"";const sn=LS.get("sotdK",[]);
+function sotdHomeR(){const R=sotdRound();if(!R)return"";const L=sotdItems({d:"",r:R.r,it:R.it});if(!L.length)return"";const sn=LS.get("sotdK",[]);
   return `<h3 class="sec dv sotdh sorh">${esc(T("sotdR"))} <span>${esc(RNm(rnd(R.r)))}</span></h3><div class="sotd sorb" role="list">${L.map((it,i)=>sotRing(it,i,sn).replace('data-sotd=','data-sotr=')).join("")}</div>`}
 function sotdHome(){{let h=sotdHomeV();const x=sotdHomeR();if(x)h+=x;return h}SDVL=null;const S0=sotdSets();let h="";const sn=LS.get("sotdK",[]);
   if(S0){const A=sotdItems(S0.main),B=S0.y?sotdItems(S0.y):[];if(A.length){const td=today();
     h+=`<h3 class="sec dv sotdh${S0.mode=="yest"?" yd":""}">${esc(sotdLbl(S0.main.d))}${sotdDt(S0.main.d)?` <span>${esc(sotdDt(S0.main.d))}</span>`:""}</h3><div class="sotd${S0.mode=="yest"?" yd":""}" role="list">${A.map((it,i)=>sotRing(it,i,sn)).join("")}${B.length?`<div class="sotdv" aria-hidden="true"><span>${esc(wday(S0.y.d))}</span></div>${B.map((it,i)=>sotRing(it,A.length+i,sn).replace('class="sot','class="sot old')).join("")}`:""}</div>`}}
   {const x=sotdHomeR();if(x)h+=x}
   return h}
-function sotdOpen(i,mode){const R=mode=="round"?sotdRound():null,L=R?sotdItems({d:"",it:R.it}):sotdList();if(!L.length)return;let k=Math.max(0,Math.min(L.length-1,i)),closed=false;
+function sotdOpen(i,mode){const R=mode=="round"?sotdRound():null,L=R?sotdItems({d:"",r:R.r,it:R.it}):sotdList();if(!L.length)return;let k=Math.max(0,Math.min(L.length-1,i)),closed=false;
   const v=document.createElement("div");v.className="sotv";v.setAttribute("role","dialog");v.setAttribute("aria-modal","true");v.setAttribute("aria-label",R?T("sotdR"):T("sotdT"));document.body.appendChild(v);document.documentElement.classList.add("sotvon");
   try{history.pushState({sotd:1},"")}catch(e){}
   const seen=it=>{if(R)return;const a=LS.get("sotdK",[]),key=it.d+"|"+it.c+"|"+it.no;if(!a.includes(key)){a.push(key);LS.set("sotdK",a.slice(-200))}};
