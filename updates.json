@@ -1,5 +1,55 @@
 [
 {
+"d": "2026-12-08",
+"roster": {
+"added": {
+"POR": [
+"Pinho Francisca"
+],
+"MAS": [
+"Mohd Akiyuddin Mat ZakI"
+],
+"BRA": [
+"Guilherme Hamellman"
+],
+"ESP": [
+"Jordi Xammar Hernandez",
+"Nacho Braqueais",
+"Rafa Trujilo"
+],
+"GER": [
+"Richard Schulteis"
+],
+"USA": [
+"CHRIS POOLE",
+"DAN MORRIS",
+"ERIC DOYLE",
+"ERIK SHAMPAIN",
+"IAN LIBERTY",
+"MAC AGNESE",
+"MATT CASSIDY",
+"MIKE BUCKLEY",
+"NIKOLE BARNES",
+"TAYLOR CANFIELD",
+"VICTOR DIAZ DE LEON"
+]
+},
+"removed": {}
+},
+"profiles": {
+"before": 485,
+"after": 498,
+"newBios": 3
+},
+"issues": [],
+"notes": [
+"Line-up applied: ARG: Santiago Lange [] -> Helm; ARG: Cruz González Smith [] -> Trimmer; ARG: Cecilia Carranza Saroli ['Pit'] -> Mid-Bow; DEN: Phillip Kai Guhle [] -> Pit; FRA: Julia D'AMODIO ['Mid-Bow'] -> Floater; BRA: Robert Scheidt ['Pit'] -> Helm; BRA: Bruna Patricio ['Mid-Bow'] -> Floater; GER: Hanna Wille ['Mid-Bow'] -> Floater; GER: Linov Scheel ['Trimmer'] -> Grinder; ESP: Gonzalo Araujo ['Helm'] -> Tactician; POR: Manuel Diniz #25 -> #28; POR: Manuel Diniz [] -> Trimmer; POR: Maria Pereira [] -> Floater; POR: Pedro Andrade [] -> Tactician; POR: Guilherme Almeida [] -> Main Trimmer; LTU: Rokas Milevičius [] -> Tactician; ITA: Federica Salvà ['Mid-Bow'] -> Floater; ITA: Vasco Vascotto [] -> Tactician; ITA: Jana Germani ['Tactician'] -> Floater; GBR: Ian Williams [] -> Helm; GBR: Krishan Bhogal ['Main Trimmer'] -> Grinder; GBR: Hannah Peters ['Pit'] -> Floater; GBR: Randal Jackson [] -> Bow; GBR: Nick Rogers ['Trimmer'] -> Tactician; GBR: Gerry Mitchell ['Helm'] -> Main Trimmer; GBR: Nickolas Hutton [] -> Trimmer; GBR: James Dodd ['Grinder'] -> Pit; NED: Lies de Rouw ['Pit'] -> Floater; NED: Pipi Kramer ['Pit'] -> Floater; NED: Dimitri Simmons ['Mid-Bow'] -> Pit",
+"New sailors: POR: Pinho Francisca; MAS: Mohd Akiyuddin Mat ZakI; BRA: Guilherme Hamellman; ESP: Jordi Xammar Hernandez, Nacho Braqueais, Rafa Trujilo; GER: Richard Schulteis; USA: CHRIS POOLE, DAN MORRIS, ERIC DOYLE, ERIK SHAMPAIN, IAN LIBERTY, MAC AGNESE, MATT CASSIDY, MIKE BUCKLEY, NIKOLE BARNES, TAYLOR CANFIELD, VICTOR DIAZ DE LEON",
+"1 sailor(s) missing on a team page today – removed tomorrow if still missing",
+"Profiles: 498 sailors matched, 23 new, 3 bios new or changed"
+]
+},
+{
 "d": "2026-12-07",
 "roster": {
 "added": {

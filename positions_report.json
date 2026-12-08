@@ -1091,7 +1091,7 @@
   "conf": [
    {
     "name": "James Dodd",
-    "rio": null,
+    "rio": 20,
     "rioPos": null,
     "chart": [
      "Grinder"
@@ -1104,6 +1104,20 @@
      "Grinder",
      "Pit"
     ]
+   },
+   {
+    "name": "Nick Rogers",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Tactician"
+    ],
+    "site": [],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Tactician"
+    ]
    }
   ],
   "multi": []
@@ -1114,8 +1128,8 @@
   "conf": [
    {
     "name": "Sebastian Wright Olsen",
-    "rio": null,
-    "rioPos": null,
+    "rio": 7,
+    "rioPos": "Main Trimmer",
     "chart": [
      "Main Trimmer"
     ],
@@ -1124,8 +1138,7 @@
     ],
     "xls": [],
     "show": [
-     "Main Trimmer",
-     "Grinder"
+     "Main Trimmer"
     ]
    }
   ],
@@ -1134,7 +1147,56 @@
  "AUS": {
   "removed": [],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Nathan Gulliksen",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Pit"
+    ],
+    "site": [
+     "Pit"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   },
+   {
+    "name": "Paul Mckenzie",
+    "rio": 6,
+    "rioPos": "Trimmer",
+    "chart": [
+     "Grinder"
+    ],
+    "site": [
+     "Grinder"
+    ],
+    "xls": [],
+    "show": [
+     "Grinder",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Jess Angus",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Pit"
+    ]
+   }
+  ],
   "multi": []
  },
  "NED": {
@@ -1164,19 +1226,17 @@
     ]
    },
    {
-    "name": "Roberto Bermudez",
-    "rio": null,
-    "rioPos": null,
-    "chart": [
-     "Floater"
-    ],
+    "name": "Tamara Echegoyen",
+    "rio": 5,
+    "rioPos": "Trimmer",
+    "chart": [],
     "site": [
-     "Helm"
+     "Floater"
     ],
     "xls": [],
     "show": [
-     "Floater",
-     "Helm"
+     "Trimmer",
+     "Floater"
     ]
    }
   ],
@@ -1191,13 +1251,47 @@
  "GER": {
   "removed": [],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Linov Scheel",
+    "rio": 4,
+    "rioPos": "Grinder",
+    "chart": [
+     "Trimmer"
+    ],
+    "site": [
+     "Trimmer"
+    ],
+    "xls": [],
+    "show": [
+     "Trimmer",
+     "Grinder"
+    ]
+   }
+  ],
   "multi": []
  },
  "USA": {
   "removed": [],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "James Golden",
+    "rio": 7,
+    "rioPos": "Main Trimmer",
+    "chart": [
+     "Helm"
+    ],
+    "site": [
+     "Helm"
+    ],
+    "xls": [],
+    "show": [
+     "Helm",
+     "Main Trimmer"
+    ]
+   }
+  ],
   "multi": []
  }
 }
