@@ -29,3 +29,8 @@ The blend was not built: its climatology comes from only 19 days.
 `app.js`: `WXM`, `WXB`, `wxFix`. This applies to wind speed, gusts and direction only. Temperature, rain, cloud and pressure stay `best_match`, and waves come from the marine API.
 
 The LS cache key is now `wx2`. Re-check after the event, or when the sea-breeze pattern changes: re-run the probe and `/tmp/wxan.py`-style scoring.
+
+## Live check (8 Dec, morning, `live_check.py`)
+- The app showed exactly the GFS sea-cell values + 1.5 kn.
+- GFS's gust field on that cell came out **below the mean wind**: at 14:00 the mean was 10.1 kn and the gusts 7.4 kn, so the sheet showed "12–9".
+- Fix: the app now sets gusts to at least 1.3 × the mean wind.

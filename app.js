@@ -2139,10 +2139,12 @@ let WX=null;
    3.8 kn too light (6.6 vs 10.3 kn, MAE 4.3). GFS on the nearest sea cell + 1.5 kn: bias 0, MAE 3.0, 61 % within ±3 kn.
    tools/wx/probe.py + tools/wx/README.md. Speed/gusts only; temperature, rain etc. stay best_match. */
 const WXM="models=gfs_seamless&cell_selection=sea",WXB=1.5;
-const wxFix=h=>{if(h&&h.wind_speed_10m)["wind_speed_10m","wind_gusts_10m"].forEach(k=>{if(h[k])h[k]=h[k].map(v=>v==null?v:v+WXB)});return h};
-async function loadWx(){try{const c=LS.get("wx2",null);if(c&&Date.now()-c.at<30*6e4){WX=c.d;return}
+/* 8 Dec live check: GFS's gust field on the sea cell is often BELOW the mean wind (14:00: mean 10.1, gusts 7.4 → the sheet showed '12–9').
+   Gusts = at least 1.3 × mean (typical sea-breeze gust factor); the old land cell had the opposite problem (gusts 3× the mean). */
+const wxFix=h=>{if(h&&h.wind_speed_10m){["wind_speed_10m","wind_gusts_10m"].forEach(k=>{if(h[k])h[k]=h[k].map(v=>v==null?v:v+WXB)});if(h.wind_gusts_10m)h.wind_gusts_10m=h.wind_gusts_10m.map((g,i)=>{const w=h.wind_speed_10m[i];return w==null?g:Math.max(g==null?0:g,w*1.3)})}return h};
+async function loadWx(){try{const c=LS.get("wx3",null);if(c&&Date.now()-c.at<30*6e4){WX=c.d;return}
   const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=-22.9196&longitude=-43.1700&hourly=wind_speed_10m,wind_gusts_10m,wind_direction_10m&${WXM}&wind_speed_unit=kn&timezone=America%2FSao_Paulo&forecast_days=7`);
-  if(!r.ok)return;const j=await r.json();if(!j.hourly||!Array.isArray(j.hourly.time))return;WX=wxFix(j.hourly);LS.set("wx2",{at:Date.now(),d:WX});if(view=="home")render(true)}catch(e){}}
+  if(!r.ok)return;const j=await r.json();if(!j.hourly||!Array.isArray(j.hourly.time))return;WX=wxFix(j.hourly);LS.set("wx3",{at:Date.now(),d:WX});if(view=="home")render(true)}catch(e){}}
 function wxAt(x){if(!WX)return"";const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i<0)return"";const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];
   if(!isFinite(w))return"";return `<span class="wx" title="${esc(T("wxT"))}"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w}<small> ${uW()}</small></span>`}
 const NXG={en:["started","planned"],de:["gestartet","geplant"],fr:["départ","prévu"],es:["salida","prevista"],pt:["largada","prevista"],it:["partenza","prevista"],zh:["已开赛","计划"],ar:["انطلق","مخطط"],hi:["शुरू","निर्धारित"],bn:["শুরু","নির্ধারিত"],ur:["شروع","طے شدہ"],id:["dimulai","dijadwalkan"],ms:["bermula","dijadual"],ja:["スタート","予定"],th:["ออกตัว","กำหนดการ"],hu:["rajt","tervezett"],cs:["start","plán"],uk:["старт","план"],pl:["start","plan"]};
