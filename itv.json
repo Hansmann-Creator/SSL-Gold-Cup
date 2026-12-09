@@ -375,6 +375,29 @@
 "n": "CLEMENT MEISTER",
 "d": 64
 }
+],
+"r4|C|3": [
+{
+"s": "itv/261209/ESP_ECHEGOYEN.mp4",
+"p": "itv/261209/ESP_ECHEGOYEN.webp",
+"c": "ESP",
+"n": "Tamara Echegoyen",
+"d": 80
+},
+{
+"s": "itv/261209/ITA_VASCOTTO.mp4",
+"p": "itv/261209/ITA_VASCOTTO.webp",
+"c": "ITA",
+"n": "Vasco Vascotto",
+"d": 40
+},
+{
+"s": "itv/261209/BRA_SCHEIDT.mp4",
+"p": "itv/261209/BRA_SCHEIDT.webp",
+"c": "BRA",
+"n": "Robert Scheidt",
+"d": 38
+}
 ]
 }
 }
