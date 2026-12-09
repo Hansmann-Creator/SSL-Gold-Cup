@@ -3600,3 +3600,25 @@ header.top>.brand>.lkp,header.top>.brand>.sslg,#cbar>img{cursor:pointer;-webkit-
 .rcb.trk2.inc svg{opacity:.5}
 /* 8 Dec: the height glide never ran – an earlier '.dtrack{transition:none!important}' beat it, so the page below jumped when the day changed */
 .dtrack:not(.noan){transition:height .28s cubic-bezier(.2,.8,.25,1)!important}
+/* 9 Dec QA – language overflow audit (19 languages, 360 px) */
+.fuw{white-space:normal!important;line-height:1.1;overflow-wrap:anywhere}
+/* team filter chips: grow to fill the row, never shrink below their label – the row scrolls when a language needs more room (pt 'To…', ms 'Se…' before) */
+.tch2{flex:1 0 auto!important;min-width:auto!important}
+.tch2>span{overflow:visible!important;text-overflow:clip!important}
+/* team page action tiles: 17 px words did not fit three columns (de 'Vergleichen', 'Rennen in meinen Kalender' on 4 lines) */
+.tact button,.tact a.tbtn{font-size:14.5px;line-height:1.2;padding:10px 8px;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}
+/* segmented controls (Sailors All/Skipper/Crew …) may scroll instead of cutting the last button (it 'Equipaggio') */
+.sseg.sm.svr{overflow-x:auto;scrollbar-width:none}.sseg.sm.svr::-webkit-scrollbar{display:none}
+.sseg.sm.svr button{flex:1 0 auto}
+/* sailor page tabs (hu 'Bemutatkozás'): label may take the room it needs */
+.s3tabs button{min-width:0;padding-left:4px;padding-right:4px}
+/* ranking: country names wrap instead of 'Grande-Breta…'; the week picker gets the room, its label shrinks (fr 'Actuel · 8 déc. 2' was cut) */
+.rknm b{white-space:normal;text-overflow:clip;line-height:1.15;overflow-wrap:break-word}
+.rkw small{font-size:12px;line-height:1.2;min-width:0}
+.rkw select{max-width:68%;font-size:13.5px;padding:8px 6px;text-overflow:ellipsis}
+/* team list subtitle (round · group · place · points) may take a second line instead of being cut */
+.tn2>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.25}
+/* merch 'Shop by team' country names: two lines instead of 'Antigua-et-Barbu…' */
+.mctg button small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.15;display:block;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
+/* sailor page result list: event names wrap (were cut at ~30 characters) */
+.s3r>span>b,.s3r>span>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
