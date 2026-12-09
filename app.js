@@ -3672,7 +3672,8 @@ function tkEv(x,d){const L=TKR[lang]||TKR.en,nf=new Intl.NumberFormat(LOC(),{max
     prev=o}
   return ev}
 function tkHtml(x,d){const L=TKR[lang]||TKR.en,live=rState2(x)=="now",nf=new Intl.NumberFormat(LOC(),{maximumFractionDigits:1,minimumFractionDigits:1});
-  const ev=tkEv(x,d);if(live)ev.reverse();
+  /* newest first while live – but a mark's extra lines ('lead grows', 'all boats home' …) stay under their own entry (9 Dec QA: they sat above it) */
+  let ev=tkEv(x,d);if(live){const G=[];ev.forEach(e=>{if(/(^| )ex( |$)/.test(e.cls)&&G.length)G[G.length-1].push(e);else G.push([e])});ev=G.reverse().flat()}
   // official result vs tracking
   const r=RAWD.rounds.find(y=>y.id==x.rid),g=r&&r.groups.find(y=>y.id==x.g),i=x.n-1,fm=d.m[d.m.length-1];let note=live?L.lv:L.uo,nc="";
   if(!live&&g&&fm.r=="finish"){const V=new Map(g.rows.map(z=>[z.team,String(z.r[i]??"").trim()]));

@@ -3622,3 +3622,5 @@ header.top>.brand>.lkp,header.top>.brand>.sslg,#cbar>img{cursor:pointer;-webkit-
 .mctg button small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important;line-height:1.15;display:block;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}
 /* sailor page result list: event names wrap (were cut at ~30 characters) */
 .s3r>span>b,.s3r>span>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
+/* RTL: place numbers '1.' read '.1' in Arabic/Urdu – keep them left-to-right */
+html[dir=rtl] .fpB>small,html[dir=rtl] .rcp,html[dir=rtl] .tpno{direction:ltr;unicode-bidi:isolate}
