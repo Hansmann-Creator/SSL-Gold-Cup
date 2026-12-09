@@ -1,6 +1,108 @@
 {
  "days": [
   {
+   "d": "2026-12-09",
+   "r": "r4",
+   "it": [
+    {
+     "c": "ESP",
+     "no": "10",
+     "n": "Roberto Bermudez",
+     "k": "r4|C|3",
+     "h": {
+      "en": "Spain's helm ends France's run",
+      "de": "Spaniens Steuermann stoppt Frankreich",
+      "fr": "Le barreur espagnol stoppe la France",
+      "es": "El timonel español frena a Francia",
+      "pt": "Timoneiro espanhol freia a França",
+      "it": "Il timoniere spagnolo ferma la Francia",
+      "zh": "西班牙舵手终结法国连胜",
+      "ar": "دفّة إسبانيا توقف سلسلة فرنسا",
+      "hi": "स्पेन के हेल्म ने फ़्रांस को रोका",
+      "bn": "স্পেনের হেলম থামালেন ফ্রান্সকে",
+      "ur": "اسپین کے ہیلم نے فرانس کو روکا",
+      "id": "Juru mudi Spanyol hentikan Prancis",
+      "ms": "Jurumudi Sepanyol hentikan Perancis",
+      "ja": "スペインの舵手が仏の連勝止める",
+      "th": "นายท้ายสเปนหยุดฝรั่งเศส",
+      "hu": "A spanyol kormányos megállítja Franciaországot",
+      "cs": "Španělský kormidelník zastavil Francii",
+      "uk": "Стерновий Іспанії зупиняє Францію",
+      "pl": "Sternik Hiszpanii zatrzymuje Francję"
+     },
+     "w": {
+      "en": "Spain's helm and captain had La Armada lined up at the pin end. The team used the left shift to lead from the first windward mark and won by about 23 seconds – ending France's unbeaten run and drawing level with them on 9 points before Golden Day.",
+      "de": "Spaniens Steuermann und Kapitän hatte La Armada am Pin-Ende in Position. Das Team nutzte den Linksdreher, führte ab der ersten Luvtonne und gewann mit rund 23 Sekunden Vorsprung – Frankreichs Siegesserie ist gerissen, Spanien liegt vor dem Golden Day punktgleich bei 9.",
+      "fr": "Le barreur et capitaine espagnol a placé La Armada côté bouée. L'équipe a exploité la bascule à gauche pour mener dès la première marque au vent et gagner avec environ 23 secondes d'avance – fin de la série française et égalité à 9 points avant le Golden Day.",
+      "es": "El timonel y capitán español colocó a La Armada en el extremo del pin. El equipo aprovechó el role a la izquierda para liderar desde la primera baliza de barlovento y ganó por unos 23 segundos: se acaba la racha invicta de Francia y España la iguala a 9 puntos antes del Golden Day.",
+      "pt": "O timoneiro e capitão espanhol posicionou La Armada na ponta do pin. A equipe aproveitou o giro para a esquerda, liderou desde a primeira boia de barlavento e venceu por cerca de 23 segundos – fim da invencibilidade francesa e empate em 9 pontos antes do Golden Day.",
+      "it": "Il timoniere e capitano spagnolo ha messo La Armada in boa al via. La squadra ha sfruttato il salto a sinistra, ha guidato dalla prima boa di bolina e ha vinto con circa 23 secondi di vantaggio – fine della serie francese e Spagna a pari punti, 9, prima del Golden Day.",
+      "zh": "西班牙舵手兼队长让La Armada在浮标端就位起航。全队利用左偏风从第一个上风标起领先，以约23秒优势获胜——终结法国不败纪录，黄金日前与法国同积9分。",
+      "ar": "وضع قائد دفة إسبانيا وقائدها فريق «لا أرمادا» عند طرف العوامة في الانطلاق. استغل الفريق تحوّل الريح يسارًا وتصدّر منذ أول علامة عكس الريح وفاز بفارق نحو 23 ثانية – لتنتهي سلسلة فرنسا دون هزيمة وتتعادل إسبانيا معها بـ9 نقاط قبل اليوم الذهبي.",
+      "hi": "स्पेन के हेल्म और कप्तान ने ला आर्मादा को पिन छोर पर तैयार रखा। टीम ने बाएँ शिफ़्ट का फ़ायदा उठाकर पहले विंडवर्ड मार्क से बढ़त बनाई और लगभग 23 सेकंड से जीती – फ़्रांस का अजेय सिलसिला टूटा और गोल्डन डे से पहले दोनों 9 अंकों पर बराबर।",
+      "bn": "স্পেনের হেলম ও অধিনায়ক লা আরমাদাকে পিন প্রান্তে সাজিয়ে রাখেন। দল বাঁ দিকের শিফট কাজে লাগিয়ে প্রথম উইন্ডওয়ার্ড মার্ক থেকে এগিয়ে থাকে এবং প্রায় ২৩ সেকেন্ডে জেতে – থামল ফ্রান্সের অপরাজেয় দৌড়, গোল্ডেন ডে-র আগে দুই দলই ৯ পয়েন্টে সমান।",
+      "ur": "اسپین کے ہیلم اور کپتان نے لا آرمادا کو پِن اینڈ پر کھڑا رکھا۔ ٹیم نے بائیں شفٹ کا فائدہ اٹھا کر پہلے ونڈورڈ مارک سے برتری لی اور تقریباً 23 سیکنڈ سے جیتی – فرانس کا ناقابلِ شکست سلسلہ ٹوٹا اور گولڈن ڈے سے پہلے دونوں 9 پوائنٹس پر برابر۔",
+      "id": "Juru mudi sekaligus kapten Spanyol menempatkan La Armada di ujung pin. Tim memanfaatkan pergeseran angin ke kiri untuk memimpin sejak marka windward pertama dan menang sekitar 23 detik – rekor tak terkalahkan Prancis berakhir dan Spanyol menyamai mereka di 9 poin jelang Golden Day.",
+      "ms": "Jurumudi merangkap kapten Sepanyol meletakkan La Armada di hujung pin. Pasukan memanfaatkan anjakan angin ke kiri untuk mendahului dari tanda windward pertama dan menang kira-kira 23 saat – rentak tanpa kalah Perancis terhenti dan Sepanyol menyamai mereka dengan 9 mata menjelang Golden Day.",
+      "ja": "スペインの舵手兼キャプテンはラ・アルマダをピンエンドに付けた。チームは左へのシフトを生かして第1風上マークから首位に立ち、約23秒差で勝利。フランスの無敗を止め、ゴールデンデーを前に9点で並んだ。",
+      "th": "นายท้ายและกัปตันสเปนพาลา อาร์มาดาไปตั้งที่ฝั่งทุ่น ทีมใช้ลมเปลี่ยนทิศไปทางซ้ายขึ้นนำตั้งแต่ทุ่นต้นลมแรกและชนะราว 23 วินาที ยุติสถิติไร้พ่ายของฝรั่งเศส และมีคะแนนเท่ากันที่ 9 ก่อนวันโกลเดนเดย์",
+      "hu": "A spanyol kormányos és csapatkapitány a bója felőli végre állította a La Armadát. A csapat kihasználta a balos fordulást, az első szél felőli bójától vezetett, és nagyjából 23 másodperccel nyert – vége a francia veretlenségnek, a Golden Day előtt 9-9 ponttal állnak.",
+      "cs": "Španělský kormidelník a kapitán postavil La Armadu ke startu u pinu. Tým využil levé stočení větru, vedl od první návětrné bóje a vyhrál zhruba o 23 sekund – Francie přišla o neporazitelnost a Španělsko ji před Golden Day dorovnalo na 9 bodech.",
+      "uk": "Стерновий і капітан Іспанії вивів La Armada на старт біля піна. Команда використала зміну вітру вліво, лідирувала від першого навітряного знака й виграла приблизно на 23 секунди – безпрограшна серія Франції завершилася, перед Golden Day обидві мають по 9 очок.",
+      "pl": "Sternik i kapitan Hiszpanii ustawił La Armadę na starcie przy pinie. Zespół wykorzystał skręt wiatru w lewo, prowadził od pierwszego znaku nawietrznego i wygrał o około 23 sekundy – koniec serii zwycięstw Francji, przed Golden Day obie drużyny mają po 9 punktów."
+     }
+    },
+    {
+     "c": "LTU",
+     "no": "8",
+     "n": "Raimondas Šiugždinis",
+     "k": "r4|D|3",
+     "h": {
+      "en": "Perfect start, commanding win",
+      "de": "Perfekter Start, souveräner Sieg",
+      "fr": "Départ parfait, victoire autoritaire",
+      "es": "Salida perfecta, victoria contundente",
+      "pt": "Largada perfeita, vitória dominante",
+      "it": "Partenza perfetta, vittoria netta",
+      "zh": "完美起航，强势夺冠",
+      "ar": "انطلاقة مثالية وفوز مقنع",
+      "hi": "परफ़ेक्ट स्टार्ट, दमदार जीत",
+      "bn": "নিখুঁত স্টার্ট, দাপুটে জয়",
+      "ur": "بہترین اسٹارٹ، شاندار جیت",
+      "id": "Start sempurna, kemenangan telak",
+      "ms": "Permulaan sempurna, kemenangan bergaya",
+      "ja": "完璧なスタートで快勝",
+      "th": "สตาร์ตไร้ที่ติ ชนะขาดลอย",
+      "hu": "Tökéletes rajt, magabiztos győzelem",
+      "cs": "Dokonalý start, suverénní výhra",
+      "uk": "Ідеальний старт, впевнена перемога",
+      "pl": "Idealny start, pewne zwycięstwo"
+     },
+     "w": {
+      "en": "Lithuania's helm put the Ambers at the pin end for a perfect start. They led at every mark and won by more than a minute – their second win of the quarter-finals puts Lithuania top of Group D with 11 points before Golden Day.",
+      "de": "Litauens Steuermann brachte die Ambers am Pin-Ende zu einem perfekten Start. Sie führten an jeder Tonne und gewannen mit mehr als einer Minute Vorsprung – der zweite Sieg im Viertelfinale bringt Litauen mit 11 Punkten an die Spitze von Gruppe D vor dem Golden Day.",
+      "fr": "Le barreur lituanien a placé les Ambers côté bouée pour un départ parfait. Ils ont mené à chaque marque et gagné avec plus d'une minute d'avance – deuxième victoire en quarts, la Lituanie est en tête du groupe D avec 11 points avant le Golden Day.",
+      "es": "El timonel lituano colocó a los Ambers en el pin para una salida perfecta. Lideraron en todas las balizas y ganaron por más de un minuto: su segunda victoria en cuartos deja a Lituania líder del grupo D con 11 puntos antes del Golden Day.",
+      "pt": "O timoneiro lituano colocou os Ambers na ponta do pin para uma largada perfeita. Lideraram em todas as boias e venceram por mais de um minuto – a segunda vitória nas quartas deixa a Lituânia na liderança do grupo D com 11 pontos antes do Golden Day.",
+      "it": "Il timoniere lituano ha portato gli Ambers in boa per una partenza perfetta. In testa a ogni boa, hanno vinto con oltre un minuto di vantaggio – seconda vittoria nei quarti, Lituania prima nel gruppo D con 11 punti prima del Golden Day.",
+      "zh": "立陶宛舵手带领Ambers在浮标端完美起航。他们在每个航标都保持领先，以一分多钟优势获胜——四分之一决赛第二胜，黄金日前立陶宛以11分领跑D组。",
+      "ar": "قاد قائد دفة ليتوانيا فريق «أمبرز» إلى انطلاقة مثالية عند طرف العوامة. تصدّروا عند كل علامة وفازوا بفارق يزيد على دقيقة – فوزهم الثاني في ربع النهائي يضع ليتوانيا في صدارة المجموعة D بـ11 نقطة قبل اليوم الذهبي.",
+      "hi": "लिथुआनिया के हेल्म ने एम्बर्स को पिन छोर पर परफ़ेक्ट स्टार्ट दिलाया। वे हर मार्क पर आगे रहे और एक मिनट से ज़्यादा से जीते – क्वार्टर फ़ाइनल की दूसरी जीत से गोल्डन डे से पहले लिथुआनिया 11 अंकों के साथ ग्रुप D में शीर्ष पर।",
+      "bn": "লিথুয়ানিয়ার হেলম অ্যাম্বার্সকে পিন প্রান্তে নিখুঁত স্টার্ট দেন। প্রতিটি মার্কে তারা এগিয়ে ছিল এবং এক মিনিটেরও বেশি ব্যবধানে জেতে – কোয়ার্টার ফাইনালে দ্বিতীয় জয়ে গোল্ডেন ডে-র আগে ১১ পয়েন্ট নিয়ে লিথুয়ানিয়া গ্রুপ D-র শীর্ষে।",
+      "ur": "لیتھوانیا کے ہیلم نے ایمبرز کو پِن اینڈ پر بہترین اسٹارٹ دلایا۔ وہ ہر مارک پر آگے رہے اور ایک منٹ سے زیادہ کے فرق سے جیتے – کوارٹر فائنل کی دوسری جیت سے گولڈن ڈے سے پہلے لیتھوانیا 11 پوائنٹس کے ساتھ گروپ D میں سرفہرست۔",
+      "id": "Juru mudi Lituania membawa Ambers ke ujung pin untuk start sempurna. Mereka memimpin di setiap marka dan menang lebih dari satu menit – kemenangan kedua di perempat final membuat Lituania memuncaki Grup D dengan 11 poin jelang Golden Day.",
+      "ms": "Jurumudi Lithuania membawa Ambers ke hujung pin untuk permulaan sempurna. Mereka mendahului di setiap tanda dan menang lebih seminit – kemenangan kedua di suku akhir meletakkan Lithuania di puncak Kumpulan D dengan 11 mata menjelang Golden Day.",
+      "ja": "リトアニアの舵手はアンバーズをピンエンドで完璧なスタートに導いた。全マークで首位を守り、1分以上の差で勝利。準々決勝2勝目で、ゴールデンデーを前にリトアニアが11点でグループD首位に立った。",
+      "th": "นายท้ายลิทัวเนียพาแอมเบอร์สออกสตาร์ตสมบูรณ์แบบที่ฝั่งทุ่น นำทุกทุ่นและชนะห่างกว่าหนึ่งนาที ชัยชนะครั้งที่สองในรอบก่อนรองฯ ทำให้ลิทัวเนียนำกลุ่ม D ด้วย 11 คะแนนก่อนวันโกลเดนเดย์",
+      "hu": "A litván kormányos tökéletes rajtot hozott ki az Ambersszel a bója felőli végen. Minden bójánál vezettek, és több mint egy perccel nyertek – a negyeddöntő második győzelmével Litvánia 11 ponttal vezeti a D csoportot a Golden Day előtt.",
+      "cs": "Litevský kormidelník dovedl Ambers u pinu k dokonalému startu. Vedli u každé bóje a vyhráli o více než minutu – druhá výhra ve čtvrtfinále posouvá Litvu s 11 body do čela skupiny D před Golden Day.",
+      "uk": "Стерновий Литви вивів «Емберів» на ідеальний старт біля піна. Вони лідирували на кожному знаку й виграли з відривом понад хвилину – друга перемога в чвертьфіналі виводить Литву на перше місце групи D з 11 очками перед Golden Day.",
+      "pl": "Sternik Litwy dał Ambers idealny start przy pinie. Prowadzili na każdym znaku i wygrali o ponad minutę – drugie zwycięstwo w ćwierćfinale daje Litwie prowadzenie w grupie D z 11 punktami przed Golden Day."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-08",
    "r": "r4",
    "it": [
