@@ -398,6 +398,29 @@
 "n": "Robert Scheidt",
 "d": 38
 }
+],
+"r4|D|3": [
+{
+"s": "itv/261209/LTU_JANULIONIS.mp4",
+"p": "itv/261209/LTU_JANULIONIS.webp",
+"c": "LTU",
+"n": "Karolis Janulionis",
+"d": 30
+},
+{
+"s": "itv/261209/MAS_NUR-AMIRAH-HAMID.mp4",
+"p": "itv/261209/MAS_NUR-AMIRAH-HAMID.webp",
+"c": "MAS",
+"n": "Nur Amirah Hamid",
+"d": 50
+},
+{
+"s": "itv/261209/USA_HUNDAHL.mp4",
+"p": "itv/261209/USA_HUNDAHL.webp",
+"c": "USA",
+"n": "William Thor Hundahl",
+"d": 55
+}
 ]
 }
 }
