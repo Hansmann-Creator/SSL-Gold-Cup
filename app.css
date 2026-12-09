@@ -3644,3 +3644,31 @@ html[dir=rtl] .fpB>small,html[dir=rtl] .rcp,html[dir=rtl] .tpno{direction:ltr;un
   body[data-view=more] #main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start}
   body[data-view=more] #main>*{min-width:0}
 }
+/* 2.41 (9 Dec): mouse – rows can be dragged (drag code at the end of app.js); cursors only, nothing that changes the layout */
+@media (hover:hover) and (pointer:fine){
+ .mgrab{cursor:grab}
+ html.mdragon,html.mdragon *{cursor:grabbing!important;user-select:none!important;-webkit-user-select:none!important}
+ .mgrab img,.sotv img,.phz img{-webkit-user-drag:none}
+ .phz:not(.zm) img{cursor:zoom-in}.phz.zm img{cursor:grab}
+ .tpz{cursor:zoom-in}.tpz.zm{cursor:grab}
+ .sotv{user-select:none;-webkit-user-select:none}
+}
+/* 2.41 desktop fixes (Hansi's screenshots 9 Dec) */
+@media (min-width:1100px){
+ .tabs{max-width:none}
+ .hcols .dwrap{margin-inline:0}
+ .hcols .dtrack{padding-inline:10px;margin-inline:-10px}
+ .hcols .dcf{margin-inline:0}
+}
+@media (min-width:1100px){
+ /* rows in the right column of Home bled 58 px into the left column and to the window edge – keep them inside the column, fade the cut-off end */
+ .hcols .sotd,.hcols .newsr{margin-inline:0;padding-inline:0 40px;scroll-padding-inline:0;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+ [dir=rtl] .hcols .sotd,[dir=rtl] .hcols .newsr{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
+}
+@media (min-width:1100px){
+ /* page columns: sideways rows stay inside their column (they bled to the window edge / into the next column) and fade out where they continue */
+ #pg>.tb .mchero,#pg>.tb .mcrail,#pg>.tb .newsr,#pg>.tb .sotd{margin-inline:0;padding-inline:0;scroll-padding-inline:0}
+ #pg>.tb .mcrail,#pg>.tb .newsr,#pg>.tb .sotd,#pg>.tb .rkchips,#pg>.tb .strip{padding-inline-end:40px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 44px),transparent)}
+ [dir=rtl] #pg>.tb .mcrail,[dir=rtl] #pg>.tb .newsr,[dir=rtl] #pg>.tb .sotd,[dir=rtl] #pg>.tb .rkchips,[dir=rtl] #pg>.tb .strip{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
+}
+@media (min-width:1100px){#pg>.tb.one{columns:auto;max-width:880px}}
