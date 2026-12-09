@@ -3624,3 +3624,23 @@ header.top>.brand>.lkp,header.top>.brand>.sslg,#cbar>img{cursor:pointer;-webkit-
 .s3r>span>b,.s3r>span>small{white-space:normal!important;text-overflow:clip!important;overflow:visible!important}
 /* RTL: place numbers '1.' read '.1' in Arabic/Urdu – keep them left-to-right */
 html[dir=rtl] .fpB>small,html[dir=rtl] .rcp,html[dir=rtl] .tpno{direction:ltr;unicode-bidi:isolate}
+
+/* ===== 9 Dec: DESKTOP LAYOUT (≥1100 px). Nothing below this width is touched. ===== */
+@media (min-width:1100px){
+  /* Home: day programme left, everything else right */
+  .hcols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);column-gap:32px;align-items:start}
+  .hcols>.hL,.hcols>.hR{min-width:0}
+  .hcols>.hR>.sec:first-child{margin-top:4px}
+  .hcols .tiles2{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* pages (team, race, sailor …): content in two balanced columns, the hero across both */
+  #pg>.th{padding-inline:max(16px,calc((100% - 1240px)/2 + 12px))}
+  #pg>.tb{max-width:1240px;margin-inline:auto;columns:2;column-gap:32px;column-fill:balance}
+  #pg>.tb>*{break-inside:avoid}
+  #pg>.tb>h3,#pg>.tb>.tsec,#pg>.tb>.tpsrc,#pg>.tb>.s3tabs{break-after:avoid}
+  #pg>.tb>.tmh,#pg>.tb>.mdh,#pg>.tb>.mds,#pg>.tb>.mdf,#pg>.tb>.rhero,#pg>.tb>.th2{column-span:all}
+  /* lists: two columns instead of rows stretched over 1200 px */
+  body[data-view=teams] .tl.tl2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+  body[data-view=sailors] .slist3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}
+  body[data-view=more] #main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px;align-items:start}
+  body[data-view=more] #main>*{min-width:0}
+}
