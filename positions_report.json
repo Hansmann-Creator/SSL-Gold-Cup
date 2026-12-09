@@ -1,6 +1,8 @@
 {
  "POR": {
-  "removed": [],
+  "removed": [
+   "Francisco Fonseca"
+  ],
   "added": [],
   "conf": [],
   "multi": []
@@ -937,6 +939,22 @@
      "Pit",
      "Mid-Bow"
     ]
+   },
+   {
+    "name": "Wiktoria Gołebiowska",
+    "rio": 11,
+    "rioPos": null,
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Tactician"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Tactician"
+    ]
    }
   ],
   "multi": []
@@ -1087,36 +1105,50 @@
  },
  "GBR": {
   "removed": [],
-  "added": [],
+  "added": [
+   [
+    "Gerard Mitchell",
+    [
+     "chart",
+     "site"
+    ],
+    null,
+    [
+     "Main Trimmer"
+    ]
+   ]
+  ],
   "conf": [
    {
-    "name": "James Dodd",
-    "rio": 20,
-    "rioPos": null,
-    "chart": [
-     "Grinder"
-    ],
-    "site": [
-     "Pit"
-    ],
-    "xls": [],
-    "show": [
-     "Grinder",
-     "Pit"
-    ]
-   },
-   {
-    "name": "Nick Rogers",
+    "name": "Nicholas Rogers",
     "rio": 6,
     "rioPos": "Trimmer",
     "chart": [
      "Tactician"
     ],
-    "site": [],
+    "site": [
+     "Tactician"
+    ],
     "xls": [],
     "show": [
-     "Trimmer",
-     "Tactician"
+     "Tactician",
+     "Trimmer"
+    ]
+   },
+   {
+    "name": "Hannah Peters",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Floater"
+    ],
+    "xls": [],
+    "show": [
+     "Floater",
+     "Pit"
     ]
    }
   ],
