@@ -3672,3 +3672,51 @@ html[dir=rtl] .fpB>small,html[dir=rtl] .rcp,html[dir=rtl] .tpno{direction:ltr;un
  [dir=rtl] #pg>.tb .mcrail,[dir=rtl] #pg>.tb .newsr,[dir=rtl] #pg>.tb .sotd,[dir=rtl] #pg>.tb .rkchips,[dir=rtl] #pg>.tb .strip{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 44px),transparent)}
 }
 @media (min-width:1100px){#pg>.tb.one{columns:auto;max-width:880px}}
+/* 2.42 (10 Dec): live map on the race page (lmMount in app.js) – canvas + overlays; full screen = .fs (the wrapper is moved to <body>) */
+.lmw{padding:0!important;overflow:hidden;margin:12px 0 4px}
+.lmw .lmh{display:flex;align-items:center;gap:8px;padding:11px 14px 9px}
+.lmw .lmh>b{font-size:15px;font-weight:700;flex:0 1 auto;min-width:0}
+.lmlv{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#fff;background:#e5352f;border-radius:20px;padding:3px 8px 3px 7px;flex:none}
+.lmlv i{width:6px;height:6px;border-radius:50%;background:#fff;animation:lmbl 1.4s infinite}
+.lmlv.late{background:#c77a12}
+@keyframes lmbl{50%{opacity:.25}}
+.lmag{font-size:11.5px;color:#ffc46b;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.lmcl{display:none;margin-inline-start:auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(6,24,58,.6);color:#fff;font-size:17px;line-height:1;cursor:pointer;flex:none}
+.lmc{position:relative;width:100%;aspect-ratio:1/1.04;max-height:min(560px,74vh);background:#0a4a82;overflow:hidden}
+.lmc canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.lmc canvas:active{cursor:grabbing}
+.lmbt{position:absolute;right:10px;bottom:12px;display:flex;flex-direction:column;gap:7px;z-index:2}
+.lmbt button{width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(6,24,58,.72);color:#fff;font:700 20px/1 "General Sans",system-ui,sans-serif;display:grid;place-items:center;cursor:pointer;padding:0;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lmbt button:hover{background:rgba(20,50,100,.85)}
+.lmmsg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#fff;font-size:14px;padding:20px;pointer-events:none}
+.lmmsg[hidden]{display:none}
+.lmsel{position:absolute;inset-inline:10px 58px;bottom:12px;display:flex;align-items:center;gap:9px;background:rgba(6,24,58,.88);border:1px solid rgba(255,210,31,.75);border-radius:14px;padding:7px 8px 7px 10px;color:#fff;z-index:2;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.lmsel[hidden]{display:none}
+.lmsel .lmsf img{width:26px;height:19px;border-radius:3px;display:block}
+.lmsel .lmsn{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.lmsel .lmsn b{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmsel .lmsn small{font-size:11.5px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmsel .lmsv{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;flex:none}
+.lmsel .lmsv b{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums}
+.lmsel .lmsv small{font-size:10px;opacity:.8}
+.lmsel button{width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:#fff;font-size:15px;line-height:1;cursor:pointer;flex:none;padding:0}
+.lmrk{display:none}
+.lmw .lmhint{margin:8px 14px 11px;text-align:center}
+html.lmfs,html.lmfs body{overflow:hidden!important}
+.lmw.fs{position:fixed;inset:0;z-index:2147483000;margin:0!important;border-radius:0!important;border:0!important;background:#0a3a70!important;display:flex;flex-direction:column;max-width:none!important;width:auto!important}
+.lmw.fs .lmh{position:absolute;top:0;inset-inline:0;z-index:3;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;background:linear-gradient(rgba(4,18,46,.78),rgba(4,18,46,0))}
+.lmw.fs .lmcl{display:block}
+.lmw.fs .lmc{flex:1;aspect-ratio:auto;max-height:none}
+.lmw.fs .lmc canvas{touch-action:none}
+.lmw.fs .lmhint{display:none}
+.lmw.fs .lmbt{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.lmw.fs .lmsel{bottom:calc(84px + env(safe-area-inset-bottom,0px));max-width:420px}
+.lmw.fs .lmrk{display:flex;position:absolute;inset-inline:0;bottom:0;z-index:2;gap:6px;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(4,18,46,0),rgba(4,18,46,.82) 40%);overflow-x:auto;scrollbar-width:none;justify-content:center}
+.lmrk::-webkit-scrollbar{display:none}
+.lmrk button{flex:1 1 0;min-width:74px;max-width:150px;display:grid;grid-template-columns:auto auto 1fr;grid-template-rows:auto auto;align-items:center;column-gap:5px;background:rgba(6,24,58,.86);border:1px solid rgba(255,255,255,.2);border-bottom:3px solid var(--c,#fff);border-radius:12px;color:#fff;padding:6px 8px 5px;cursor:pointer;text-align:start;font-family:inherit}
+.lmrk button.on{border-color:#ffd21f;border-bottom-color:var(--c,#fff);background:rgba(20,44,96,.95)}
+.lmrk button em{grid-row:1/3;font-style:normal;font-weight:800;font-size:17px;min-width:14px}
+.lmrk button img{width:20px;height:14px;border-radius:2px}
+.lmrk button b{font-size:13px;font-weight:800}
+.lmrk button small{grid-column:2/4;font-size:10.5px;opacity:.85;font-variant-numeric:tabular-nums;min-height:13px;white-space:nowrap}
+@media (min-width:1100px){.lmc{aspect-ratio:1/.86}}
