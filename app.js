@@ -2073,22 +2073,31 @@ const near=(a,b)=>{if(a==b)return true;if(a.length<5||b.length<5||Math.abs(a.len
 const SQ={};
 /* team names set by Hansi – win over the nightly roster (team pages may lag behind): NZL renamed 2 Dec */
 const NICKFIX={NZL:"Black Tide"};
+const lev1=(a,b)=>{if(a==b)return true;const m=a.length,n=b.length;if(Math.min(m,n)<4||Math.abs(m-n)>1)return false;let i=0;while(i<m&&i<n&&a[i]==b[i])i++;return m==n?a.slice(i+1)==b.slice(i+1):m>n?a.slice(i+1)==b.slice(i):a.slice(i)==b.slice(i+1)};
+function samePerson(p,q){const x=tok(p.name),y=tok(q.name);if(!x.length||!y.length)return false;const np=/^\d+$/.test(p.no),nq=/^\d+$/.test(q.no);if(np&&nq&&p.no!=q.no)return false;
+  if(!lev1(x[x.length-1],y[y.length-1]))return false;if(x.length>1&&y.length>1&&lev1(x[0],y[0]))return true;return np&&nq&&x.length>1&&y.length>1&&x[0].slice(0,3)==y[0].slice(0,3)}
 function squad(code){if(SQ[code])return SQ[code];const t=RO[code],I=INFO[code]||{},crew=(I.crew||[]).map(c=>({...c,t:tok(c.name),used:false}));
-  const out=[],seen={};const C=code;
+  const out=[],seen={};const C=code;const LUN=(()=>{try{const lu=luOf(C);return lu&&lu.L?new Set(lu.L.map(x=>tc(x[3]||x[1]).toLowerCase())):null}catch(e){return null}})();
   if(t)t.s.forEach(([nm,pos,no,ks])=>{const k=tc(nm).toLowerCase(),r=role(pos),K=Array.isArray(ks)&&ks.length?ks:(r.k?[r.k]:[]),o={name:tc(nm),no:String(no),cap:r.cap,k:K[0]||null,ks:K};
-    if(seen[k]){if(!seen[k].k&&o.k)Object.assign(seen[k],o);return}seen[k]=o;out.push(o)});
+    if(seen[k]){if(!seen[k].k&&o.k)Object.assign(seen[k],o);return}
+    /* 10 Dec: one sailor under two spellings (team page 'Nicholas Rogers' / line-up + RAID 'Nick Rogers', 'Gerard'/'Gerry Mitchell', 'Randall'/'Randal Jackson') stood twice in the
+       squad – the row with the photo had no number, the row with the number no photo. Same person = same surname (≤1 typo), not two different jersey numbers, and the given name
+       equal up to one typo – or the same jersey number and the same first three letters. The row named in the official line-up wins, the other spelling stays in `aka`. */
+    const dup=out.find(e=>samePerson(e,o));if(dup){const keepNew=LUN&&LUN.has(k)&&!LUN.has(dup.name.toLowerCase());(dup.aka=dup.aka||[]).push(keepNew?dup.name:o.name);
+      if(keepNew){delete seen[dup.name.toLowerCase()];const ak=dup.aka;Object.assign(dup,o,{aka:ak});seen[k]=dup}else{if(!/^\d+$/.test(dup.no)&&/^\d+$/.test(o.no))dup.no=o.no;if(!dup.k&&o.k){dup.k=o.k;dup.ks=o.ks}dup.cap=dup.cap||o.cap}return}
+    seen[k]=o;out.push(o)});
   const capn=tc(t?t.c:(I.captain||"")).toLowerCase();out.forEach(p=>{if(p.name.toLowerCase()==capn)p.cap=true});
   /* 8 Dec: best pairs first (was greedy in roster order – POR Nuno Barreto took the RAID portrait of Tomás Barreto #6 because he came first in the list) */
   const PR=[];out.forEach(p=>{const pt=tok(p.name);
     crew.forEach(c=>{let s=c.t.filter(w=>pt.includes(w)).length*2;if(!s){const f=c.t.filter(w=>pt.some(v=>near(v,w))).length;if(f>=2||(f&&String(c.no)==p.no))s=f*2}/* 7 Dec: one shared given name is not enough (USA Ian Coleman ≠ Ian Liberty) – then the surname must match too */if(s==2&&String(c.no)!=p.no){const a=c.t[c.t.length-1],b=pt[pt.length-1];if(!(a==b||near(a,b)))s=0}if(s&&String(c.no)==p.no)s+=1;if(s)PR.push([s,p,c])})});
   PR.sort((x,y)=>y[0]-x[0]).forEach(([s0,p,c])=>{if(c.used||p.raid)return;c.used=true;p.img=c.img;p.raid=1;if(!/^\d+$/.test(p.no))p.no=String(c.no)});
-  out.forEach(p=>{if(!p.img){const f=PFM[C+"|"+p.name];if(f){p.img="img/pf/"+f+".webp";p.pf=1}}});
+  out.forEach(p=>{if(!p.img){const f=PFM[C+"|"+p.name]||(p.aka||[]).map(n=>PFM[C+"|"+n]).find(Boolean);if(f){p.img="img/pf/"+f+".webp";p.pf=1}}});
   crew.filter(c=>!c.used).forEach(c=>out.push({name:c.name,no:String(c.no),img:c.img,cap:false,k:null,extra:true,raid:1}));
   /* 8 Dec (Hansi: complaints that teams/line-ups are wrong): squad members who are NOT in the team's current official line-up kept the number and
      position of the team web page – ESP showed two #5 and two #10, POR two tacticians (Hugo Rocha #9 next to Pedro Andrade), ARG Guillermo Parada as helm next to
      Santiago Lange … With a line-up (latest ≤ today) only its sailors carry a jersey number, a position and the captain tag; everyone else stays in the squad without them. */
   {const lu=luOf(C);if(lu&&lu.L&&lu.L.length){const rn=new Set(lu.L.map(x=>tc(x[3]||x[1]).toLowerCase())),LT=lu.L.map(x=>[...new Set([...tok(x[1]||""),...tok(x[3]||"")])]);
-    /* first AND last name token must match – MAS Khairunnisa Mohd Afendy is not her brother Khairulnizam Mohd Afendy (two shared tokens) */const inLU=p=>rn.has(p.name.toLowerCase())||(()=>{const b=tok(p.name);return b.length>0&&LT.some(a=>a.includes(b[0])&&a.includes(b[b.length-1]))})();
+    /* first AND last name token must match – MAS Khairunnisa Mohd Afendy is not her brother Khairulnizam Mohd Afendy (two shared tokens) */const inLU1=n=>rn.has(n.toLowerCase())||(()=>{const b=tok(n);return b.length>0&&LT.some(a=>a.includes(b[0])&&a.includes(b[b.length-1]))})(),inLU=p=>inLU1(p.name)||(p.aka||[]).some(inLU1);
     out.forEach(p=>{if(inLU(p)){p.lu=1;return}if(p.extra&&!p.k)return;p.out=1;p.no0=p.no;p.no="";p.k=null;p.ks=[];p.cap=false});
     const c10=out.find(p=>p.lu&&p.no=="10");if(c10&&!out.some(p=>p.lu&&p.cap))c10.cap=true}}
   out.forEach((p,i)=>{p.i=i;p.code=C});
@@ -2310,7 +2319,8 @@ function boardGroups(r){let h="";
 const MBC={r32:"R1",r16:"R2",r8:"EF",r4:"QF",sf:"SF"};
 const KO=["r32","r16","r8","r4","sf"];
 function bcode(r,g){return r.id=="f"?T("fin"):r.id=="pf"?T("petit"):`${MBC[r.id]||RS[r.id]} ${g.id}`}
-function phm(c){const m=c.match(phRe);return m?`${m[1]} ${m[2]}${m[3]}`:c}
+/* qualifier slot in the matchboard: "1st QF A" (10 Dec, Hansi: "QF A1" under Semi-finals read like a wrong title) */
+function phm(c){const m=c.match(phRe);return m?`${ord(+m[3])} ${m[1]} ${m[2]}`:c}
 function mrow(c,o){const tm=isTeam(c),w=o.w;return `<div class="mr${w?" w":""}${o.x?" x":""}${sel==c?" sel":""}${tm&&(o.click!==false)&&INFO[c]?" team":""}${o.me?" me":""}" data-t="${esc(c)}"${w&&tm?` style="${FG(c)}"`:""}>${tm?FL(c)+`<b>${esc(c)}</b>${star(c)}${o.dot?`<span class="rio" title="${esc(T("inRio"))}">●</span>`:""}`:`<i>${esc(phm(c))}</i>`}${o.v!=null?`<span class="v">${esc(o.v)}</span>`:""}</div>`}
 function mbox(r,g,opt={}){const gs=gState(g,r),done=gs=="done",has=g.rows.some(x=>String(x.total??"").trim()!==""||x.r.some(v=>String(v).trim()!==""));
   const rows=g.rows.map((x,i)=>{const o=outcome(r.id,i+1,done);return mrow(x.team,{w:o&&o[0]=="w",x:o&&o[2]===0&&r.id!="pf",v:has?(String(x.total??"").trim()||String(x.r.reduce((s,v)=>s+num(v),0))):null,me:opt.me==x.team,click:!opt.me})}).join("");

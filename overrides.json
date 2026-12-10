@@ -1,5 +1,5 @@
 {
- "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec). ren: {\"CODE|Name as on the team page\":\"Correct spelling\"} (6 Dec: GER Richard Schulteis → Schultheis, squad table + chart spell it Schultheis). MAS Akiyuddin Mat Zaki, BRA Guilherme Hamelmann, POR Francisca Pinho = spelling of the official line-up graphics.",
+ "_doc": "Manual corrections – the daily update never overwrites these. set: {\"CODE|Name\": {\"pos\":\"Helm\",\"no\":8,\"ks\":[\"Helm\"]}}, keep: {\"CODE\":[names never removed]}, drop: {\"CODE\":[names never shown]} (2 Dec: roles confirmed by official SSL race articles – THA Don Whitcraft helm, ECU Jonathan Martinetti tactician, UKR Rodion Luka / URU Hernán Umpierre / POR Afonso Domingos helm; FRA Emeric Michel #5 – Philippe Michel #25 shares the surname.) BRA Robert Scheidt = captain/skipper, no 'Pit' (no source for it; 2 Dec). ren: {\"CODE|Name as on the team page\":\"Correct spelling\"} (6 Dec: GER Richard Schulteis → Schultheis, squad table + chart spell it Schultheis). MAS Akiyuddin Mat Zaki, BRA Guilherme Hamelmann, POR Francisca Pinho = spelling of the official line-up graphics. 10 Dec: one sailor under two spellings (team page vs RAID/worldofsailors) – GBR Randal Jackson / Gerry Mitchell / Nick Rogers, OMA Yasir Al Rahbi, SWE Otto Hamel, UKR Valeriy Kudryashov / Oskar Madonich / Julia Freespirit: the page spelling is renamed to the one that carries the profile/portrait, the duplicate row is dropped.",
  "set": {
   "FRA|EMERIC MICHEL": {
    "no": 5
@@ -60,6 +60,14 @@
   "MAS|Mohd Akiyuddin Mat ZakI": "Mohd Akiyuddin Mat Zaki",
   "BRA|Guilherme Hamellman": "Guilherme Hamelmann",
   "POR|Pinho Francisca": "Francisca Pinho",
-  "ESP|Nacho Braqueais": "Nacho Braquehais"
+  "ESP|Nacho Braqueais": "Nacho Braquehais",
+  "GBR|Randall Jackson": "Randal Jackson",
+  "GBR|Gerard Mitchell": "Gerry Mitchell",
+  "GBR|Nicholas Rogers": "Nick Rogers",
+  "OMA|Yasser Al Rahbi": "Yasir Al Rahbi",
+  "SWE|Otto Hammel": "Otto Hamel",
+  "UKR|Valerii Kudriashov": "Valeriy Kudryashov",
+  "UKR|Oscar Madonich": "Oskar Madonich",
+  "UKR|YULIYA FREESPIRIT": "Julia FREESPIRIT"
  }
 }
