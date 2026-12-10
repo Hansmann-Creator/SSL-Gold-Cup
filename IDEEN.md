@@ -122,6 +122,7 @@ Stand: 06.12.2026 (Rio) · App-Version 2.37
 - **D4 [ERLEDIGT 2.16–2.24]** Segler des Tages: Rennen für Rennen aktualisiert, frühere Tage im selben Band (Datum statt „gestern“, Hansi 29.11.).
 - **D5 [ERLEDIGT 2.16/2.23]** Segler der Runde: eigenes Band unter Segler des Tages.
 - **D6 [ERLEDIGT 2.26, PRÜFEN live am 2.12.]** Live-Abstände wie in der F1: Rückstand zum Führenden in der Rennliste und in der Live-Karte. Bisher nur mit simulierten Daten getestet.
+- **D7 [ERLEDIGT 2.42, PRÜFEN live am 10.12.]** Live-Karte auf der Rennseite: Boote in Echtzeit (flüssig, Position zwischen den Tracking-Meldungen hochgerechnet), Spuren, Tonnen, Wind, nächste Tonne; ziehen, zoomen, Boot antippen = verfolgen, Vollbild. Bisher nur mit einem als live abgespielten Rennen (QF A3) getestet.
 - **D7 [ERLEDIGT 2.21, teilweise]** Live-Ticker pro Rennen aus den Georacing-Daten (Start, Tonnen, Zieleinlauf, Extras). Strafen manuell: nicht gebaut.
 - **D8 [ERLEDIGT]** Positionsverlauf pro Rennen („Race in numbers“, Platz-/Abstandsgrafik).
 - **D9 [OFFEN]** Fan-Umfrage „Wer gewinnt Rennen X?“. Braucht Zähler/Server. Nicht mit der Tipprunde vermischen.
