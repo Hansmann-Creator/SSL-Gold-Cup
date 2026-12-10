@@ -5404,8 +5404,8 @@ function route(){const h=location.hash.slice(1);let m;const pe=pgParse(h);
   LS.set("view",h);render()}
 const go=h=>{if(location.hash.slice(1)!==h){try{if(history.state&&history.state.sheet)location.replace("#"+h);else location.hash=h;return}catch(e){}}route()};
 
-document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sel=null;const v=b.dataset.v,isC=["board","bracket","qualifying","gc2023"].includes(view);if((v==view||(v=="comp"&&isC))&&scrollY>0){scrollTo({top:0,behavior:"smooth"});if(v=="comp")return}go(v=="comp"?(LS.get("compv","board")=="bracket"?"bracket":"round-"+(round||current())):v)}});
-$("#cseg").addEventListener("click",e=>{const b=e.target.closest("[data-cs]");if(!b)return;const k=b.dataset.cs,ord={board:0,bracket:1,results:2},cur=view=="board"?"board":view=="results"?"results":"bracket";if(k==cur&&view!="qualifying"&&view!="gc2023")return;RDIR=(ord[k]||0)>(ord[cur]||0)?1:-1;go(k=="bracket"?"bracket":k=="results"?"results":"round-"+(round||current()))});
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){sel=null;const v=b.dataset.v,isC=["board","bracket","qualifying","gc2023"].includes(view);if((v==view||(v=="comp"&&isC))&&scrollY>0){scrollTo({top:0,behavior:"smooth"});if(v=="comp")return}go(v=="comp"?(LS.get("compv","board")=="bracket"?"bracket":"round-"+(round=current())):v)}});
+$("#cseg").addEventListener("click",e=>{const b=e.target.closest("[data-cs]");if(!b)return;const k=b.dataset.cs,ord={board:0,bracket:1,results:2},cur=view=="board"?"board":view=="results"?"results":"bracket";if(k==cur&&view!="qualifying"&&view!="gc2023")return;RDIR=(ord[k]||0)>(ord[cur]||0)?1:-1;go(k=="bracket"?"bracket":k=="results"?"results":"round-"+(round=current()))});
 $("#ladder").addEventListener("click",e=>{const b=e.target.closest("button");if(b)goRound(b.dataset.r)});
 /* swipe left/right on a round to go to the next/previous round */
 {let sx=0,sy=0,st=0;const M=$("#main");M.addEventListener("touchstart",e=>{if(view!="board"||e.touches.length!=1)return;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
@@ -5506,7 +5506,7 @@ try{if("serviceWorker" in navigator&&window.top===window&&location.protocol=="ht
 (async()=>{try{const db=await window.claude?.use?.("db");if(!db)return;
   const timer=setTimeout(()=>{if(!live){stale=true;stand()}},10000);
   db.doc("gc/results").onSnapshot(s=>{if(s.exists){const d=s.data();if(d&&d.checkedAt)checkedAt=d.checkedAt;if(okData(d)&&(!RAWD.updatedAt||Date.parse(d.updatedAt)>=Date.parse(RAWD.updatedAt))){setD(JSON.parse(JSON.stringify(d)));live=true;
-      if(!D.rounds.some(r=>r.id==round))round=current();render(true);pgRefresh()}}
+      if(!D.rounds.some(r=>r.id==round)||(view!="board"&&$("#pg").hidden))round=current();render(true);pgRefresh()}}
     if(!s.metadata.fromCache)clearTimeout(timer)},()=>clearTimeout(timer))}catch(e){}})();
 /* 8 Dec (Hansi): tap on the Rio/SSL logo (big header and slim bar) = back to Home, like the Home tab */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("header.top>.brand>.lkp,header.top>.brand>.sslg,#cbar>img");if(!l)return;e.preventDefault();
