@@ -1,0 +1,15 @@
+name: tmp geo probe
+on:
+  push:
+    branches: [tmp-geo]
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/geo/probe.py
+      - run: |
+          cd geo_out && git init -q -b tmp-geo-out && git add -A && git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -q -m probe
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" tmp-geo-out
