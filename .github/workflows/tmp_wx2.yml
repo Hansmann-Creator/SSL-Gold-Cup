@@ -6,7 +6,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: python3 tools/wx/probe2.py out
       - run: |
+          pip install -q numpy
+          mkdir out; python3 scripts/wxfc.py 2>&1 | tee out/log.txt; cp wx.json tools/wx/model.json out/ || true
+      - if: always()
+        run: |
           cd out && git init -q && git checkout -q -b tmp-wx2-out && git add -A && git -c user.name=bot -c user.email=bot@x commit -qm out
           git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} tmp-wx2-out
