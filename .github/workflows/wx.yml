@@ -1,0 +1,31 @@
+name: SSL wind forecast
+on:
+  schedule:
+    - cron: "4,19,34,49 10-22 * 11,12 *"
+    - cron: "11 0-9,23 * 11,12 *"
+  push:
+    branches: [main]
+    paths: ["scripts/wxfc.py", ".github/workflows/wx.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: wx, cancel-in-progress: false }
+jobs:
+  wx:
+    runs-on: ubuntu-latest
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: |
+          pip install -q numpy
+          git config user.name "wx-bot"; git config user.email "wx-bot@users.noreply.github.com"
+          python -W ignore scripts/wxfc.py | tee /tmp/w.txt
+          git add wx.json tools/wx/model.json
+          if ! git diff --cached --quiet; then
+            git commit -qm "wind forecast $(date -u +%FT%TZ)"
+            for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin main && break; sleep 5; done
+            if grep -q '^changed' /tmp/w.txt; then gh workflow run deploy.yml --ref main || true; fi
+          fi

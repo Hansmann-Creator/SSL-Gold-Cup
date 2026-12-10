@@ -1,5 +1,5 @@
 /* Gold Cup Matchboard service worker: network first, offline fallback */
-const C="gcmb-v67",CI="gcmb-img-1";/* CI: pictures/fonts survive app updates (2.30 – before, every update threw all portraits away, so they popped in late again) */
+const C="gcmb-v68",CI="gcmb-img-1";/* CI: pictures/fonts survive app updates (2.30 – before, every update threw all portraits away, so they popped in late again) */
 const CORE=["./","index.html","config.js","app.css","app.js","teaminfo.json","people.json","roster.json","results.json","pf.json","sched.json","brand/lockup.webp","brand/ssl.png","fonts/GeneralSans-Regular.woff2","fonts/GeneralSans-Medium.woff2","fonts/GeneralSans-Semibold.woff2","icons/icon-192.png","icons/icon-512.png?v=3","icons/splash-320.webp"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x!==CI).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
@@ -17,7 +17,7 @@ self.addEventListener("fetch",e=>{const u=new URL(e.request.url);if(e.request.me
     net.then(n=>{if(!done){done=true;clearTimeout(t);res(n)}}).catch(()=>off().then(r=>{if(!done){done=true;clearTimeout(t);res(r||Response.error())}}))}));e.waitUntil(net.catch(()=>{}));return}
   /* reference data (squads, profiles, team sites, store …): cached copy at once, refreshed in the background (2.30) */
   const p=u.pathname.replace(/^.*\/SSL-Gold-Cup\//,"").replace(/^\//,"");
-  const live=/^(results|live|timing|flags|tracking|stamp|version|reports|news|itv|sotd|sched|hl|bonus|rt|art|artsum|photos|updates)\.json$/.test(p)||/^(tk|trk|crs)\//.test(p);
+  const live=/^(results|live|timing|flags|tracking|stamp|version|reports|news|itv|sotd|sched|hl|bonus|rt|art|artsum|photos|updates|wx)\.json$/.test(p)||/^(tk|trk|crs)\//.test(p);
   if(!live&&/\.json$/.test(p)){e.respondWith(caches.match(key).then(r=>{if(r){e.waitUntil(net.catch(()=>{}));return r}return net.catch(()=>Response.error())}));return}
   /* live data: network first, but after 3 s on a slow network the last copy (the app keeps polling anyway) */
   e.respondWith(new Promise(res=>{let done=false;const t=setTimeout(()=>off().then(r=>{if(r&&!done){done=true;res(r)}}),3000);

@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 10.12.2026 (Rio) · App-Version 2.42 · Projekt-Dokument und Repo-Spiegel IDEEN.md sind gleich
+Stand: 10.12.2026 (Rio) · App-Version 2.43 · Projekt-Dokument und Repo-Spiegel IDEEN.md sind gleich
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -145,6 +145,7 @@ Stand: 10.12.2026 (Rio) · App-Version 2.42 · Projekt-Dokument und Repo-Spiegel
 - **D28 [OFFEN, Hansi unsicher] Weniger Tabs:** prüfen, ob sich „Wettkampf“ und „Teams“ zusammenlegen lassen, weil man dort ohnehin hin und her springt. (6.12.)
 - **D29 [OFFEN, Hansi unsicher] Globale Suche:** eine Suche für die ganze App (Lupe oben, Regel A12) statt vieler Filter auf jeder Seite – „Japan“ oder „Scheidt“ tippen und direkt beim Team oder Segler landen. (6.12.)
 - **D30 [ERLEDIGT 2.42, PRÜFEN live am 10.12.]** Live-Karte auf der Rennseite (Hansi 9.12.: Tracking mit „Riesenversatz“, soll in Echtzeit, zoombar, schöner): Boote bewegen sich flüssig in Echtzeit (Position zwischen den Tracking-Meldungen hochgerechnet), Spuren, Tonnen, Wind, nächste Tonne; ziehen, zoomen, Boot antippen = verfolgen, Vollbild. Bisher nur mit einem als live abgespielten Rennen (QF A3 vom 9.12.) getestet. Was bleibt: die Verzögerung von Georacing selbst (wenige Sekunden).
+- **D31 [ERLEDIGT 2.43, PRÜFEN an den nächsten Renntagen]** Eigene SSL-Windvorhersage fürs Regattagebiet (Hansi 10.12.): zehn Wettermodelle kombiniert, geeicht mit dem gemessenen Wind am Flughafen Santos Dumont (30 Tage), an Renntagen alle 15 Minuten mit der neuesten Messung nachgeführt. Im Rückblick-Test mittlerer Fehler 2,1 statt 3,0 kn, 75 % statt 55 % der Stunden innerhalb ±3 kn. Ersetzt D10 nicht (Wind-Overlay auf der Karte bleibt offen).
 - **C68 [ERLEDIGT 2.42]** Matchboard: Platzhalter heißen „1. QF A“ statt „QF A1“ (sah unter „Halbfinale“ wie eine falsche Überschrift aus). Doppelte Segler in sechs Kadern zusammengeführt (zwei Schreibweisen derselben Person: GBR, OMA, SWE, UKR).
 
 ## E. Daten und Automatik

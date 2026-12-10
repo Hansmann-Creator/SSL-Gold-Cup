@@ -34,3 +34,21 @@ The LS cache key is now `wx2`. Re-check after the event, or when the sea-breeze 
 - The app showed exactly the GFS sea-cell values + 1.5 kn.
 - GFS's gust field on that cell came out **below the mean wind**: at 14:00 the mean was 10.1 kn and the gusts 7.4 kn, so the sheet showed "12–9".
 - Fix: the app now sets gusts to at least 1.3 × the mean wind.
+
+## 10 Dec: SSL race-area forecast (`scripts/wxfc.py`)
+Hansi asked for an own forecast instead of one model. Data: METAR SBRJ 10 Nov–10 Dec, ten models' day-ahead forecasts (sea cell), hours 10–18 Rio, 261 h on 29–30 days, leave-one-day-out.
+
+| Method | MAE (kn) | within ±3 kn | r (hours) | r (day means) |
+|---|---|---|---|---|
+| GFS sea + 1.5 (app until 10 Dec) | 2.96 | 55 % | 0.45 | 0.37 |
+| best single raw model (GFS) | 3.41 | 51 % | 0.45 | 0.37 |
+| hour-of-day climatology | 2.64 | 61 % | 0.46 | – |
+| bias-corrected mean of 10 models | 2.97 | 59 % | 0.36 | 0.08 |
+| ridge: 10 model speeds + climatology | 2.47 | 67 % | 0.55 | 0.27 |
+| + u/v of GFS, ECMWF, ICON | 2.14–2.23 | 70–73 % | 0.65 | 0.62 |
+| + cloud, radiation, land temperature, pressure, day aggregates (**used**, λ 300) | 2.07–2.09 | 75 % | 0.70 | 0.77–0.80 |
+
+- ECMWF 0.25°, AIFS and Météo-France had almost no skill here on their own (r ≈ 0.1); the 9 km ECMWF, GFS and ICON carry the signal.
+- Nowcast on top (shift the next hours by a share of the latest measured-minus-forecast difference): issue 12 h → +1 h MAE 2.86 → 1.85, +2 h 2.48 → 1.66, +3 h 2.42 → 1.74; issue 10 h helps little (the sea breeze has not set in).
+- Direction: models' vector mean median error 26°; with 2 × the measured hour-of-day direction 17°. Sea breeze 12–18 h comes from 155–168° with high constancy.
+- Caveats: features were chosen on the same CV, so expect slightly worse live numbers; 30 days of one season; reference is the airport on the shore.
