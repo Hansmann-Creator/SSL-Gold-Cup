@@ -1,0 +1,10 @@
+/home/runner/work/SSL-Gold-Cup/SSL-Gold-Cup/scripts/wxfc.py:83: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  t = dt.datetime.utcnow() + dt.timedelta(days=1)
+/home/runner/work/SSL-Gold-Cup/SSL-Gold-Cup/scripts/wxfc.py:99: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  end = (dt.datetime.utcnow() + dt.timedelta(days=1)).strftime("%Y-%m-%d")
+/home/runner/work/SSL-Gold-Cup/SSL-Gold-Cup/scripts/wxfc.py:159: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  M = {"at": dt.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"), "names": names + ["clim"], "mu": mu.round(4).tolist(), "sd": sd.round(4).tolist(),
+/home/runner/work/SSL-Gold-Cup/SSL-Gold-Cup/scripts/wxfc.py:216: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
+  now = dt.datetime.utcnow()
+fit {"n": 261, "days": 30, "mae": 2.09, "bias": -0.16, "in3": 0.75, "r": 0.7, "dayr": 0.77, "old_mae": 2.96, "old_in3": 0.55, "old_dayr": 0.37}
+changed 48 hours, nowcast False | today: 08h 5/18° 09h 5/49° 10h 5/74° 11h 6/122° 12h 7/167° 13h 7/153° 14h 9/153° 15h 9/155° 16h 9/160° 17h 8/148° 18h 7/160° 19h 7/148°
