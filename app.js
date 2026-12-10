@@ -3312,7 +3312,7 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   if(!PRE){}
   else{const FG=(FLG&&FLG.races&&FLG.races[raceKey(x)])||null,NB0=FG&&FG.pd&&FG.nb&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st=="up"&&!timOf(x).s?estOf(x):0,SR=st=="up"&&!timOf(x).s?startRef(x):0,tgt=Math.max(at(x),NB0||0,EST||0,SR||0);/* 2 Dec: Georacing plan / predecessor rule (startRef) as on Home – the race page counted down to the old time */
     const dl=SR&&SR>Math.max(NB0||0,EST||0)+6e4&&SR>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(SR)}`:NB0&&NB0>at(x)?(NXS[lang]||NXS.en)[5](rioHM(NB0)):EST&&EST>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(EST)}`:SR&&SR>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(Math.max(SR,NB0||0))}`:"";
-    let wp="",wpi="";if(WX){const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i>=0){const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];if(isFinite(w)){wpi=`<span class="rhp"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w} ${uW()}</span>${isFinite(gu)?`<span class="rhp">${esc(T("wxGust"))} ${gu}</span>`:""}`;wp=`<div class="rhpl">${wpi}</div>`}}}
+    let wp="",wpi="";if(WX){const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i>=0){const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];if(isFinite(w)){wpi=`<button class="rhp" data-wxo="1" aria-label="${esc(T("fcBtn"))}"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w} ${uW()}<i class="rhpc">›</i></button>${isFinite(gu)?`<button class="rhp" data-wxo="1" aria-label="${esc(T("fcBtn"))}">${esc(T("wxGust"))} ${gu}<i class="rhpc">›</i></button>`:""}`;wp=`<div class="rhpl">${wpi}</div>`}}}
     /* on the water: one slim line (status + wind), then leaderboard, map, ticker, numbers; buttons at the end */
     if(st=="now")h+=`<div class="rlive"><span class="rlvl">${FINT(x)?`✓ ${esc(FINL[lang]||FINL.en)}`:`<i class="ldot"></i>${esc(T("onWater"))}`}</span>${wpi?`<span class="rlvw">${wpi}</span>`:""}</div>`;
     else h+=`<div class="rhero${st=="now"?" now":""}"><div class="rhlab">${st=="now"?`<i class="ldot"></i>${esc(T("onWater"))}`:esc(HRO[lang]||HRO.en)}</div>${st=="now"?`<div class="rhcd">${AS0?esc(rioHM(AS0)):esc(x.t)}</div>`:`<div class="rhcd" data-lat="${tgt}">${mono(cdLong(tgt))}</div>`}<div class="rhsub">${when}${st!="now"&&tgt>at(x)+6e4&&tgt<=at(x)+WSG?` · ${esc(STG[lang]||STG.en)} ${esc(rioHM(tgt))}`:""}</div>${dl?`<div class="rhdl">${esc(dl)}</div>`:""}${wp}</div>`;
@@ -3336,7 +3336,7 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   d.innerHTML=h;
   try{if(g)tvBind(d,x,g)}catch(e){}
   const tb=d.querySelector("[data-trkin]");if(tb)tb.onclick=()=>openTrack(x);
-  const wo=d.querySelector("[data-wxo]");if(wo)wo.onclick=()=>openWx(x);
+  d.querySelectorAll("[data-wxo]").forEach(wo=>wo.onclick=()=>{gcEvent("wx-chip");openWx(x)});
   const rv=d.querySelector("[data-sprv]");if(rv)rv.onclick=()=>{spoilSet(true,Math.max(SPCUT,at(x)+60e3));pRace(x)};
   d.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{if(isTeam(b.dataset.tm))openTeam(b.dataset.tm)});
   d.querySelectorAll("[data-go]").forEach(b=>b.onclick=e=>{sel=null;jump=true;go(e.currentTarget.dataset.go)});
