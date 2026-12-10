@@ -1,6 +1,6 @@
 # SSL Gold Cup App – zentrale Ideen- und To-do-Liste
 
-Stand: 06.12.2026 (Rio) · App-Version 2.37
+Stand: 10.12.2026 (Rio) · App-Version 2.42 · Projekt-Dokument und Repo-Spiegel IDEEN.md sind gleich
 
 > **Hauptliste.** Das Original liegt im claude.ai-Projekt „SSL“ als `claude/App_Feature_Ideen.md`. Diese Datei `IDEEN.md` im Repo ist der Spiegel (Sicherung unabhängig vom Claude-Konto). Wer die Liste ändert, aktualisiert immer beide Fassungen.
 
@@ -122,7 +122,6 @@ Stand: 06.12.2026 (Rio) · App-Version 2.37
 - **D4 [ERLEDIGT 2.16–2.24]** Segler des Tages: Rennen für Rennen aktualisiert, frühere Tage im selben Band (Datum statt „gestern“, Hansi 29.11.).
 - **D5 [ERLEDIGT 2.16/2.23]** Segler der Runde: eigenes Band unter Segler des Tages.
 - **D6 [ERLEDIGT 2.26, PRÜFEN live am 2.12.]** Live-Abstände wie in der F1: Rückstand zum Führenden in der Rennliste und in der Live-Karte. Bisher nur mit simulierten Daten getestet.
-- **D7 [ERLEDIGT 2.42, PRÜFEN live am 10.12.]** Live-Karte auf der Rennseite: Boote in Echtzeit (flüssig, Position zwischen den Tracking-Meldungen hochgerechnet), Spuren, Tonnen, Wind, nächste Tonne; ziehen, zoomen, Boot antippen = verfolgen, Vollbild. Bisher nur mit einem als live abgespielten Rennen (QF A3) getestet.
 - **D7 [ERLEDIGT 2.21, teilweise]** Live-Ticker pro Rennen aus den Georacing-Daten (Start, Tonnen, Zieleinlauf, Extras). Strafen manuell: nicht gebaut.
 - **D8 [ERLEDIGT]** Positionsverlauf pro Rennen („Race in numbers“, Platz-/Abstandsgrafik).
 - **D9 [OFFEN]** Fan-Umfrage „Wer gewinnt Rennen X?“. Braucht Zähler/Server. Nicht mit der Tipprunde vermischen.
@@ -141,6 +140,12 @@ Stand: 06.12.2026 (Rio) · App-Version 2.37
 - **D23 [ERLEDIGT 2.34]** Live-Tabelle auf der Rennseite über „Gruppe bisher“: Gruppe, wie sie stünde, wenn das laufende Rennen in der aktuellen Reihenfolge endet (Live-Leaderboard bzw. letzte Tonne; Strafen nicht eingerechnet). (Hansi 4.12.)
 - **D24 [ERSETZT durch D25 – 2.35 „TV-Look“]** Rennseite vor dem Start neu gestalten, mit Szenario-Rechner statt der reinen Textliste „Was jedes Team braucht“ (Hansi 5.12.). Rechner: Zieleinlauf selbst festlegen, dazu Strafpunkte (Berührung 2, mit Schaden ≥3, Verfahren 1) und DSQ/DNF/DNS = 0; Tie-Break nach SI Add. B 2.1 (beste Einzelergebnisse, dann letztes Rennen, dann Nations Ranking 18.11.) wird erklärt. Drei Entwürfe als Screenshots geschickt (5.12.): A „Tabelle + Rechner“ (Chancenbalken x/24, Zieleinlauf mit Pfeilen), B „Entscheidungs-Matrix“ (Team × Platz, grün/gelb/rot, Feld antippen legt den Platz fest), C „TV-Look“ (Plaketten mit Fähnchen, Zieleinlauf tippen, Ergebnis als TV-Grafik, Pfadkarten pro Team). Hansi hat C gewählt (5.12.). Annahme: Strafpunkte werden vom Ergebnis des letzten Rennens abgezogen – mit der SSL prüfen. Hansi 5.12. mittags: „kaum bedienbar und nicht benutzbar“ → neu gedacht (D25).
 - **D25 [ERLEDIGT 2.36]** Rennseite vor dem letzten Gruppenrennen neu (Hansi 5.12., nach Vergleich mit FIFA/F1-Szenarien und ESPN Playoff Machine): (1) „Was jedes Team braucht“ – eine Zeile pro Team mit einem farbigen Satz (grün „Top 2 reicht sicher“, gelb „Muss in die Top 2“ / „Mit Sieg sicher weiter“, orange „Muss gewinnen“ / „Braucht Hilfe der anderen“), Antippen klappt die Ausnahmen als Sätze auf (automatisch aus allen 24 Zieleinläufen berechnet). (2) „Was wäre wenn“ – Flaggen in Zielreihenfolge antippen, Endstand direkt darunter mit WEITER/RAUS und Qualifikationslinie; ein Hinweissatz, wenn der Rennsieger trotzdem raus ist oder Punktgleichheit entscheidet; „Tipp teilen“ (Link öffnet den Tipp). Strafen/DSQ-Eingabe und Chancen-Zähler x/24 entfernt. Alle 19 Sprachen bei 360 px geprüft.
+- **D26 [OFFEN] App verschlanken – weniger Informationsflut** (Hansi 6.12., Sprach-Chat; nach dem Vorbild großer Sport-Apps wie FotMob, Apple Sports, F1-App): (1) Home zeigt nur das Jetzt – laufendes Rennen, nächstes Rennen, letztes Ergebnis; alles andere eine Ebene tiefer. (2) Favoriten zuerst, der Rest eingeklappt. (3) Schrittweise Vertiefung: Karten zeigen nur Flagge, Platz, Zeit; Zitate, Interviews, Tracking erst nach dem Antippen. (4) Kontext: An Renntagen ist Home live und knapp, an rennfreien Tagen Rückblick, Segler des Tages, Sailing School. (5) Pro Bildschirm eine Hauptaufgabe; ausgeschiedene Teams und alte Runden ausgrauen oder einklappen; Badges, Farben und Symbole nur dort, wo sie etwas bedeuten. Erster Ansatzpunkt: Home (Segler des Tages, Highlights, Latest Results und Rennkarten zusammen sind viel).
+- **D27 [OFFEN, Hansi unsicher] „Heute“-Modus auf Home:** An Renntagen nur laufendes und nächstes Rennen groß, Segler des Tages, Highlights usw. als kleine, einklappbare Reihe darunter. Überschneidet sich mit D26 und D3. (6.12.)
+- **D28 [OFFEN, Hansi unsicher] Weniger Tabs:** prüfen, ob sich „Wettkampf“ und „Teams“ zusammenlegen lassen, weil man dort ohnehin hin und her springt. (6.12.)
+- **D29 [OFFEN, Hansi unsicher] Globale Suche:** eine Suche für die ganze App (Lupe oben, Regel A12) statt vieler Filter auf jeder Seite – „Japan“ oder „Scheidt“ tippen und direkt beim Team oder Segler landen. (6.12.)
+- **D30 [ERLEDIGT 2.42, PRÜFEN live am 10.12.]** Live-Karte auf der Rennseite (Hansi 9.12.: Tracking mit „Riesenversatz“, soll in Echtzeit, zoombar, schöner): Boote bewegen sich flüssig in Echtzeit (Position zwischen den Tracking-Meldungen hochgerechnet), Spuren, Tonnen, Wind, nächste Tonne; ziehen, zoomen, Boot antippen = verfolgen, Vollbild. Bisher nur mit einem als live abgespielten Rennen (QF A3 vom 9.12.) getestet. Was bleibt: die Verzögerung von Georacing selbst (wenige Sekunden).
+- **C68 [ERLEDIGT 2.42]** Matchboard: Platzhalter heißen „1. QF A“ statt „QF A1“ (sah unter „Halbfinale“ wie eine falsche Überschrift aus). Doppelte Segler in sechs Kadern zusammengeführt (zwei Schreibweisen derselben Person: GBR, OMA, SWE, UKR).
 
 ## E. Daten und Automatik
 - **E1 [ERLEDIGT]** Tägliches Update von Seglern und Teams (`daily.yml` nachts 03:07 Rio, Plausibilitätsprüfung, `overrides.json` hat Vorrang, Protokoll in `updates.json`, Auffälligkeiten als GitHub-Issue).
@@ -155,6 +160,7 @@ Stand: 06.12.2026 (Rio) · App-Version 2.37
 - **F1 [OFFEN]** Werbespot für die App im Wave-Design (Farbwelt des Rio-2026-Logos), kreativ, flashy Animationen.
 - **F2 [OFFEN]** App als Referenz für künftige Kunden: SSL fragen; vorher harte Zahlen sammeln. Todoist-Aufgabe 1.12.
 - **F3 [OFFEN]** Haftung mit der SSL klären (gleiche Todoist-Aufgabe).
+- **F4 [OFFEN] Weitere Kunden für ähnliche Event-Apps** (Recherche 6.12.): Naheliegend sind weitere SSL-Events, die 52 SUPER SERIES (TV von Chimbovision; hat bereits eine offizielle App), die Deutsche Segel-Bundesliga / Deutsche Segel-Liga e.V. (Hamburg, Neuaufstellung für 2027), die SAILING Champions League, Foiling-Serien wie 69F Cup und ETF26 sowie große Regatten (Kieler Woche: Teilnehmer-Web-App vorhanden, Fan-Seite offen). Konkurrenz: Sailing Grand Slam und 420-Klasse haben eigene Apps vom selben spanischen Anbieter. Club-Regatta-Software (Regatta Hero, Regatta Manager) ist ein anderer Markt (Organisation/Wertung, nicht Fans).
 
 ## G. Voraussetzungen, die nur Hansi erledigen kann
 - OneSignal-App-ID und Secret `ONESIGNAL_REST_KEY`, dann ist Push live
