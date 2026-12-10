@@ -3759,4 +3759,5 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .rpHi img:not(.flg){position:absolute;left:50%;top:4px;height:92px;transform:translateX(-50%)}
 .rpHi>.flg{position:absolute;left:5px;top:5px;width:20px!important;height:14px!important;border-radius:4px}
 .rpHn{display:block;overflow-wrap:anywhere}
+.rhcd.rhwt{font-size:19px;line-height:1.15;letter-spacing:0;white-space:normal}
 @media (min-width:1100px){.lmc{aspect-ratio:1/.86}}

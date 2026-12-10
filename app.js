@@ -2154,7 +2154,7 @@ function FINT(x){const g=timOf(x),t=g.f1||g.f;return t?Date.parse(t):(PRFT[raceK
 function raceLi(x,nx,cnt){const st=rState2(x),r=rnd(x.rid),g=r&&r.groups.find(y=>y.id==x.g);
   const fl=g?(st=="done"?[...g.rows].filter(z=>isTeam(z.team)).sort((a,b)=>num(b.r[x.n-1])-num(a.r[x.n-1])).map((z,k)=>`<span class="fpB${k?"":" w"}"><small>${k+1}.</small>${FL(z.team)}</span>`):g.rows.filter(z=>isTeam(z.team)).map(z=>FL(z.team))).join(""):"";
   const lbl=x.rid=="f"?RNm(rnd("f")):x.rid=="pf"?RNm(rnd("pf")):`${T("group")} ${x.g}`;
-  const s=st=="done"?"":st=="now"?T("onWater"):"";const RUN=st!="done"&&((timOf(x).s&&Date.parse(timOf(x).s)<=nowMs()&&!timOf(x).f)||rsRacing(x)),FG=(FLG&&FLG.races&&FLG.races[raceKey(x)])||null,NB0=!RUN&&FG&&FG.pd&&FG.nb&&st!="done"&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st!="done"&&st!="past"&&!rsRacing(x)&&!timOf(x).s?estOf(x):0,NB=NB0||EST;
+  const s=st=="done"?"":st=="now"?T("onWater"):"";const RUN=st!="done"&&((timOf(x).s&&Date.parse(timOf(x).s)<=nowMs()&&!timOf(x).f)||rsRacing(x)),FG=flgOf(x),NB0=!RUN&&FG&&FG.pd&&FG.nb&&st!="done"&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st!="done"&&st!="past"&&!rsRacing(x)&&!timOf(x).s?estOf(x):0,NB=NB0||EST;
   const AS=(st=="done"||st=="now"||st=="past")&&timOf(x).s?Date.parse(timOf(x).s):0;/* 4 Dec: a not-started race of today shows its current start reference (operator plan / estimate), not the old schedule time */const SRr=!AS&&st!="done"&&st!="past"&&x.d==today()?startRef(x):0;const dly=NB&&NB>nowMs();const s2=RUN?`<span class="rcgt">${esc((NXS[lang]||NXS.en)[4])}</span>`:x.ap&&st!="done"&&st!="now"&&!NB0?"":dly?`<span class="dlyt">${esc(EST&&!estSure(x)?(NXP[lang]||NXP.en):(NXS[lang]||NXS.en)[3])}</span>`:s;const st2=dly?"up":st;
   const NXR=nextCdRace(),isNx=NXR&&NXR.d==x.d&&raceKey(NXR)==raceKey(x);const cdn=!isNx?"":NB&&NB>nowMs()?`<small class="cdn" data-at="${NB}">${mono(cdTxt(NB))}</small>`:st=="up"&&(()=>{const r=startRef(x);return r>nowMs()&&r-nowMs()<24*36e5})()?`<small class="cdn" data-at="${startRef(x)}">${mono(cdTxt(startRef(x)))}</small>`:"";
   const tk=trkUrl(x)&&st!="done"&&st!="past"&&((st=="now"&&!FINT(x))||(()=>{const nx=nextCdRace();return nx&&nx.d==x.d&&raceKey(nx)==raceKey(x)&&x.d==today()&&(startRef(x)||at(x))-nowMs()<=30*6e4})())?`<a class="trk" data-trk="${raceKey(x)}" href="${esc(trkUrl(x))}" target="_blank" rel="noopener">📍 ${T("trk")}</a>`:"";
@@ -3338,14 +3338,14 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   const PRE=st!="done"&&st!="past";
   const META=!PRE?`<p class="rcmeta">${when}${wxAt(x)}</p>`:"";let STAND="";
   if(!PRE){}
-  else{const FG=(FLG&&FLG.races&&FLG.races[raceKey(x)])||null,NB0=FG&&FG.pd&&FG.nb&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st=="up"&&!timOf(x).s?estOf(x):0,SR=st=="up"&&!timOf(x).s?startRef(x):0,tgt=Math.max(at(x),NB0||0,EST||0,SR||0);/* 2 Dec: Georacing plan / predecessor rule (startRef) as on Home – the race page counted down to the old time */
+  else{const FG=flgOf(x),NB0=FG&&FG.pd&&FG.nb&&(!FG.until||nowMs()<Date.parse(FG.until))?Date.parse(FG.nb):0,EST=!NB0&&st=="up"&&!timOf(x).s?estOf(x):0,SR=st=="up"&&!timOf(x).s?startRef(x):0,tgt=Math.max(at(x),NB0||0,EST||0,SR||0);/* 2 Dec: Georacing plan / predecessor rule (startRef) as on Home – the race page counted down to the old time */
     const dl=SR&&SR>Math.max(NB0||0,EST||0)+6e4&&SR>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(SR)}`:NB0&&NB0>at(x)?(NXS[lang]||NXS.en)[5](rioHM(NB0)):EST&&EST>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(EST)}`:SR&&SR>at(x)+WSG?`${NXP[lang]||NXP.en} ~${rioHM(Math.max(SR,NB0||0))}`:"";
     let wp="",wpi="";if(WX){const k=`${x.d}T${x.t.slice(0,2)}:00`,i=WX.time.indexOf(k);if(i>=0){const w=Math.round(wvc(WX.wind_speed_10m[i])),gu=Math.round(wvc(WX.wind_gusts_10m[i])),dir=WX.wind_direction_10m[i];if(isFinite(w)){wpi=`<button class="rhp" data-wxo="1" aria-label="${esc(T("fcBtn"))}"><i class="wa" style="transform:rotate(${dir}deg)">↓</i>${w} ${uW()}<i class="rhpc">›</i></button>${isFinite(gu)?`<button class="rhp" data-wxo="1" aria-label="${esc(T("fcBtn"))}">${esc(T("wxGust"))} ${gu}<i class="rhpc">›</i></button>`:""}`;wp=`<div class="rhpl">${wpi}</div>`}}}
     /* on the water: one slim line (status + wind), then leaderboard, map, ticker, numbers; buttons at the end */
     if(st=="now")h+=`<div class="rlive"><span class="rlvl">${FINT(x)?`✓ ${esc(FINL[lang]||FINL.en)}`:`<i class="ldot"></i>${esc(T("onWater"))}`}</span>${wpi?`<span class="rlvw">${wpi}</span>`:""}</div>`;
     else if(st=="up"){/* race preview 'Rennkarte' (2.44, Hansi's pick B, 10 Dec): countdown left, time + ×2 + delay right, wind card, standings card */
       let x2=false;try{x2=isX2(x)}catch(e){}
-      h+=`<div class="rpT"><div><div class="rhlab">${esc(HRO[lang]||HRO.en)}</div><div class="rhcd" data-lat="${tgt}">${mono(cdLong(tgt))}</div></div><div class="rpTr"><div><b>${esc(x.t)}</b> ${T("rioT")}${x2?` <em class="x2">${esc(x2txt())}</em>`:""}</div><div class="rpTd">${esc(wday(x.d))}${showLocal?` · ${esc(locT(x))} ${T("loc")}`:""}</div>${dl?`<div class="rhdl">${esc(dl)}</div>`:tgt>at(x)+6e4&&tgt<=at(x)+WSG?`<div class="rpTd">${esc(STG[lang]||STG.en)} ${esc(rioHM(tgt))}</div>`:""}</div></div>${rpWind(x,tgt)}`}
+      h+=`<div class="rpT"><div>${FG&&FG.pd&&tgt<=nowMs()?`<div class="rhlab">${esc((NXS[lang]||NXS.en)[3])}</div><div class="rhcd rhwt">${esc((NXS[lang]||NXS.en)[2])}</div>`:`<div class="rhlab">${esc(HRO[lang]||HRO.en)}</div><div class="rhcd" data-lat="${tgt}">${mono(cdLong(tgt))}</div>`}</div><div class="rpTr"><div><b>${esc(x.t)}</b> ${T("rioT")}${x2?` <em class="x2">${esc(x2txt())}</em>`:""}</div><div class="rpTd">${esc(wday(x.d))}${showLocal?` · ${esc(locT(x))} ${T("loc")}`:""}</div>${dl?`<div class="rhdl">${esc(dl)}</div>`:tgt>at(x)+6e4&&tgt<=at(x)+WSG?`<div class="rpTd">${esc(STG[lang]||STG.en)} ${esc(rioHM(tgt))}</div>`:""}</div></div>${rpWind(x,tgt)}`}
     else h+=`<div class="rhero${st=="now"?" now":""}"><div class="rhlab">${st=="now"?`<i class="ldot"></i>${esc(T("onWater"))}`:esc(HRO[lang]||HRO.en)}</div>${st=="now"?`<div class="rhcd">${AS0?esc(rioHM(AS0)):esc(x.t)}</div>`:`<div class="rhcd" data-lat="${tgt}">${mono(cdLong(tgt))}</div>`}<div class="rhsub">${when}${st!="now"&&tgt>at(x)+6e4&&tgt<=at(x)+WSG?` · ${esc(STG[lang]||STG.en)} ${esc(rioHM(tgt))}`:""}</div>${dl?`<div class="rhdl">${esc(dl)}</div>`:""}${wp}</div>`;
     /* on the water: leaderboard-shaped list at once (tk order / group), live data replaces it – no team tiles */
     if(g&&st=="now")h+=`<div id="rlb" data-k="${esc(raceKey(x))}">${lbSeed(x,g)}</div>`}
@@ -4184,7 +4184,7 @@ function lvtUpd(){const me=LVT;if(!me||!me.P.size)return"";{const x=raceBy(me.k)
 function lvtRows(){const me=LVT;if(!me||!me.act||!me.P.size)return null;
   return [...me.act].map(([id,code])=>({code,p:me.P.get(id),f:me.fin.get(id)})).filter(o=>o.p||o.f).sort((a,c)=>(a.f||Infinity)-(c.f||Infinity)||((a.p&&a.p.r)||99)-((c.p&&c.p.r)||99)||((c.p&&c.p.d)||0)-((a.p&&a.p.d)||0))}
 function lvtRun(x){const W=LVX[lang]||LVX.en,R=lvtRows(),S0=lvStart(x),t0=S0.t;
-  if(!S0.go){const d=t0-nowMs();return d>0?`<span class="lvxcl">${esc(W[7]||LVX.en[7])}</span> <b class="lvxc" data-cd="${t0}">${upFmt(d)}</b>`:`<span class="lvxcl">${esc((NXS[lang]||NXS.en)[1])}</span>`}
+  if(!S0.go){const d=t0-nowMs(),PF=flgOf(x);/* 10 Dec: postponed race – no countdown / no 'Start soon' */if(PF&&PF.pd){const nb=PF.nb?Date.parse(PF.nb):0,L=NXS[lang]||NXS.en;return `<span class="lvxcl">${esc(L[2])}${nb>nowMs()?" · "+esc(L[5](rioHM(nb))):""}</span>`}return d>0?`<span class="lvxcl">${esc(W[7]||LVX.en[7])}</span> <b class="lvxc" data-cd="${t0}">${upFmt(d)}</b>`:`<span class="lvxcl">${esc((NXS[lang]||NXS.en)[1])}</span>`}
   /* race time stops with the first boat across the finish (winner's time) – from the live feed, else from timing.json (f1);
      waiting for all boats kept it running when one never finished (28 Nov A3: EST penalised, no finish) */
   {const F=R?R.filter(o=>o.f).map(o=>o.f):[],g=timOf(x),f1=F.length?Math.min(...F):g.f1?Date.parse(g.f1):0;if(f1&&f1>t0)return `✓ ${esc(W[6])} <b class="lvxc">${upFmt(f1-t0)}</b>`}
@@ -5219,7 +5219,7 @@ function estDay(){const n=nowMs();if(ESTC&&ESTC.D===D&&ESTC.F===FLG&&ESTC.T===TI
   const TR=Object.fromEntries(Object.entries((TIM&&TIM.races)||{}).map(([k,v])=>[k,tmClean(v)])),day=today(),E={},SURE={},OP={};let end=0,endB=0,pdone=0;
   for(const x of SCH.filter(y=>y.d==day&&!dayOver(y.d)).sort((a,b)=>at(a)-at(b))){const k=raceKey(x),t=at(x),o=RST[k]||{},g=TR[k]||{},gs=g.s?Date.parse(g.s):0,gf=g.f?Date.parse(g.f):0,gpa=g.pa?Date.parse(g.pa):0,gp0=g.plan?Date.parse(g.plan):0,gp=gp0&&!(x.ap&&end&&gpa&&gpa<end-5*60e3)?gp0:0;
     if(gf||raceDone(x)||o.s=="done"){end=gf||(o.doneAt&&n-o.doneAt<3*36e5?o.doneAt:0)||(gs?gs+RDUR:0);endB=gf||(gs?gs+DMIN:0)||end;pdone=!!end;continue}
-    const f=FLG&&FLG.races&&FLG.races[k],nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;let st,sb;
+    const f=flgOf(x),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;let st,sb;
     const plan=gp&&Math.abs(gp-t)<6*36e5?gp:(x.ap&&end?0:t);
     if(gs){st=gs;end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
     /* the race office sets the next start in Georacing once the prior race is over (27 Nov: C2 set to 12:15, started 12:15:08):
@@ -5253,7 +5253,7 @@ const RST={};try{window.__rst=RST}catch(e){}
 function startRef(x,dp){const g=timOf(x),p0=g.plan?Date.parse(g.plan):0,p=p0&&!(x.ap&&x.d!=today()&&p0<at(x))?p0:0;/* 3 Dec D1: Georacing still had 11:00 for an 'after prior race' slot of another day – ignore it */let r=p&&Math.abs(p-at(x))<6*36e5?p:(estOf(x)||at(x));
   /* 4 Dec: D3's Georacing plan (14:20, set while C3 was still postponed) is stale once C3 finished at 14:24 – today's model estimate (estDay: uses the plan where it is still valid, else prior finish + changeover) is the start reference; Home said ~14:59 while the live card said ~14:20 */
   if(x.d==today()&&!g.s&&!dayOver(x.d)){const E=estDay()[raceKey(x)];if(E&&E>nowMs()+4*60e3&&(dayGo(x.d)||E>at(x)+WSG))r=E}
-  {const f=FLG&&FLG.races&&FLG.races[raceKey(x)],n=nowMs(),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;if(nb>r)r=nb}/* Hansi's manual 'not before' (flags.json) wins over an earlier Georacing plan */
+  {const f=flgOf(x),n=nowMs(),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;if(nb>r)r=nb}/* Hansi's manual 'not before' (flags.json) wins over an earlier Georacing plan */
   /* 2 Dec: Georacing kept B1's old start (13:15) while A1 was postponed to 13:55 – a race never starts before the earlier race of the day that has not started yet */
   if((dp||0)<8){const pv=SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0];
     if(pv&&!raceDone(pv)&&!timOf(pv).f){const ps=timOf(pv).s?Date.parse(timOf(pv).s):startRef(pv,(dp||0)+1);const mg=ps+(((typeof TIM!="undefined"&&TIM&&TIM.dmin)||30)+((typeof TIM!="undefined"&&TIM&&TIM.gmin)||25))*60e3;if(r<mg)r=Math.max(estOf(x)||0,mg)}}
@@ -5262,6 +5262,11 @@ function startRef(x,dp){const g=timOf(x),p0=g.plan?Date.parse(g.plan):0,p=p0&&!(
 function rsGo(x){return nowMs()>=startRef(x)-60e3}
 function prevRace(x){return SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0]||null}
 /* 2 Dec: all groups sail the same four boats one after the other – a race cannot be on the water while the race before it is not finished (B1's Georacing feed said 'racing' during A1) */
+/* 10 Dec (Hansi: 'Du zeigst, dass das Rennen gleich startet, das kann gar nicht sein'): the race office kept moving B4's start in Georacing (12:45 → 13:00 → 13:30) while the fleet waited for wind, and the app counted down to each of them.
+   A Georacing start time more than 60 min after the prior race's finish is a postponement, not a start: treated like a manual flags.json note 'not before <plan>' (auto) – no firm countdown, no 'Start soon'. A manual flag wins. */
+function flgOf(x){const f=FLG&&FLG.races&&FLG.races[raceKey(x)];if(f)return f;
+  try{if(x.d!=today())return null;const g=timOf(x);if(g.s||!g.plan)return null;const p=Date.parse(g.plan),pe=prevEnd(x);
+    if(pe>1&&isFinite(pe)&&p-pe>60*60e3&&Math.abs(p-at(x))<8*36e5)return{pd:true,nb:g.plan,auto:1}}catch(e){}return null}
 function prevEnd(x){const p=prevRace(x);if(!p)return 0;const g=timOf(p),o=RST[raceKey(p)]||{};if(g.f)return Date.parse(g.f);if(o.doneAt)return o.doneAt;if(raceDone(p))return g.s?Date.parse(g.s)+30*60e3:1;return Infinity}
 /* the live status counts only if it turned to 'racing' after the race before had finished (a feed that already said 'racing' during the prior race is pre-start / test noise) */
 /* 4 Dec: Georacing's feed said 'racing' for C3 while the race was postponed (operator moved its plan 12:05 → 13:30). Fix: see below */
@@ -5274,7 +5279,7 @@ function rsPoll(x){const k=raceKey(x),o=RST[k]||(RST[k]={s:"",at:0,busy:false}),
   o.busy=true;const prv=o.s;geoJ(`${GEOL}${ev}/${rc}/live.json`).then(j=>{const P=[];(Array.isArray(j)?j:[]).forEach(s=>(s.positions||[]).forEach(p=>P.push(+p.cl||0)));
     o.s=!P.length?"":P.every(c=>c==255)?"done":P.some(c=>c>=2&&c!=255)||P.some(c=>c==255)?"racing":"waiting";/* a feed that already says 'finished' long before this race can be over is left over from a test or an earlier start – ignore it */if(o.s=="done"&&!o.seenOpen&&(nowMs()<startRef(x)+20*60e3||!timOf(x).s))o.s="";/* 2 Dec: B1 shown as done (~13:20, no estimate) – a feed that says finished counts only if the race was seen open or timing.json has its start */if(o.s=="racing"&&!o.since)o.since=nowMs();if(o.s=="done"&&!o.doneAt&&o.seenOpen)o.doneAt=nowMs();if(o.s&&o.s!="done")o.seenOpen=1;if(o.s!=prv&&(o.s=="racing"||prv=="racing"))setTimeout(()=>{try{render(true)}catch(e){}},0)}).catch(()=>{o.s=""}).finally(()=>{o.at=nowMs();o.busy=false});return o}
 function rioHM(ms){try{return new Date(ms).toLocaleTimeString(LOC(),{hour:"2-digit",minute:"2-digit",timeZone:"America/Sao_Paulo",hourCycle:"h23"})}catch(e){return""}}
-function nxState(x){const t=at(x),n=nowMs(),f=FLG&&FLG.races&&FLG.races[raceKey(x)],nb=f&&f.nb?Date.parse(f.nb):0,fl=f&&f.pd&&(!f.until||n<Date.parse(f.until));
+function nxState(x){const t=at(x),n=nowMs(),f=flgOf(x),nb=f&&f.nb?Date.parse(f.nb):0,fl=f&&f.pd&&(!f.until||n<Date.parse(f.until));
   const sr0=x.d==today()?Math.max(t,startRef(x)):t,o=n>t-10*60e3&&n<sr0+150*60e3?rsPoll(x):RST[raceKey(x)]||{},g=timOf(x),st=g.f?"done":g.s&&n>=Date.parse(g.s)?"racing":o.s=="racing"&&!rsGo(x)?"waiting":o.s;
   if(st=="done")return{k:"done"};
   if(fl&&nb&&n<nb)return{k:"prob",to:nb,nb};
@@ -5283,7 +5288,7 @@ function nxState(x){const t=at(x),n=nowMs(),f=FLG&&FLG.races&&FLG.races[raceKey(
   if(n<t-5*60e3)return fl?{k:"prob",to:t,nb:0}:{k:"ok",to:Math.max(t,sr0)};
   if(n<t)return fl?{k:"prob",to:t,nb:0}:{k:"soon",to:Math.max(t,sr0)};
   /* start time passed but Georacing says nothing is racing yet → still waiting for the start, not 'live' (2 Dec, A1 shown as running while postponed) */
-  return st=="racing"?{k:"racing"}:{k:"soon",to:Math.max(n,startRef(x))}}
+  return st=="racing"?{k:"racing"}:fl?{k:"prob",to:0,nb:0,wait:1}:{k:"soon",to:Math.max(n,startRef(x))}}
 function nxcPaint(){let b=$("#nxc");const n=nowMs();if(document.documentElement.dataset.tabv!=view)document.documentElement.dataset.tabv=view;
   const cand=SCH.filter(x=>!raceDone(x)&&Math.max(at(x),x.d==today()?startRef(x):0)>n-150*60e3&&!dayOver(x.d)).sort((a,b)=>at(a)-at(b));let x=null,S0=null;
   let cur=null,CS=null;
@@ -5296,7 +5301,7 @@ function nxcPaint(){let b=$("#nxc");const n=nowMs();if(document.documentElement.
   const p2=v=>String(v).padStart(2,"0"),since=d=>{const s=Math.max(0,Math.round(d/1000));return`+${Math.floor(s/3600)?Math.floor(s/3600)+":":""}${p2(Math.floor(s%3600/60))}:${p2(s%60)}`};
   let top,big,pill="";
   if(red){top="";big=`<i class="ldot2 nxdot"></i>${esc(T("watchLive"))}`;if(S0.k=="racing")pill=`<em class="nxp r">${esc(L[4])}</em>`}
-  else if(S0.k=="prob"){top=esc(S0.nb?L[5](rioHM(S0.nb)):(S[lang].nxS||T("nextRace")));big=mono(cdLong(S0.to));pill=`<em class="nxp o">${esc(L[3])}</em>`}
+  else if(S0.k=="prob"){top=esc(S0.wait?rnm(x):S0.nb?L[5](rioHM(S0.nb)):(S[lang].nxS||T("nextRace")));big=S0.wait?esc(L[2]):mono(cdLong(S0.to));pill=`<em class="nxp o">${esc(L[3])}</em>`}
   else if(S0.k=="est"){top=esc(`${x.rid=="f"||x.rid=="pf"?RNm(rnd(x.rid)):T("group")+" "+x.g} · ~${rioHM(S0.est).replace(/^0(\d)/,"$1")}`);big=mono(cdLong(S0.to));pill=S0.ap?`<em class="nxp g">${esc(NXF[lang]||NXF.en)}</em>`:`<em class="nxp o">${esc(estSure(x)?L[3]:(NXP[lang]||NXP.en))}</em>`}
   else if(S0.k=="late"){top=esc(S[lang].nxS||T("nextRace"));big=mono(since(n-S0.since));pill=`<em class="nxp o">${esc(L[2])}</em>`}
   else{top=esc(S[lang].nxS||T("nextRace"));big=mono(cdLong(S0.to));pill=`<em class="nxp ${S0.k=="soon"?"y":"g"}">${esc(S0.k=="soon"?L[1]:L[0])}</em>`}
