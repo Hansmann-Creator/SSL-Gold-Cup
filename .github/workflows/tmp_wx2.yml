@@ -1,0 +1,12 @@
+name: tmp wx2
+on: {push: {branches: [tmp-wx2]}}
+permissions: {contents: write}
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/wx/probe2.py out
+      - run: |
+          cd out && git init -q && git checkout -q -b tmp-wx2-out && git add -A && git -c user.name=bot -c user.email=bot@x commit -qm out
+          git push -qf https://x-access-token:${{ github.token }}@github.com/${{ github.repository }} tmp-wx2-out
