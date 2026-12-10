@@ -9,7 +9,26 @@
  },
  "UKR": {
   "removed": [],
-  "added": [],
+  "added": [
+   [
+    "Valerii Kudriashov",
+    [
+     "site"
+    ],
+    null,
+    [
+     "Grinder"
+    ]
+   ],
+   [
+    "YULIYA FREESPIRIT",
+    [
+     "site"
+    ],
+    null,
+    []
+   ]
+  ],
   "conf": [
    {
     "name": "ANASTASIA KOLESNICHENKO",
@@ -400,7 +419,18 @@
  },
  "OMA": {
   "removed": [],
-  "added": [],
+  "added": [
+   [
+    "Yasser Al Rahbi",
+    [
+     "site"
+    ],
+    null,
+    [
+     "Bow"
+    ]
+   ]
+  ],
   "conf": [
    {
     "name": "Marwa Al Khaifi",
@@ -1238,37 +1268,25 @@
   "multi": []
  },
  "ESP": {
-  "removed": [],
+  "removed": [
+   "Iago Lopez",
+   "Nicolás Rodríguez"
+  ],
   "added": [],
   "conf": [
    {
-    "name": "Alfredo Gonzalez",
-    "rio": null,
-    "rioPos": null,
+    "name": "Gonzalo Araujo",
+    "rio": 8,
+    "rioPos": "Helm",
     "chart": [
+     "Helm"
+    ],
+    "site": [
      "Tactician"
     ],
-    "site": [
-     "Trimmer"
-    ],
     "xls": [],
     "show": [
-     "Tactician",
-     "Trimmer"
-    ]
-   },
-   {
-    "name": "Tamara Echegoyen",
-    "rio": 5,
-    "rioPos": "Trimmer",
-    "chart": [],
-    "site": [
-     "Floater"
-    ],
-    "xls": [],
-    "show": [
-     "Trimmer",
-     "Floater"
+     "Helm"
     ]
    }
   ],
