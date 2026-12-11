@@ -453,6 +453,22 @@
 "n": "John Bertrand",
 "d": 111
 }
+],
+"r4|C|4": [
+{
+"s": "itv/261211/ESP_BERMUDEZ-DE-CASTRO.mp4",
+"p": "itv/261211/ESP_BERMUDEZ-DE-CASTRO.webp",
+"c": "ESP",
+"n": "Roberto Bermudez",
+"d": 135
+},
+{
+"s": "itv/261211/FRA_ROHART.mp4",
+"p": "itv/261211/FRA_ROHART.webp",
+"c": "FRA",
+"n": "Xavier Rohart",
+"d": 109
+}
 ]
 }
 }
