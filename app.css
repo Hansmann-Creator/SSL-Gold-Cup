@@ -3764,3 +3764,12 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 
 /* 11 Dec: line-up sailor without a photo (POR Fonseca #24) – initials tile like the portrait tiles */
 .strip .sini{width:84px;height:84px;border-radius:16px;display:grid;place-items:center;font:700 26px/1 var(--fd,inherit);color:rgba(255,255,255,.85);background:linear-gradient(180deg,#2a5d78,#123d54);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 4px 12px rgba(0,10,40,.25)}
+/* 11 Dec (Hansi): live leaderboard compact – one line per boat, so the live map below comes into view sooner */
+#rlb .lbh{margin:0 2px 5px}#rlb .lbh b{font-size:15px}
+#rlb .lbl{padding:2px 0;margin-bottom:4px}
+#rlb .lbr{gap:8px;padding:6px 12px;min-height:38px}
+#rlb .lbr .rcp{width:22px;height:22px;font-size:12px}#rlb .lbr img{width:24px;height:17px;border-radius:3px}
+#rlb .lbn{flex-direction:row;align-items:baseline;gap:7px}#rlb .lbn b{min-width:0;font-size:15px}#rlb .lbn small{flex:none;font-size:11.5px;opacity:.6;white-space:nowrap}
+#rlb .lbv{flex-direction:row;align-items:baseline;gap:7px;flex:none}#rlb .lbv b{font-size:15px}#rlb .lbv small{font-size:10.5px}#rlb .lbv em{font-size:12.5px;min-width:3.4em;text-align:end}
+#rlb .lbn2{font-size:11px;margin:0 4px 8px}
+#rlb .lbv em{direction:ltr;unicode-bidi:isolate}
