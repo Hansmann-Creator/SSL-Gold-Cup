@@ -1,5 +1,58 @@
 [
 {
+"d": "2026-12-11",
+"roster": {
+"added": {
+"UKR": [
+"Valerii Kudriashov",
+"YULIYA FREESPIRIT"
+],
+"MAS": [
+"Mohd Akiyuddin Mat ZakI"
+],
+"OMA": [
+"Yasser Al Rahbi"
+],
+"BRA": [
+"Guilherme Hamellman"
+],
+"SWE": [
+"Otto Hammel"
+],
+"GBR": [
+"Gerard Mitchell",
+"Nicholas Rogers",
+"Randall Jackson"
+],
+"ESP": [
+"Nacho Braqueais"
+],
+"GER": [
+"Richard Schulteis"
+]
+},
+"removed": {
+"ESP": [
+"Iago Lopez",
+"Nicolás Rodríguez"
+]
+}
+},
+"profiles": {
+"before": 503,
+"after": 503,
+"newBios": 0
+},
+"issues": [],
+"notes": [
+"ANT: team page trimmed the squad from 18 to 11",
+"Line-up applied: ARG: Santiago Lange [] -> Helm; ARG: Cecilia Carranza Saroli ['Pit'] -> Mid-Bow; FRA: Julia D'AMODIO ['Mid-Bow'] -> Floater; BRA: Robert Scheidt ['Pit'] -> Helm; BRA: Bruna Patricio ['Mid-Bow'] -> Floater; GER: Hanna Wille ['Mid-Bow'] -> Floater; GER: Linov Scheel ['Trimmer'] -> Grinder; GER: Victoria Schultheis ['Trimmer'] -> Floater; POR: Manuel Diniz [] -> Trimmer; POR: Pedro Andrade [] -> Tactician; POR: Guilherme Almeida [] -> Main Trimmer; POR: Maria Pereira [] -> Floater; ITA: Jana Germani ['Tactician'] -> Floater; ITA: Federica Salvà ['Mid-Bow'] -> Floater; ITA: Vasco Vascotto [] -> Tactician; AUS: Zoe Drainsfield ['Trimmer'] -> Floater; NED: Pipi Kramer ['Pit'] -> Floater; NED: Dimitri Simmons ['Mid-Bow'] -> Pit",
+"New sailors: UKR: Valerii Kudriashov, YULIYA FREESPIRIT; MAS: Mohd Akiyuddin Mat ZakI; OMA: Yasser Al Rahbi; BRA: Guilherme Hamellman; SWE: Otto Hammel; GBR: Gerard Mitchell, Nicholas Rogers, Randall Jackson; ESP: Nacho Braqueais; GER: Richard Schulteis",
+"Removed (missing two days): ESP: Iago Lopez, Nicolás Rodríguez",
+"7 sailor(s) missing on a team page today – removed tomorrow if still missing"
+]
+},
+{
 "d": "2026-12-10",
 "roster": {
 "added": {

@@ -29,24 +29,7 @@
     []
    ]
   ],
-  "conf": [
-   {
-    "name": "ANASTASIA KOLESNICHENKO",
-    "rio": 11,
-    "rioPos": null,
-    "chart": [
-     "Floater"
-    ],
-    "site": [
-     "Trimmer"
-    ],
-    "xls": [],
-    "show": [
-     "Floater",
-     "Trimmer"
-    ]
-   }
-  ],
+  "conf": [],
   "multi": []
  },
  "COL": {
@@ -73,7 +56,15 @@
   "multi": []
  },
  "ANT": {
-  "removed": [],
+  "removed": [
+   "Patrick Greensmith",
+   "Ahsley Rhodes",
+   "Tiger Tyson",
+   "Shaun Malone",
+   "Finch Jarese",
+   "Emily Gaillard",
+   "Daniel Daniel Smith"
+  ],
   "added": [],
   "conf": [
    {
@@ -688,12 +679,13 @@
      "Trimmer"
     ],
     "site": [
-     "Trimmer"
+     "Floater"
     ],
     "xls": [],
     "show": [
+     "Grinder",
      "Trimmer",
-     "Grinder"
+     "Floater"
     ]
    }
   ],
@@ -702,23 +694,7 @@
  "RSA": {
   "removed": [],
   "added": [],
-  "conf": [
-   {
-    "name": "Georgou Divaris",
-    "rio": 2,
-    "rioPos": "Mid-Bow",
-    "chart": [
-     "Mid-Bow"
-    ],
-    "site": [
-     "Floater"
-    ],
-    "xls": [],
-    "show": [
-     "Mid-Bow"
-    ]
-   }
-  ],
+  "conf": [],
   "multi": []
  },
  "THA": {
@@ -1109,6 +1085,20 @@
   "added": [],
   "conf": [
    {
+    "name": "Cecilia Carranza Saroli",
+    "rio": 3,
+    "rioPos": "Pit",
+    "chart": [],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Pit",
+     "Mid-Bow"
+    ]
+   },
+   {
     "name": "Mariano Caputo",
     "rio": 1,
     "rioPos": "Bow",
@@ -1130,7 +1120,24 @@
  "FRA": {
   "removed": [],
   "added": [],
-  "conf": [],
+  "conf": [
+   {
+    "name": "Julia D'AMODIO",
+    "rio": 2,
+    "rioPos": "Mid-Bow",
+    "chart": [
+     "Floater"
+    ],
+    "site": [
+     "Mid-Bow"
+    ],
+    "xls": [],
+    "show": [
+     "Mid-Bow",
+     "Floater"
+    ]
+   }
+  ],
   "multi": []
  },
  "GBR": {
@@ -1279,13 +1286,14 @@
     "rio": 8,
     "rioPos": "Helm",
     "chart": [
-     "Helm"
+     "Tactician"
     ],
     "site": [
      "Tactician"
     ],
     "xls": [],
     "show": [
+     "Tactician",
      "Helm"
     ]
    }
