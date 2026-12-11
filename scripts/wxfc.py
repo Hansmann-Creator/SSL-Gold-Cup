@@ -245,9 +245,9 @@ def run(M):
         ws = float(p[i]); g = F["gust"][i]
         gust = min(max(1.3 * ws, g if np.isfinite(g) else 0), 1.8 * ws)
         sp = [m_ for m_ in (F["ws_" + m][i] for m in MODS) if np.isfinite(m_)]
-        H[rio(t).strftime("%Y-%m-%dT%H:00")] = [round(ws, 1), round(gust, 1), d, round(max(0.5, ws + q[1]), 1), round(ws + q[2], 1),
+        H[rio(t).strftime("%Y-%m-%dT%H:00")] = [round(ws, 1), round(gust, 1), d, round(max(0.5, ws - q[2]), 1), round(ws - q[1], 1),   # 11 Dec: q are percentiles of forecast − measured → measured = ws − q (sign was flipped)
                                                  round(min(sp), 1) if sp else None, round(max(sp), 1) if sp else None]
-    out = {"v": 1, "at": now.strftime("%Y-%m-%dT%H:%MZ"), "nc": nc, "score": M["score"], "fit": M["at"], "h": H,
+    out = {"v": 1, "at": now.strftime("%Y-%m-%dT%H:%MZ"), "nc": nc, "score": M["score"], "fit": M["at"], "q": M["q"], "h": H,
            "obs": ({"t": ob["t"].strftime("%Y-%m-%dT%H:%MZ"), "ws": ob["ws"], "wd": ob["wd"], "g": ob["g"], "raw": ob["raw"][:120]} if ob else None)}
     if len(H) < 6:
         print("too few hours – wx.json kept"); return
