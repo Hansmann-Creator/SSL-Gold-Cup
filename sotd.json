@@ -1,6 +1,60 @@
 {
  "days": [
   {
+   "d": "2026-12-11",
+   "r": "r4",
+   "it": [
+    {
+     "c": "ESP",
+     "no": "10",
+     "n": "Roberto Bermudez",
+     "k": "r4|C|4",
+     "h": {
+      "en": "Bermúdez steers Spain into semis",
+      "de": "Bermúdez steuert Spanien ins Halbfinale",
+      "fr": "Bermúdez mène l'Espagne en demi-finale",
+      "es": "Bermúdez lleva a España a semifinales",
+      "pt": "Bermúdez leva a Espanha à semifinal",
+      "it": "Bermúdez porta la Spagna in semifinale",
+      "zh": "贝穆德斯掌舵西班牙晋级半决赛",
+      "ar": "بيرموديث يقود إسبانيا إلى نصف النهائي",
+      "hi": "बर्मूडेज़ ने स्पेन को सेमीफ़ाइनल पहुँचाया",
+      "bn": "বেরমুদেস স্পেনকে সেমিফাইনালে নিলেন",
+      "ur": "برمودیز اسپین کو سیمی فائنل میں لے گئے",
+      "id": "Bermúdez kemudikan Spanyol ke semifinal",
+      "ms": "Bermúdez kemudi Sepanyol ke separuh akhir",
+      "ja": "ベルムデス、スペインを準決勝へ",
+      "th": "เบร์มูเดซพาสเปนเข้ารอบรองฯ",
+      "hu": "Bermúdez elődöntőbe kormányozza Spanyolországot",
+      "cs": "Bermúdez dovedl Španělsko do semifinále",
+      "uk": "Бермудес веде Іспанію до півфіналу",
+      "pl": "Bermúdez prowadzi Hiszpanię do półfinału"
+     },
+     "w": {
+      "en": "Roberto Bermúdez helmed Spain to victory in Group C's double-points decider. His crew went right on the final beat, found a big lift and came from the back to win by 14 seconds – enough to top the Group of Death with 17 points.",
+      "de": "Roberto Bermúdez steuerte Spanien zum Sieg im Doppelpunkte-Finale der Gruppe C. Seine Crew ging auf der letzten Kreuz nach rechts, fand einen kräftigen Dreher und gewann von hinten mit 14 Sekunden Vorsprung – genug für Platz eins in der Todesgruppe mit 17 Punkten.",
+      "fr": "Roberto Bermúdez a barré l'Espagne vers la victoire dans la course décisive à points doubles du groupe C. Son équipage est parti à droite dans le dernier près, a trouvé une grosse adonnante et a gagné depuis l'arrière avec 14 secondes d'avance – de quoi finir premier du groupe de la mort avec 17 points.",
+      "es": "Roberto Bermúdez llevó el timón de España hasta la victoria en la regata decisiva a puntos dobles del grupo C. Su tripulación se fue a la derecha en la última ceñida, encontró un gran role y ganó desde atrás por 14 segundos: suficiente para liderar el grupo de la muerte con 17 puntos.",
+      "pt": "Roberto Bermúdez levou a Espanha ao leme à vitória na regata decisiva de pontos dobrados do grupo C. A tripulação foi para a direita na última contravento, achou um grande giro de vento e venceu vindo de trás por 14 segundos – o bastante para liderar o grupo da morte com 17 pontos.",
+      "it": "Roberto Bermúdez ha timonato la Spagna alla vittoria nella regata decisiva a punteggio doppio del gruppo C. Il suo equipaggio è andato a destra nell'ultima bolina, ha trovato un grosso salto di vento e ha vinto rimontando con 14 secondi di vantaggio – abbastanza per chiudere primo il girone della morte con 17 punti.",
+      "zh": "罗伯托·贝穆德斯掌舵西班牙赢下C组双倍积分决胜轮。全队在最后一段迎风选择右侧，抓住大的有利风向偏转，从后方逆袭以14秒优势获胜——以17分位列“死亡之组”第一。",
+      "ar": "قاد روبرتو بيرموديث دفة إسبانيا إلى الفوز في سباق الحسم بالنقاط المضاعفة في المجموعة C. اتجه طاقمه يمينًا في آخر ساق ضد الريح، فوجد تحوّلًا كبيرًا في الريح وفاز من الخلف بفارق 14 ثانية – ما يكفي لتصدّر مجموعة الموت برصيد 17 نقطة.",
+      "hi": "रोबेर्तो बर्मूडेज़ ने हेल्म पर रहते हुए स्पेन को ग्रुप C की डबल-पॉइंट निर्णायक रेस जिताई। उनकी टीम आख़िरी बीट पर दाईं ओर गई, हवा का बड़ा अनुकूल बदलाव पकड़ा और पीछे से आकर 14 सेकंड से जीती – 17 अंकों के साथ 'ग्रुप ऑफ़ डेथ' में पहला स्थान।",
+      "bn": "রোবের্তো বেরমুদেস হেলমে থেকে স্পেনকে গ্রুপ C-র ডাবল-পয়েন্ট নির্ণায়ক রেসে জেতান। তাঁর ক্রু শেষ বিটে ডান দিকে গিয়ে হাওয়ার বড় ঘোর পায় এবং পেছন থেকে এসে ১৪ সেকেন্ডে জেতে – ১৭ পয়েন্ট নিয়ে ‘গ্রুপ অব ডেথ’-এর শীর্ষে।",
+      "ur": "روبرٹو برمودیز نے ہیلم سنبھالتے ہوئے اسپین کو گروپ C کی ڈبل پوائنٹس فیصلہ کن ریس جتوائی۔ ان کا عملہ آخری بیٹ پر دائیں گیا، ہوا کی بڑی موافق تبدیلی ملی اور پیچھے سے آ کر 14 سیکنڈ سے جیتا – 17 پوائنٹس کے ساتھ 'گروپ آف ڈیتھ' میں پہلی پوزیشن۔",
+      "id": "Roberto Bermúdez mengemudikan Spanyol meraih kemenangan di penentuan poin ganda Grup C. Krunya mengambil sisi kanan di leg angin terakhir, mendapat pergeseran angin besar dan menang dari belakang dengan selisih 14 detik – cukup untuk memuncaki grup maut dengan 17 poin.",
+      "ms": "Roberto Bermúdez mengemudi Sepanyol ke kemenangan dalam perlumbaan penentu mata berganda Kumpulan C. Krunya ke kanan pada kaki angin terakhir, mendapat anjakan angin besar dan menang dari belakang dengan 14 saat – cukup untuk mendahului kumpulan maut dengan 17 mata.",
+      "ja": "ロベルト・ベルムデスがヘルムを握り、グループCのダブルポイント決戦でスペインを勝利に導いた。チームは最後の上りで右へ出て大きなリフトをつかみ、後方から14秒差で勝利。17点で「死のグループ」首位通過を決めた。",
+      "th": "โรแบร์โต เบร์มูเดซ ถือหางเสือพาสเปนชนะการแข่งตัดสินคะแนนสองเท่าของกลุ่ม C ลูกเรือของเขาไปทางขวาในเลกทวนลมสุดท้าย ได้ลมเปลี่ยนทิศครั้งใหญ่และแซงจากด้านหลังชนะห่าง 14 วินาที – พอให้ขึ้นนำกลุ่มแห่งความตายด้วย 17 คะแนน",
+      "hu": "Roberto Bermúdez kormányosként győzelemre vezette Spanyolországot a C csoport dupla pontos döntő futamán. Legénysége az utolsó kreuzon jobbra ment, nagy szélfordulót talált, és hátulról 14 másodperccel nyert – ez 17 ponttal a halálcsoport első helyét jelentette.",
+      "cs": "Roberto Bermúdez dovedl jako kormidelník Španělsko k vítězství v rozhodující rozjížďce skupiny C za dvojnásobné body. Jeho posádka šla na poslední křižné doprava, našla velkou stočku a zezadu vyhrála o 14 sekund – se 17 body to stačilo na první místo ve skupině smrti.",
+      "uk": "Роберто Бермудес за стерном привів Іспанію до перемоги у вирішальній гонці групи C з подвійними очками. Його екіпаж пішов праворуч на останньому лавіруванні, знайшов сильне заходження вітру й переміг із хвоста з перевагою 14 секунд – цього вистачило на перше місце в «групі смерті» з 17 очками.",
+      "pl": "Roberto Bermúdez jako sternik poprowadził Hiszpanię do zwycięstwa w decydującym wyścigu grupy C za podwójne punkty. Jego załoga poszła w prawo na ostatniej halsówce, złapała duży skręt wiatru i wygrała z tyłu o 14 sekund – to wystarczyło do pierwszego miejsca w grupie śmierci z 17 punktami."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-10",
    "r": "r4",
    "it": [
