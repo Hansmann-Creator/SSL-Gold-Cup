@@ -71,8 +71,27 @@ def main():
         if k in keys and o.get("nb"):
             try: last = max(last, datetime.datetime.fromisoformat(o["nb"].replace("Z", "+00:00")).timestamp())
             except Exception: pass
+    # 11 Dec: Georacing's operator start time for one of today's races counts too (B4 was set to 15:05 while our own
+    # 'after prior race' guess said 14:35) – keys repeat across days, so only a plan that falls on today
+    for k, o in (T.get("races") or {}).items():
+        if k in keys and o.get("plan") and not o.get("s"):
+            try:
+                pt = datetime.datetime.fromisoformat(o["plan"].replace("Z", "+00:00")).timestamp()
+                if datetime.datetime.fromtimestamp(pt, RIO).strftime("%Y-%m-%d") == today: last = max(last, pt)
+            except Exception: pass
     if mode == "window":
-        print(int(first - LEAD * 60), int(last + dur + TAIL * 60), int(first))
+        end = last + dur + TAIL * 60
+        # a race of today not finished yet and the day not called off (flags.json) → keep the loop at least 45 min ahead
+        # (10 Dec: postponements of 1–2 h), but never past 19:30 Rio (no racing after sunset)
+        over = (load("flags.json", {}).get("days") or {}).get(today, {}).get("over")
+        def fin_today(k):
+            f = ((T.get("races") or {}).get(k) or {}).get("f")
+            try: return bool(f) and datetime.datetime.fromtimestamp(datetime.datetime.fromisoformat(f.replace("Z", "+00:00")).timestamp(), RIO).strftime("%Y-%m-%d") == today
+            except Exception: return False
+        if not over and any(not fin_today(k) for k in keys) and now >= first:
+            cap = datetime.datetime.fromisoformat(f"{today}T19:30:00-03:00").timestamp()
+            end = max(end, min(now + 45 * 60, cap))
+        print(int(first - LEAD * 60), int(end), int(first))
     else:
         # tracking can be ahead of the schedule: a finish reported by Georacing switches results on at once
         fin = any(o.get("f") for k, o in (T.get("races") or {}).items() if k in keys)
