@@ -37,8 +37,8 @@ def schedule():
             S += [dict(rid=rid, d=d, t=(T32[i] if rid == "r32" else T4)[j], g=g, n=i + 1) for j, g in enumerate(ROT[i])]
     for d, L in sov.items():
         S += [dict(rid=e["rid"], d=d, t=e["t"], g=e["g"], n=e["n"]) for e in L]
-    S += [dict(rid="sf", d="2026-12-12", t="12:00", g="A", n=1), dict(rid="sf", d="2026-12-12", t="13:10", g="B", n=1),
-          dict(rid="pf", d="2026-12-13", t="12:00", g="A", n=1), dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)]
+    S += [e for e in [dict(rid="sf", d="2026-12-12", t="12:00", g="A", n=1), dict(rid="sf", d="2026-12-12", t="13:10", g="B", n=1),
+          dict(rid="pf", d="2026-12-13", t="12:00", g="A", n=1), dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)] if e["d"] not in sov]  # 11 Dec: a sched.json day replaces these too
     return S
 
 

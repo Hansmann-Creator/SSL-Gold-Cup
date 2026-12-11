@@ -2125,7 +2125,7 @@ const SDAYS={r32:["2026-11-19","2026-11-20","2026-11-21","2026-11-22"],r16:["202
 const SCH=[];
 for(const rid in SDAYS)SDAYS[rid].forEach((d,i)=>{if(SOV.days&&SOV.days[d])return;ROT[i].forEach((g,j)=>SCH.push({rid,d,t:(rid=="r32"?T32[i]:T4)[j],g,n:i+1}))});
 for(const d in (SOV.days||{}))SOV.days[d].forEach(e=>SCH.push({rid:e.rid,d,t:e.t,g:e.g,n:e.n,ap:!!e.ap}));
-SCH.push({rid:"sf",d:"2026-12-12",t:"12:00",g:"A",n:1},{rid:"sf",d:"2026-12-12",t:"13:10",g:"B",n:1},{rid:"pf",d:"2026-12-13",t:"12:00",g:"A",n:1},{rid:"f",d:"2026-12-13",t:"13:10",g:"A",n:1});
+[{rid:"sf",d:"2026-12-12",t:"12:00",g:"A",n:1},{rid:"sf",d:"2026-12-12",t:"13:10",g:"B",n:1},{rid:"pf",d:"2026-12-13",t:"12:00",g:"A",n:1},{rid:"f",d:"2026-12-13",t:"13:10",g:"A",n:1}].forEach(e=>{if(!(SOV.days&&SOV.days[e.d]))SCH.push(e)});/* 11 Dec: a sched.json day replaces these too (SF notice 12 Dec) */
 const at=x=>Date.parse(`${x.d}T${x.t}:00-03:00`);
 const nowMs=()=>Date.now();
 const myTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return""}})();
