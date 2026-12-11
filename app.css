@@ -3773,3 +3773,4 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 #rlb .lbv{flex-direction:row;align-items:baseline;gap:7px;flex:none}#rlb .lbv b{font-size:15px}#rlb .lbv small{font-size:10.5px}#rlb .lbv em{font-size:12.5px;min-width:3.4em;text-align:end}
 #rlb .lbn2{font-size:11px;margin:0 4px 8px}
 #rlb .lbv em{direction:ltr;unicode-bidi:isolate}
+#pg{overflow-anchor:none}

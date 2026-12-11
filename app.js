@@ -2523,7 +2523,27 @@ let PGPUSHED=false;
 /* broken remote images (news, highlights, profile photos): hide the browser's broken-image icon, show a calm brand surface */
 document.addEventListener("error",e=>{const im=e.target;if(!im||im.tagName!="IMG"||im.hasAttribute("onerror"))return;im.style.visibility="hidden";const p=im.parentElement;if(p)p.classList.add("noimg")},true);
 function pgHide(){const d=$("#pg");bnStopCam();if(d.hidden)return;d.hidden=true;d.innerHTML="";PGS=null;openCode=null;document.documentElement.classList.remove("pgon");unlockScroll();tabSync()}
-function pgRefresh(){if(PGS&&!$("#pg").hidden){const d=$("#pg"),y=d.scrollTop;pgRender(PGS);d.scrollTop=y}}
+/* 11 Dec (Hansi: race page jumps while racing): live blocks (leaderboard, map, ticker, race in numbers, live table) change height while you read.
+   Safari has no scroll anchoring, so a block growing ABOVE the visible part pushed everything down. pgAnchor keeps the reading position:
+   when a watched block that starts above the top of the view changes height, the page scrolls by the same amount. Own anchoring everywhere
+   (#pg overflow-anchor:none), so Chrome does not correct twice. */
+let PGRO=null;const PGH=new WeakMap();
+function pgAnchor(d){if(!window.ResizeObserver)return;if(!PGRO)PGRO=new ResizeObserver(es=>{const P=$("#pg");if(!P||P.hidden)return;const top=P.getBoundingClientRect().top+((P.querySelector(".th")||{}).offsetHeight||0);let dy=0;
+    for(const e of es){const el=e.target,h=el.offsetHeight,o=PGH.get(el);PGH.set(el,h);if(o==null||!el.isConnected||h==o)continue;if(el.getBoundingClientRect().top<top-1)dy+=h-o}
+    if(dy)P.scrollTop+=dy});
+  PGRO.disconnect();d.querySelectorAll("#rlb,#rxm,#rtk,#rxl,#rlt,.rcstd,.rpS,.rpW,.art,.rcbtns").forEach(el=>{PGH.set(el,el.offsetHeight);PGRO.observe(el)})}
+/* 11 Dec (Hansi: race page jumps while racing): a refresh rebuilt the page with the live slots (leaderboard, live table, ticker, race in numbers) empty
+   until their loaders refilled them – the page got shorter, the scroll position was clamped and everything jumped. Now the filled slots are carried
+   over into the new page and the page keeps at least its old height for a moment, so the reader stays where he was. */
+function pgRefresh(){if(!PGS||$("#pg").hidden)return;const d=$("#pg"),y=d.scrollTop,tb0=d.querySelector(".tb"),h0=tb0?tb0.offsetHeight:0,keep={};
+  d.querySelectorAll("[id][data-k]").forEach(e=>{if(e.id!="rxm"&&e.innerHTML.trim())keep[e.id]={k:e.dataset.k,h:e.innerHTML,l:e.dataset.live}});
+  pgRender(PGS);
+  try{for(const id in keep){const e=d.querySelector("#"+id),o=keep[id];if(!e||e.dataset.k!=o.k)continue;if(id=="rlb"&&o.l!="1")continue;
+      e.innerHTML=o.h;if(o.l)e.dataset.live=o.l;e.querySelectorAll("[data-tm]").forEach(b=>b.onclick=()=>{if(isTeam(b.dataset.tm))openTeam(b.dataset.tm)})}}catch(e){}
+  const tb=d.querySelector(".tb");if(tb&&h0){tb.style.minHeight=h0+"px";clearTimeout(pgRefresh.t);pgRefresh.t=setTimeout(()=>{try{const s=d.scrollTop;tb.style.minHeight="";d.scrollTop=s}catch(e){}},8e3)}
+  try{if(d.querySelector("#rlb,#rtk,#rxl"))pgAnchor(d)}catch(e){}
+  d.scrollTop=y}
+try{window.__pgr=pgRefresh}catch(e){}
 /* ---------- settings page ---------- */
 let PP=LS.get("pp",{});const ppSave=()=>LS.set("pp",PP);
 async function pushEnsure(){if(!pushReady()){pushHelp();return null}let perm=Notification.permission;
@@ -3389,6 +3409,7 @@ function pRace(x){if(!x)return;const d=$("#pg"),r=rnd(x.rid),g=r&&r.groups.find(
   const hv=d.querySelector("[data-hlv]");if(hv)hv.onclick=()=>hlPlay(hv);
   /* live map: straight back into the fresh slot after a re-render (no blank frame, lbRun re-attaches it otherwise) */
   try{const mp=d.querySelector("#rxm");if(mp&&LM&&!LM.dead&&LM.k==raceKey(x)){LM.home=mp;if(!LM.fs){mp.appendChild(LM.wrap);LM.size()}}}catch(e){}
+  try{pgAnchor(d)}catch(e){}
   if(d.querySelector("#rlb")){lbRun(x);lbTk(x)}
   if(d.querySelector("#rtk"))tkRun(x);
   pgShow(d)}
