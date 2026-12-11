@@ -5584,6 +5584,17 @@ document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest
   const P=$("#pg");if(P&&!P.hidden){try{pgHide()}catch(_){}}
   const h=document.querySelector('.tabs button[data-v="home"]');if(view=="home"&&!(P&&!P.hidden)){scrollTo({top:0,behavior:"smooth"});return}
   if(h)h.click();setTimeout(()=>scrollTo({top:0}),0);gcEvent("logo-home")});
+/* 11 Dec (Hansi): back in the app after ≥30 min in the background → Home (closes story, sheet, page; the live mini player stays) */
+(()=>{let hid=0;const BG=30*60e3;
+  document.addEventListener("visibilitychange",()=>{if(document.hidden){hid=Date.now();return}
+    if(!hid||Date.now()-hid<BG){hid=0;return}hid=0;
+    try{
+      if(document.querySelector(".sotv"))dispatchEvent(new KeyboardEvent("keydown",{key:"Escape"}));
+      document.querySelectorAll("dialog[open]").forEach(d=>{if(!d.closest("#ytm"))try{d.close()}catch(_){}});
+      const P=$("#pg");if(P&&!P.hidden)pgHide();
+      if(location.hash&&location.hash!="#home")try{history.replaceState(history.state,"",location.pathname+location.search)}catch(_){}
+      const h=document.querySelector('.tabs button[data-v="home"]');if(view!="home"&&h)h.click();
+      setTimeout(()=>scrollTo({top:0}),0);gcEvent("resume-home")}catch(e){}})})();
 /* ---------- mouse: drag sideways rows like a swipe (2.41, Hansi 9 Dec – before, a mouse could only move them with Shift + wheel) ----------
    Any horizontally scrolling box (Sailors of the Day, line-up strip, store rails, matchboard, interview cards, photo strips …) follows a mouse drag;
    on release it glides on with the drag speed and snaps where the box has scroll-snap. A drag never counts as a click. Touch/pen are untouched (native).
