@@ -22,7 +22,8 @@ UVM = ["gfs_seamless", "ecmwf_ifs", "icon_seamless"]      # u/v predictors and d
 THM = ["gfs_seamless", "ecmwf_ifs"]                         # cloud / radiation / temperature / pressure
 H0, H1 = 8, 19                                              # Rio local hours covered
 LAM = 300.0
-GAIN = [0.7, 0.55, 0.45, 0.4, 0.3, 0.2]                     # nowcast gain for +1 … +6 h (measured 10 Dec, issue 11-14 h)
+GAIN = [0.7, 0.55, 0.45, 0.4, 0.3, 0.2]                     # nowcast gain for +1 … +6 h (measured 10 Dec, issue 11-14 h; backtest 11 Dec: best of 5 variants)
+DCW = 1.0                                                   # weight of the hour-of-day direction (was 2; backtest 11 Dec)
 MODEL, OUT = "tools/wx/model.json", "wx.json"
 UA = {"User-Agent": "Mozilla/5.0 (SSL Gold Cup app; wxfc)"}
 
@@ -231,10 +232,15 @@ def run(M):
         cu, cv = M["cdir"].get(str(hr[i]), [0, 0])
         u = np.nanmean([np.sin(np.radians(F["wd_" + m][i])) for m in UVM]) if any(np.isfinite(F["wd_" + m][i]) for m in UVM) else 0.0
         v = np.nanmean([np.cos(np.radians(F["wd_" + m][i])) for m in UVM]) if any(np.isfinite(F["wd_" + m][i]) for m in UVM) else 0.0
-        u, v = u + 2 * cu, v + 2 * cv
-        if ob and nc and ob["wd"] is not None and 0 <= (t - ob["t"]).total_seconds() <= 2 * 3600 and ob["ws"] >= 4:
-            wgt = 3 if t == ob["t"] else 1.5
-            u += wgt * math.sin(math.radians(ob["wd"])); v += wgt * math.cos(math.radians(ob["wd"]))
+        # 11 Dec (backtest tools/wx/backtest.py, 30 days): 1× hour-of-day direction instead of 2× and the measured
+        # direction carried on with weight 3·e^(−lead/3) (was: only ≤2 h and only ≥4 kn). Mean error 25.6° → 24.9°,
+        # on the one day without sea breeze (10 Dec, N wind all day while 2× climatology said SSE) 114° → 77°.
+        u, v = u + DCW * cu, v + DCW * cv
+        if ob and ob["wd"] is not None and ob["ws"] >= 3 and (now - ob["t"]).total_seconds() < 80 * 60:
+            L = (t - ob["t"]).total_seconds() / 3600
+            if 0 <= L <= 8:
+                wgt = 3 * math.exp(-L / 3)
+                u += wgt * math.sin(math.radians(ob["wd"])); v += wgt * math.cos(math.radians(ob["wd"]))
         d = round(math.degrees(math.atan2(u, v)) % 360)
         ws = float(p[i]); g = F["gust"][i]
         gust = min(max(1.3 * ws, g if np.isfinite(g) else 0), 1.8 * ws)
