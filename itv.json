@@ -515,6 +515,36 @@
 "n": "Nick Rogers",
 "d": 96
 }
+],
+"r4|B|4": [
+{
+"s": "itv/261211/CAN_MACDONALD.mp4",
+"p": "itv/261211/CAN_MACDONALD.webp",
+"c": "CAN",
+"n": "Ross MacDonald",
+"d": 108
+},
+{
+"s": "itv/261211/POR_DOMINGOS.mp4",
+"p": "itv/261211/POR_DOMINGOS.webp",
+"c": "POR",
+"n": "Afonso Domingos",
+"d": 124
+},
+{
+"s": "itv/261211/AUS_BERTRAND.mp4",
+"p": "itv/261211/AUS_BERTRAND.webp",
+"c": "AUS",
+"n": "John Bertrand",
+"d": 120
+},
+{
+"s": "itv/261211/NED_HEINER.mp4",
+"p": "itv/261211/NED_HEINER.webp",
+"c": "NED",
+"n": "Roy Heiner",
+"d": 109
+}
 ]
 }
 }
