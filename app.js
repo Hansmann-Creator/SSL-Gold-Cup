@@ -3897,7 +3897,7 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
       ctx.shadowColor="rgba(0,10,40,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;hull(L,wd);ctx.fillStyle=b.col;ctx.fill();ctx.shadowColor="transparent";hull(L,wd);ctx.lineWidth=1.6;ctx.strokeStyle=/^#f{3,6}$/i.test(b.col)?"#1a4486":"#fff";ctx.stroke();
       /* sails: main and jib fall off to leeward */
       if(m.wind!=null&&m.rot!=null){let rel=(((m.wind-b.rh)%360)+540)%360-180;const side=rel>=0?-1:1,open=Math.min(1,Math.max(.12,Math.abs(rel)/150)),ang=side*open*1.15;
-        ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.6,L*.055);ctx.lineCap="round";const mx=0,my=-L*.12,bl=L*.42;ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+Math.sin(ang)*bl*.55+side*L*.06,my+Math.cos(ang)*bl*.5,mx+Math.sin(ang)*bl,my+Math.cos(ang)*bl);ctx.stroke();
+        /* grey, so the sails show on the white hulls (Hansi 12 Dec) */ctx.strokeStyle="#5b667c";ctx.lineWidth=Math.max(1.8,L*.06);ctx.lineCap="round";const mx=0,my=-L*.12,bl=L*.42;ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+Math.sin(ang)*bl*.55+side*L*.06,my+Math.cos(ang)*bl*.5,mx+Math.sin(ang)*bl,my+Math.cos(ang)*bl);ctx.stroke();
         const jl=L*.3;ctx.lineWidth=Math.max(1.2,L*.04);ctx.beginPath();ctx.moveTo(0,-L*.46);ctx.quadraticCurveTo(Math.sin(ang)*jl*.6+side*L*.05,-L*.46+jl*.55,Math.sin(ang*.8)*jl*.7,-L*.46+jl);ctx.stroke()}
       ctx.restore();labs.push({b,X,Y,p})});
     /* labels (12 Dec, Hansi): only place + flag, small, no frame, close to the boat and tied to it by a thin line. Each chip picks the spot around its
