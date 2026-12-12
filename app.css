@@ -3791,3 +3791,26 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 
 /* 12 Dec speed-up: day cards more than one day away from the selected one skip layout/paint until they scroll into view (Home re-render ~140 ms less layout at 4× CPU); the neighbours stay fully laid out so the height glide between two days is exact */
 .dtrack>.dcard.dfar{content-visibility:auto;contain-intrinsic-size:auto 560px}
+
+/* 12 Dec: race page 'B' – live map pinned under the header, four swipeable tabs below (behind RTB / demo) */
+.tb.rtb{padding-top:0}
+.rtbpin{position:sticky;top:var(--rtbt,0px);z-index:30;margin-inline:calc(-1*var(--rtbpad,12px));background:var(--bar);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.rtbpin #rxm .lmw:not(.fs){margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;position:relative}
+.rtbpin #rxm .lmw:not(.fs) .lmh{position:absolute;top:0;inset-inline:0;z-index:3;padding:8px 12px;background:linear-gradient(rgba(4,18,46,.72),rgba(4,18,46,0));pointer-events:none}
+.rtbpin #rxm .lmw:not(.fs) .lmh *{pointer-events:auto}
+.rtbpin #rxm .lmw:not(.fs) .lmc{aspect-ratio:auto;height:min(300px,36vh);max-height:none}
+.rtbpin #rxm .lmw:not(.fs) .lmhint{display:none}
+.rtbbar{display:flex;gap:2px;padding:0 var(--rtbpad,12px);border-bottom:1px solid rgba(127,147,190,.22)}
+.rtbbar button{flex:1 1 0;min-width:0;background:none;border:0;color:inherit;opacity:.6;font:inherit;font-size:14px;font-weight:800;padding:11px 2px 8px;border-bottom:3px solid transparent;white-space:nowrap;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rtbbar button.on{opacity:1;border-bottom-color:var(--gold)}
+.rtbps{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;margin-inline:calc(-1*var(--rtbpad,12px));align-items:flex-start;overscroll-behavior-x:contain}
+.rtbps::-webkit-scrollbar{display:none}
+.rtbp{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;padding:6px var(--rtbpad,12px) 0;box-sizing:border-box}
+.rtbp>:first-child{margin-top:8px}
+#rpg:empty{display:none}
+#rpg .rpgc{display:grid;gap:10px;padding:12px 14px}
+#rpg .rpgc>div{display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.35}
+#rpg em{font-style:normal;font-weight:800;font-size:11.5px;padding:3px 8px;border-radius:8px;flex:none;white-space:nowrap}
+#rpg em.g{background:rgba(62,224,143,.16);color:#2fcf7e}
+#rpg em.o{background:rgba(255,140,60,.16);color:#f08a3c}
+#rpg .ltn{margin:2px 0 0;font-size:12px;opacity:.7}
