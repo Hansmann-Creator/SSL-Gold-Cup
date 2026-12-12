@@ -12,10 +12,11 @@ if(DEMO)(()=>{const DM={k:"r4|A|4",f:"r4_A_4",S0:Date.parse("2026-12-11T17:24:06
   const iso=t=>new RD(t).toISOString(),cut=(t,n)=>Date.parse(t)<=n;
   const marks=c=>{let id=101;return (c.mk||[]).map(m=>({...m,ids:(m.p||[]).map(()=>id++)}))};
   async function live(n){const c=await gC(),t=await gT(),M=marks(c),f=(n-DM.S0)/4e3,i=Math.max(0,Math.floor(f)),fr=Math.max(0,f-i),codes=Object.keys(c.tr||{});
-    let last=null;(t.m||[]).forEach((m,li)=>{const ts=(m.t||[]).filter(z=>cut(z[1],n));if(ts.length)last={li,ts,fin:m.r=="finish"}});
-    const ord=last?last.ts.map(z=>z[0]):codes,t0=last?Date.parse(last.ts[0][1]):DM.S0,fm=(t.m||[]).find(m=>m.r=="finish"),FT={};(fm&&fm.t||[]).forEach(z=>{FT[z[0]]=z[1]});
+    let last=null;const LB={};(t.m||[]).forEach((m,li)=>{const ts=(m.t||[]).filter(z=>cut(z[1],n));if(ts.length)last={li,ts,fin:m.r=="finish"};ts.forEach(z=>{LB[z[0]]={li,t:Date.parse(z[1])}})});
+    /* per boat: leg = marks rounded so far, rank = more marks first, then the earlier rounding */
+    const ord=codes.slice().sort((p,q)=>((LB[q]||{li:-1}).li-(LB[p]||{li:-1}).li)||((LB[p]||{t:0}).t-(LB[q]||{t:0}).t)),t0=last?Date.parse(last.ts[0][1]):DM.S0,fm=(t.m||[]).find(m=>m.r=="finish"),FT={};(fm&&fm.t||[]).forEach(z=>{FT[z[0]]=z[1]});
     const pos=codes.map((cd,bi)=>{const tr=c.tr[cd],a=tr[Math.min(i,tr.length-1)],b=tr[Math.min(i+1,tr.length-1)],lt=a[0]+(b[0]-a[0])*fr,lg=a[1]+(b[1]-a[1])*fr,dy=(b[0]-a[0])*111195,dx=(b[1]-a[1])*111195*Math.cos(lt*Math.PI/180),sp=Math.hypot(dx,dy)/4,h=(Math.atan2(dx,dy)*180/Math.PI+360)%360;
-      const z=last&&last.ts.find(q=>q[0]==cd),o={id:bi+1,type:1,lt,lg,s:+sp.toFixed(2),vmg:+(sp*.7).toFixed(2),h:Math.round(h),r:ord.indexOf(cd)>=0?ord.indexOf(cd)+1:codes.length,cl:last?last.li+1:1,gap_t:z?+((Date.parse(z[1])-t0)/1e3).toFixed(1):0,last_raw_data_time:iso(n)};
+      const z=last&&last.ts.find(q=>q[0]==cd),o={id:bi+1,type:1,lt,lg,s:+sp.toFixed(2),vmg:+(sp*.7).toFixed(2),h:Math.round(h),r:ord.indexOf(cd)+1,cl:LB[cd]?LB[cd].li+1:1,gap_t:z?+((Date.parse(z[1])-t0)/1e3).toFixed(1):0,last_raw_data_time:iso(n)};
       if(FT[cd]&&cut(FT[cd],n))o.ftime=FT[cd];return o});
     M.forEach(m=>(m.p||[]).forEach((p,j)=>pos.push({id:m.ids[j],type:2,lt:p[0],lg:p[1]})));return [{time:iso(n),positions:pos}]}
   window.fetch=async(u,o)=>{const s=String(typeof u=="string"?u:(u&&u.url)||""),n=Date.now();
@@ -3851,6 +3852,23 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
       ctx.font=FNT(11,700);const tw=ctx.measureText(tx).width,lx=Math.max(6,Math.min(W2-tw-6,ex-Math.cos(an)*18-tw/2));let ly=Math.max(16,Math.min(H2-8,ey-Math.sin(an)*20));{const cyy=m.fs?74:30;if(lx+tw>W2-150&&ly<cyy+26)ly=cyy+34}ctx.textAlign="left";ctx.textBaseline="middle";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,30,70,.8)";ctx.strokeText(tx,lx,ly);ctx.fillStyle="#ffd21f";ctx.fillText(tx,lx,ly)}}}
     /* trails */
     const BL=[...m.B.values()].filter(b=>b.rx!=null);
+    /* sailing aids (12 Dec, Hansi: 'man muss sehen, wer vorne ist – Layline usw.'): laylines to the next mark and ladder lines.
+       Upwind / downwind leg (next mark within 60° of the wind axis): ladder lines run square to the wind – the boat further up the ladder is ahead,
+       whatever side of the course it is on; the metres behind the front boat stand at the edge. Reaching leg: square to the line to the mark.
+       Laylines = the course on which a boat just fetches the mark: wind ± the fleet's own sailing angle (median of the last 3 min on this leg, else 43° / 150°). */
+    try{const o=ti>=0?m.objs[ti]:null,MP=o?objPts(o):[],T=ctr(MP),RC=BL.filter(b=>b.cur&&!b.cur.f.f);if(T&&RC.length){
+      const hv=d=>{const r=d*Math.PI/180;return rt(Math.sin(r),Math.cos(r))},ld=RC.slice().sort((a,b)=>(a.cur.f.r||99)-(b.cur.f.r||99))[0];
+      let dx=T[0]-ld.rx,dy=T[1]-ld.ry;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;let ax=[dx,dy],mode=0;
+      if(m.wind!=null){const u=hv(m.wind),c=dx*u[0]+dy*u[1];if(c>.5){ax=u;mode=1}else if(c<-.5){ax=[-u[0],-u[1]];mode=2}}
+      const pp=[-ax[1],ax[0]];
+      if(mode){if(!m.twa||now-m.twa.t>5e3||m.twa.mode!=mode||m.twa.leg!=cl){const A=[];RC.forEach(b=>{const a=b.fx;for(let i=a.length-1;i>=0&&a[i].t>t-18e4;i--){const f=a[i];if(f.s<1.5||f.cl!=ld.cur.f.cl)continue;const rel=Math.abs(((f.h-m.wind+540)%360)-180);if(mode==1?rel<80:rel>100)A.push(rel)}});A.sort((p,q)=>p-q);const md=A.length>=12?A[A.length>>1]:(mode==1?43:150);m.twa={t:now,mode,leg:cl,a:mode==1?Math.max(35,Math.min(55,md)):Math.max(125,Math.min(168,md))}}
+        const len=Math.min(1600,dl*1.25+120);ctx.save();ctx.setLineDash([7,6]);ctx.lineWidth=1.4;ctx.strokeStyle="rgba(255,226,120,.55)";
+        for(const sg of[1,-1]){const h=hv(m.wind+sg*m.twa.a),d=[-h[0],-h[1]],sd=Math.sign(d[0]*pp[0]+d[1]*pp[1])||1;let P0=T;if(MP.length>1)P0=MP.slice().sort((p,q)=>sd*((q[0]-T[0])*pp[0]+(q[1]-T[1])*pp[1])-sd*((p[0]-T[0])*pp[0]+(p[1]-T[1])*pp[1]))[0];
+          ctx.beginPath();ctx.moveTo(sx(P0),sy(P0));ctx.lineTo(sx([P0[0]+d[0]*len,P0[1]+d[1]*len]),sy([P0[0]+d[0]*len,P0[1]+d[1]*len]));ctx.stroke()}
+        ctx.restore()}
+      const same=RC.filter(b=>b.cur.f.cl==ld.cur.f.cl),pr=b=>b.rx*ax[0]+b.ry*ax[1],S=same.slice().sort((a,b)=>pr(b)-pr(a)),p0=S.length?pr(S[0]):0,R=4000,used=[];
+      S.forEach((b,i)=>{const X=sx([b.rx,b.ry]),Y=sy([b.rx,b.ry]);ctx.save();ctx.lineWidth=i?1:1.6;ctx.strokeStyle=i?"rgba(255,255,255,.2)":"rgba(255,255,255,.6)";if(i)ctx.setLineDash([3,5]);ctx.beginPath();ctx.moveTo(X-pp[0]*R,Y-pp[1]*R);ctx.lineTo(X+pp[0]*R,Y+pp[1]*R);ctx.stroke();ctx.restore();
+        const dm=Math.round(p0-pr(b));if(i&&dm>=1&&Math.abs(pp[0])>.4){const ly=Y+pp[1]*(8-X)/pp[0];if(ly>36&&ly<H2-34&&!used.some(u2=>Math.abs(u2-ly)<11)){used.push(ly);const tx="−"+dm+" m";ctx.font=FNT(10,700);ctx.textAlign="left";ctx.textBaseline="bottom";ctx.lineWidth=3;ctx.strokeStyle="rgba(0,30,70,.75)";ctx.strokeText(tx,8,ly-2);ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillText(tx,8,ly-2)}}})}}catch(e){}
     BL.forEach(b=>{ctx.lineJoin="round";ctx.lineCap="round";ctx.strokeStyle=b.col;
       if(b.old&&b.old.length>1&&b.fx.length){const f0=b.fx[0];ctx.globalAlpha=.16;ctx.lineWidth=1.4;ctx.beginPath();let n=0;for(const e of b.old){const p=rt(e[0],e[1]);n++?ctx.lineTo(sx(p),sy(p)):ctx.moveTo(sx(p),sy(p))}const l=b.old[b.old.length-1];if(Math.hypot(l[0]-f0.E,l[1]-f0.N)<600){const p=rt(f0.E,f0.N);ctx.lineTo(sx(p),sy(p))}ctx.stroke()}
       const a=b.fx,n=a.length;if(n>1){ctx.globalAlpha=.3;ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<n;i++){const p=rt(a[i].E,a[i].N);i?ctx.lineTo(sx(p),sy(p)):ctx.moveTo(sx(p),sy(p))}ctx.stroke();
@@ -3869,13 +3887,13 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
         ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.6,L*.055);ctx.lineCap="round";const mx=0,my=-L*.12,bl=L*.42;ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+Math.sin(ang)*bl*.55+side*L*.06,my+Math.cos(ang)*bl*.5,mx+Math.sin(ang)*bl,my+Math.cos(ang)*bl);ctx.stroke();
         const jl=L*.3;ctx.lineWidth=Math.max(1.2,L*.04);ctx.beginPath();ctx.moveTo(0,-L*.46);ctx.quadraticCurveTo(Math.sin(ang)*jl*.6+side*L*.05,-L*.46+jl*.55,Math.sin(ang*.8)*jl*.7,-L*.46+jl);ctx.stroke()}
       ctx.restore();labs.push({b,X,Y,p})});
-    /* labels: place · flag · code, kept apart */
-    ctx.font=FNT(12,800);const LH=22;labs.forEach(o=>{const tx=o.b.code,tw=ctx.measureText(tx).width,w=8+18+5+21+5+tw+9;o.w=w;const mid=labs.reduce((a,q)=>a+q.X,0)/labs.length,pr=labs.length<2||o.X>=mid;o.right=pr?o.X+L*.6+w<W2-4:!(o.X-L*.6-w>4);o.lx=o.right?o.X+L*.6:o.X-L*.6-w;o.ly=Math.max(4,Math.min(H2-LH-4,o.Y-LH/2))});
-    labs.sort((a,b)=>a.ly-b.ly);for(let i=1;i<labs.length;i++)for(let j=0;j<i;j++){const a=labs[j],c=labs[i];if(c.lx<a.lx+a.w+3&&c.lx+c.w+3>a.lx&&c.ly<a.ly+LH+2&&c.ly+LH+2>a.ly)c.ly=a.ly+LH+3}
-    labs.forEach(o=>{const b=o.b,r=o.p.f.r,x0=o.lx,y0=o.ly,fin=!!o.p.f.f;ctx.globalAlpha=o.p.age>20?.6:1;rr(x0,y0,o.w,LH,11);ctx.fillStyle=m.sel==b.id?"rgba(10,30,70,.96)":"rgba(6,24,58,.84)";ctx.fill();ctx.lineWidth=1.5;ctx.strokeStyle=m.sel==b.id?"#ffd21f":b.col;ctx.stroke();
-      ctx.beginPath();ctx.arc(x0+8+9,y0+LH/2,8.5,0,6.3);ctx.fillStyle=r==1?"#ffd21f":"rgba(255,255,255,.16)";ctx.fill();ctx.fillStyle=r==1?"#0a1730":"#fff";ctx.font=FNT(11,800);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(fin?"✓":r>0&&r<99?String(r):"–",x0+8+9,y0+LH/2+.5);
-      const im=m.fl.get(b.code);if(im&&im.complete&&im.naturalWidth){try{ctx.save();rr(x0+31,y0+LH/2-7,21,14,3);ctx.clip();ctx.drawImage(im,x0+31,y0+LH/2-7,21,14);ctx.restore()}catch(e){}}
-      ctx.font=FNT(12,800);ctx.textAlign="left";ctx.fillStyle="#fff";ctx.fillText(b.code,x0+57,y0+LH/2+.5);ctx.globalAlpha=1;o.b.hit=[o.X,o.Y,x0,y0,o.w,LH]});
+    /* labels (12 Dec, Hansi): only place + flag, small, no frame – the boat itself must stay visible */
+    const LH=16,CW=37;labs.forEach(o=>{const w=CW;o.w=w;const mid=labs.reduce((a,q)=>a+q.X,0)/labs.length,pr=labs.length<2||o.X>=mid,gp2=L*.5+5;o.right=pr?o.X+gp2+w<W2-4:!(o.X-gp2-w>4);o.lx=o.right?o.X+gp2:o.X-gp2-w;o.ly=Math.max(4,Math.min(H2-LH-4,o.Y-LH/2))});
+    labs.sort((a,b)=>a.ly-b.ly);for(let i=1;i<labs.length;i++)for(let j=0;j<i;j++){const a=labs[j],c=labs[i];if(c.lx<a.lx+a.w+2&&c.lx+c.w+2>a.lx&&c.ly<a.ly+LH+1&&c.ly+LH+1>a.ly)c.ly=a.ly+LH+2}
+    labs.forEach(o=>{const b=o.b,r=o.p.f.r,x0=o.lx,y0=o.ly,fin=!!o.p.f.f;ctx.globalAlpha=o.p.age>20?.6:1;rr(x0,y0,o.w,LH,8);ctx.fillStyle="rgba(6,24,58,.6)";ctx.fill();if(m.sel==b.id){ctx.lineWidth=1.2;ctx.strokeStyle="#ffd21f";ctx.stroke()}
+      ctx.beginPath();ctx.arc(x0+9,y0+LH/2,6.5,0,6.3);ctx.fillStyle=r==1?"#ffd21f":"rgba(255,255,255,.22)";ctx.fill();ctx.fillStyle=r==1?"#0a1730":"#fff";ctx.font=FNT(9.5,800);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(fin?"✓":r>0&&r<99?String(r):"–",x0+9,y0+LH/2+.5);
+      const im=m.fl.get(b.code);if(im&&im.complete&&im.naturalWidth){try{ctx.save();rr(x0+18,y0+LH/2-5.5,16,11,2);ctx.clip();ctx.drawImage(im,x0+18,y0+LH/2-5.5,16,11);ctx.restore()}catch(e){}}else{ctx.font=FNT(7.5,800);ctx.fillStyle="#fff";ctx.fillText(b.code,x0+26,y0+LH/2+.5)}
+      ctx.globalAlpha=1;o.b.hit=[o.X,o.Y,x0,y0,o.w,LH]});
     /* compass (north) + wind, scale bar */
     {const cx=W2-30,cy=m.fs?74:30,R=17;ctx.beginPath();ctx.arc(cx,cy,R,0,6.3);ctx.fillStyle="rgba(6,24,58,.7)";ctx.fill();ctx.lineWidth=1;ctx.strokeStyle="rgba(255,255,255,.3)";ctx.stroke();
       const na=-(m.rot||0)*Math.PI/180;ctx.save();ctx.translate(cx,cy);ctx.rotate(na);ctx.beginPath();ctx.moveTo(0,-R+3);ctx.lineTo(4,0);ctx.lineTo(-4,0);ctx.closePath();ctx.fillStyle="#ff5a6a";ctx.fill();ctx.beginPath();ctx.moveTo(0,R-3);ctx.lineTo(4,0);ctx.lineTo(-4,0);ctx.closePath();ctx.fillStyle="rgba(255,255,255,.55)";ctx.fill();ctx.restore();ctx.font=FNT(9,800);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#fff";ctx.fillText("N",cx+Math.sin(na)*(R+7),cy-Math.cos(na)*(R+7));
