@@ -1,6 +1,108 @@
 {
  "days": [
   {
+   "d": "2026-12-12",
+   "r": "sf",
+   "it": [
+    {
+     "c": "ESP",
+     "no": "10",
+     "n": "Roberto Bermudez",
+     "k": "sf|A|1",
+     "h": {
+      "en": "Bermúdez steers Spain into the final",
+      "de": "Bermúdez steuert Spanien ins Finale",
+      "fr": "Bermúdez mène l'Espagne en finale",
+      "es": "Bermúdez lleva a España a la final",
+      "pt": "Bermúdez leva a Espanha à final",
+      "it": "Bermúdez porta la Spagna in finale",
+      "zh": "贝穆德斯掌舵西班牙进决赛",
+      "ar": "بيرموديث يقود إسبانيا إلى النهائي",
+      "hi": "बर्मूडेज़ ने स्पेन को फ़ाइनल पहुँचाया",
+      "bn": "বেরমুদেস স্পেনকে ফাইনালে নিলেন",
+      "ur": "برمودیز اسپین کو فائنل میں لے گئے",
+      "id": "Bermúdez kemudikan Spanyol ke final",
+      "ms": "Bermúdez kemudi Sepanyol ke final",
+      "ja": "ベルムデス、スペインを決勝へ",
+      "th": "เบร์มูเดซพาสเปนเข้าชิง",
+      "hu": "Bermúdez döntőbe kormányozza Spanyolországot",
+      "cs": "Bermúdez dovedl Španělsko do finále",
+      "uk": "Бермудес веде Іспанію до фіналу",
+      "pl": "Bermúdez prowadzi Hiszpanię do finału"
+     },
+     "w": {
+      "en": "Roberto Bermúdez helmed Spain to victory in Semi-final A. On the second beat he tacked the boat cleanly onto a left shift, and Spain led by 14 seconds at the last mark – a place in the Grand Final.",
+      "de": "Roberto Bermúdez steuerte Spanien zum Sieg im Halbfinale A. Auf der zweiten Kreuz wendete er das Boot sauber auf einen Linksdreher, an der letzten Tonne lag Spanien 14 Sekunden vorn – der Platz im Grand Final.",
+      "fr": "Roberto Bermúdez a barré l'Espagne vers la victoire en demi-finale A. Dans le deuxième près, il a viré proprement sur une bascule à gauche et l'Espagne menait de 14 secondes à la dernière marque – une place en Grande Finale.",
+      "es": "Roberto Bermúdez llevó a España a la victoria en la semifinal A. En la segunda ceñida viró limpiamente a un role a la izquierda y España llegó 14 segundos por delante a la última baliza: plaza en la Gran Final.",
+      "pt": "Roberto Bermúdez levou a Espanha à vitória na semifinal A. Na segunda contravento virou com precisão para um giro à esquerda, e a Espanha chegou 14 segundos à frente à última marca – vaga na Grande Final.",
+      "it": "Roberto Bermúdez ha timonato la Spagna alla vittoria nella semifinale A. Nella seconda bolina ha virato pulito su un salto a sinistra e la Spagna era avanti di 14 secondi all'ultima boa: posto in Gran Finale.",
+      "zh": "罗伯托·贝穆德斯掌舵西班牙赢下半决赛A组。第二段迎风航段他利落换舷抓住左偏风，西班牙在最后一标领先14秒，拿到总决赛席位。",
+      "ar": "قاد روبرتو بيرموديث إسبانيا إلى الفوز في نصف النهائي A. في الصعود الثاني انعطف بالقارب بإتقان مع تحوّل الريح يسارًا، وتقدمت إسبانيا بـ14 ثانية عند العلامة الأخيرة – مقعد في النهائي الكبير.",
+      "hi": "रॉबर्टो बर्मूडेज़ ने हेल्म संभालकर स्पेन को सेमीफ़ाइनल A में जीत दिलाई। दूसरी बीट में उन्होंने बाएँ शिफ़्ट पर साफ़ टैक किया और स्पेन आख़िरी मार्क पर 14 सेकंड आगे रहा – ग्रैंड फ़ाइनल में जगह।",
+      "bn": "রবার্তো বেরমুদেস হাল ধরে স্পেনকে সেমিফাইনাল A-তে জয় এনে দেন। দ্বিতীয় বিটে বাঁদিকের শিফটে পরিষ্কার ট্যাক করেন, শেষ মার্কে স্পেন ১৪ সেকেন্ড এগিয়ে – গ্র্যান্ড ফাইনালে জায়গা।",
+      "ur": "روبرٹو برمودیز نے ہیلم سنبھال کر اسپین کو سیمی فائنل A میں فتح دلائی۔ دوسری بیٹ میں انہوں نے بائیں شفٹ پر صاف ٹیک کیا اور اسپین آخری مارک پر 14 سیکنڈ آگے رہا – گرینڈ فائنل میں جگہ۔",
+      "id": "Roberto Bermúdez mengemudikan Spanyol menuju kemenangan di semifinal A. Di beat kedua ia tack bersih ke pergeseran kiri, dan Spanyol unggul 14 detik di marka terakhir – tiket ke Grand Final.",
+      "ms": "Roberto Bermúdez mengemudi Sepanyol ke kemenangan dalam separuh akhir A. Pada beat kedua dia tack kemas ke anjakan kiri, dan Sepanyol mendahului 14 saat di tanda terakhir – tempat di Grand Final.",
+      "ja": "ロベルト・ベルムデスがヘルムを握り、スペインが準決勝Aを制した。2回目のビートで左シフトにきれいにタックし、最終マークで14秒リード。グランドファイナル進出を決めた。",
+      "th": "โรแบร์โต เบร์มูเดซ คุมหางเสือพาสเปนชนะรองชนะเลิศสาย A ในขาต้านลมรอบสองเขาแท็กรับลมเปลี่ยนทางซ้ายอย่างหมดจด สเปนนำ 14 วินาทีที่ทุ่นสุดท้าย และได้ที่นั่งในแกรนด์ไฟนอล",
+      "hu": "Roberto Bermúdez kormányosként győzelemre vezette Spanyolországot az A elődöntőben. A második krajcolásnál tisztán fordult rá egy bal oldali szélfordulásra, és Spanyolország 14 mp-cel vezetett az utolsó bójánál – hely a nagydöntőben.",
+      "cs": "Roberto Bermúdez dovedl jako kormidelník Španělsko k vítězství v semifinále A. Na druhé kříži čistě obrátil na levou stočku a Španělsko vedlo na poslední značce o 14 sekund – místo ve Velkém finále.",
+      "uk": "Роберто Бермудес за стерном привів Іспанію до перемоги в півфіналі A. На другій лавірувці він чисто зробив поворот на лівий зсув, і Іспанія вела 14 секунд на останньому знаку – місце в Гранд-фіналі.",
+      "pl": "Roberto Bermúdez jako sternik poprowadził Hiszpanię do zwycięstwa w półfinale A. Na drugiej halsówce czysto zrobił zwrot na lewą skrętkę i Hiszpania miała 14 sekund przewagi na ostatnim znaku – miejsce w Wielkim Finale."
+     }
+    },
+    {
+     "c": "CAN",
+     "no": "8",
+     "n": "Ross MacDonald",
+     "k": "sf|A|1",
+     "h": {
+      "en": "MacDonald takes Canada to the final",
+      "de": "MacDonald führt Kanada ins Finale",
+      "fr": "MacDonald emmène le Canada en finale",
+      "es": "MacDonald lleva a Canadá a la final",
+      "pt": "MacDonald leva o Canadá à final",
+      "it": "MacDonald porta il Canada in finale",
+      "zh": "麦克唐纳带领加拿大进决赛",
+      "ar": "ماكدونالد يقود كندا إلى النهائي",
+      "hi": "मैकडॉनल्ड ने कनाडा को फ़ाइनल पहुँचाया",
+      "bn": "ম্যাকডোনাল্ড কানাডাকে ফাইনালে নিলেন",
+      "ur": "میکڈونلڈ کینیڈا کو فائنل میں لے گئے",
+      "id": "MacDonald bawa Kanada ke final",
+      "ms": "MacDonald bawa Kanada ke final",
+      "ja": "マクドナルド、カナダを決勝へ",
+      "th": "แม็กโดนัลด์พาแคนาดาเข้าชิง",
+      "hu": "MacDonald döntőbe viszi Kanadát",
+      "cs": "MacDonald dovedl Kanadu do finále",
+      "uk": "Макдональд веде Канаду до фіналу",
+      "pl": "MacDonald prowadzi Kanadę do finału"
+     },
+     "w": {
+      "en": "Ross MacDonald helmed Canada to second place in Semi-final A. His team took the lead at the leeward gate and then held on behind Spain – enough for the Grand Final ahead of top-ranked Great Britain.",
+      "de": "Ross MacDonald steuerte Kanada im Halbfinale A auf Platz zwei. Sein Team übernahm am Leetor die Führung und hielt sich danach hinter Spanien – genug für das Grand Final vor dem topgesetzten Großbritannien.",
+      "fr": "Ross MacDonald a barré le Canada à la deuxième place de la demi-finale A. Son équipe a pris la tête à la porte sous le vent puis a tenu derrière l'Espagne – assez pour la Grande Finale, devant la Grande-Bretagne, tête de série.",
+      "es": "Ross MacDonald llevó a Canadá al segundo puesto en la semifinal A. Su equipo tomó el mando en la puerta de sotavento y luego aguantó tras España: suficiente para la Gran Final, por delante de Gran Bretaña, primera del ranking.",
+      "pt": "Ross MacDonald levou o Canadá ao segundo lugar na semifinal A. A equipe assumiu a liderança no portão de sotavento e depois segurou a posição atrás da Espanha – o bastante para a Grande Final, à frente da Grã-Bretanha, líder do ranking.",
+      "it": "Ross MacDonald ha timonato il Canada al secondo posto nella semifinale A. La sua squadra è passata in testa al cancello di poppa e poi ha tenuto dietro alla Spagna: abbastanza per la Gran Finale davanti alla Gran Bretagna, prima del ranking.",
+      "zh": "罗斯·麦克唐纳掌舵加拿大获得半决赛A组第二。他的团队在下风门一度领先，随后稳守在西班牙之后，力压排名第一的英国进入总决赛。",
+      "ar": "قاد روس ماكدونالد كندا إلى المركز الثاني في نصف النهائي A. تصدّر فريقه عند البوابة السفلية ثم صمد خلف إسبانيا – ما يكفي لبلوغ النهائي الكبير متقدمًا على بريطانيا المصنفة أولى.",
+      "hi": "रॉस मैकडॉनल्ड ने हेल्म संभालकर कनाडा को सेमीफ़ाइनल A में दूसरा स्थान दिलाया। उनकी टीम ने लीवर्ड गेट पर बढ़त ली और फिर स्पेन के पीछे टिकी रही – शीर्ष रैंकिंग वाले ब्रिटेन से आगे ग्रैंड फ़ाइनल के लिए काफ़ी।",
+      "bn": "রস ম্যাকডোনাল্ড হাল ধরে কানাডাকে সেমিফাইনাল A-তে দ্বিতীয় করেন। তাঁর দল লিওয়ার্ড গেটে নেতৃত্ব নেয়, তারপর স্পেনের পেছনে টিকে থাকে – শীর্ষ র‍্যাঙ্কের ব্রিটেনকে পেছনে ফেলে গ্র্যান্ড ফাইনালে।",
+      "ur": "راس میکڈونلڈ نے ہیلم سنبھال کر کینیڈا کو سیمی فائنل A میں دوسری پوزیشن دلائی۔ ان کی ٹیم نے لیورڈ گیٹ پر برتری لی اور پھر اسپین کے پیچھے ڈٹی رہی – ٹاپ رینکنگ والے برطانیہ سے آگے گرینڈ فائنل کے لیے کافی۔",
+      "id": "Ross MacDonald mengemudikan Kanada ke posisi kedua di semifinal A. Timnya memimpin di gerbang bawah angin lalu bertahan di belakang Spanyol – cukup untuk Grand Final, di depan Inggris Raya yang berperingkat teratas.",
+      "ms": "Ross MacDonald mengemudi Kanada ke tempat kedua dalam separuh akhir A. Pasukannya mendahului di pintu bawah angin lalu bertahan di belakang Sepanyol – cukup untuk Grand Final, di hadapan Great Britain yang teratas ranking.",
+      "ja": "ロス・マクドナルドがヘルムを握り、カナダは準決勝Aで2位。チームはリーワードゲートで首位に立ち、その後スペインの後ろを守り切って、ランキング1位のイギリスを抑えグランドファイナルへ。",
+      "th": "รอสส์ แม็กโดนัลด์ คุมหางเสือพาแคนาดาได้ที่สองในรองชนะเลิศสาย A ทีมของเขาขึ้นนำที่ประตูใต้ลม แล้วรักษาตำแหน่งตามหลังสเปน พอสำหรับแกรนด์ไฟนอล เหนือสหราชอาณาจักรมือหนึ่ง",
+      "hu": "Ross MacDonald kormányosként a második helyre vezette Kanadát az A elődöntőben. Csapata a hátszeles kapunál átvette a vezetést, majd kitartott Spanyolország mögött – ez elég a nagydöntőhöz a rangsorelső Nagy-Britannia előtt.",
+      "cs": "Ross MacDonald dovedl jako kormidelník Kanadu na druhé místo v semifinále A. Jeho tým se ujal vedení na závětrné bráně a pak se udržel za Španělskem – to stačilo na Velké finále před nejvýše nasazenou Británií.",
+      "uk": "Росс Макдональд за стерном привів Канаду до другого місця в півфіналі A. Його команда вийшла вперед на підвітряних воротах, а потім утрималася за Іспанією – досить для Гранд-фіналу попереду першої в рейтингу Британії.",
+      "pl": "Ross MacDonald jako sternik poprowadził Kanadę do drugiego miejsca w półfinale A. Jego zespół objął prowadzenie na bramce zawietrznej, a potem utrzymał się za Hiszpanią – wystarczyło na Wielki Finał przed prowadzącą w rankingu Wielką Brytanią."
+     }
+    }
+   ]
+  },
+  {
    "d": "2026-12-11",
    "r": "r4",
    "it": [
