@@ -3881,15 +3881,32 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
       ctx.save();ctx.translate(X,Y);ctx.rotate(hd);ctx.globalAlpha=stale?.5:1;
       if(sp>1){const wl=Math.min(L*1.6,L*.35+sp*L*.16);for(const sd of[-1,1]){const gr=ctx.createLinearGradient(0,L/2,sd*wd*.9,L/2+wl);gr.addColorStop(0,"rgba(255,255,255,.5)");gr.addColorStop(1,"rgba(255,255,255,0)");ctx.strokeStyle=gr;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sd*wd*.3,L/2);ctx.lineTo(sd*wd*.9,L/2+wl);ctx.stroke()}}
       if(m.sel==b.id){ctx.beginPath();ctx.arc(0,0,L*.78,0,6.3);ctx.strokeStyle="rgba(255,210,31,.9)";ctx.lineWidth=2;ctx.stroke()}
-      ctx.shadowColor="rgba(0,10,40,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;hull(L,wd);ctx.fillStyle=b.col;ctx.fill();ctx.shadowColor="transparent";ctx.lineWidth=1.6;ctx.strokeStyle=/^#f{3,6}$/i.test(b.col)?"#1a4486":"#fff";ctx.stroke();
+      ctx.shadowColor="rgba(0,10,40,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;hull(L,wd);ctx.fillStyle=b.col;ctx.fill();ctx.shadowColor="transparent";/* national flag on the stern, like the real SSL47s */if(RTB){const im=m.fl.get(b.code);if(im&&im.complete&&im.naturalWidth){try{const fw=wd*.74,fh=fw*2/3;ctx.drawImage(im,-fw/2,L*.45-fh,fw,fh)}catch(e){}}}hull(L,wd);ctx.lineWidth=1.6;ctx.strokeStyle=/^#f{3,6}$/i.test(b.col)?"#1a4486":"#fff";ctx.stroke();
       /* sails: main and jib fall off to leeward */
       if(m.wind!=null&&m.rot!=null){let rel=(((m.wind-b.rh)%360)+540)%360-180;const side=rel>=0?-1:1,open=Math.min(1,Math.max(.12,Math.abs(rel)/150)),ang=side*open*1.15;
         ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.6,L*.055);ctx.lineCap="round";const mx=0,my=-L*.12,bl=L*.42;ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+Math.sin(ang)*bl*.55+side*L*.06,my+Math.cos(ang)*bl*.5,mx+Math.sin(ang)*bl,my+Math.cos(ang)*bl);ctx.stroke();
         const jl=L*.3;ctx.lineWidth=Math.max(1.2,L*.04);ctx.beginPath();ctx.moveTo(0,-L*.46);ctx.quadraticCurveTo(Math.sin(ang)*jl*.6+side*L*.05,-L*.46+jl*.55,Math.sin(ang*.8)*jl*.7,-L*.46+jl);ctx.stroke()}
       ctx.restore();labs.push({b,X,Y,p})});
-    /* labels (12 Dec, Hansi): only place + flag, small, no frame – the boat itself must stay visible */
-    const LH=16,CW=37;labs.forEach(o=>{const w=CW;o.w=w;const mid=labs.reduce((a,q)=>a+q.X,0)/labs.length,pr=labs.length<2||o.X>=mid,gp2=L*.5+5;o.right=pr?o.X+gp2+w<W2-4:!(o.X-gp2-w>4);o.lx=o.right?o.X+gp2:o.X-gp2-w;o.ly=Math.max(4,Math.min(H2-LH-4,o.Y-LH/2))});
+    /* labels (12 Dec, Hansi): only place + flag, small, no frame, close to the boat and tied to it by a thin line. Each chip picks the spot around its
+       boat (right, left, diagonals, above, below) that covers no other boat and no other chip, keeps its spot unless another is clearly better, and glides there */
+    const LH=16,CW=37,ANG=[0,180,-35,215,35,145,-90,90],PC=[0,.3,1,1.3,1,1.3,2,2],kL=1-Math.exp(-dt/.3),placed=[];
+    /* tethered smart chips + stern flag: private preview (RTB) until Hansi says go */
+    if(RTB){
+    labs.sort((a,b)=>(a.p.f.r||99)-(b.p.f.r||99));
+    labs.forEach(o=>{const b=o.b,rx=L*.5+3+CW/2,ry=L*.5+3+LH/2;let best=0,bc=1e9;
+      ANG.forEach((ad,i)=>{const a=ad*Math.PI/180,cx=o.X+Math.cos(a)*rx,cy=o.Y+Math.sin(a)*ry;let c=PC[i]-(b.la===i?1.6:0);
+        if(cx-CW/2<3||cx+CW/2>W2-3||cy-LH/2<3||cy+LH/2>H2-3)c+=60;
+        labs.forEach(q=>{if(q===o)return;const dx=Math.max(Math.abs(q.X-cx)-CW/2,0),dy=Math.max(Math.abs(q.Y-cy)-LH/2,0);if(Math.hypot(dx,dy)<L*.5+2)c+=40});
+        placed.forEach(pl=>{if(Math.abs(pl[0]-cx)<CW+2&&Math.abs(pl[1]-cy)<LH+2)c+=40});
+        if(c<bc){bc=c;best=i}});
+      b.la=best;const a=ANG[best]*Math.PI/180,tx=Math.cos(a)*rx,ty=Math.sin(a)*ry;placed.push([o.X+tx,o.Y+ty]);
+      if(b.ox==null){b.ox=tx;b.oy=ty}else{b.ox+=(tx-b.ox)*kL;b.oy+=(ty-b.oy)*kL}
+      o.lx=o.X+b.ox-CW/2;o.ly=o.Y+b.oy-LH/2;o.w=CW;
+      const dl2=Math.hypot(b.ox,b.oy)||1;ctx.strokeStyle="rgba(255,255,255,.7)";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(o.X+b.ox/dl2*L*.22,o.Y+b.oy/dl2*L*.22);ctx.lineTo(o.X+b.ox,o.Y+b.oy);ctx.stroke()});
+    }else{
+    labs.forEach(o=>{const w=CW;o.w=w;const mid=labs.reduce((a,q)=>a+q.X,0)/labs.length,pr=labs.length<2||o.X>=mid,gp2=L*.5+5;o.right=pr?o.X+gp2+w<W2-4:!(o.X-gp2-w>4);o.lx=o.right?o.X+gp2:o.X-gp2-w;o.ly=Math.max(4,Math.min(H2-LH-4,o.Y-LH/2))});
     labs.sort((a,b)=>a.ly-b.ly);for(let i=1;i<labs.length;i++)for(let j=0;j<i;j++){const a=labs[j],c=labs[i];if(c.lx<a.lx+a.w+2&&c.lx+c.w+2>a.lx&&c.ly<a.ly+LH+1&&c.ly+LH+1>a.ly)c.ly=a.ly+LH+2}
+    }
     labs.forEach(o=>{const b=o.b,r=o.p.f.r,x0=o.lx,y0=o.ly,fin=!!o.p.f.f;ctx.globalAlpha=o.p.age>20?.6:1;rr(x0,y0,o.w,LH,8);ctx.fillStyle="rgba(6,24,58,.6)";ctx.fill();if(m.sel==b.id){ctx.lineWidth=1.2;ctx.strokeStyle="#ffd21f";ctx.stroke()}
       ctx.beginPath();ctx.arc(x0+9,y0+LH/2,6.5,0,6.3);ctx.fillStyle=r==1?"#ffd21f":"rgba(255,255,255,.22)";ctx.fill();ctx.fillStyle=r==1?"#0a1730":"#fff";ctx.font=FNT(9.5,800);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(fin?"✓":r>0&&r<99?String(r):"–",x0+9,y0+LH/2+.5);
       const im=m.fl.get(b.code);if(im&&im.complete&&im.naturalWidth){try{ctx.save();rr(x0+18,y0+LH/2-5.5,16,11,2);ctx.clip();ctx.drawImage(im,x0+18,y0+LH/2-5.5,16,11);ctx.restore()}catch(e){}}else{ctx.font=FNT(7.5,800);ctx.fillStyle="#fff";ctx.fillText(b.code,x0+26,y0+LH/2+.5)}
