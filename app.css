@@ -3827,3 +3827,6 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .rtbp{padding:14px var(--rtbpad,12px) 0}
 .rtbp>:first-child,.rtbp>:first-child>:first-child{margin-top:0!important}
 .rtbp>:first-child>h3:first-child,.rtbp>h3:first-child{margin-top:0!important;padding-top:0!important}
+
+/* 12 Dec: manual update pill (shown while the live player / a sheet blocks the automatic reload) */
+#updp{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;background:#ffd21f;color:#0b1f44;border:0;border-radius:999px;padding:9px 16px;font:600 13.5px/1.2 inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
