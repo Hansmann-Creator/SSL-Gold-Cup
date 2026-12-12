@@ -545,6 +545,22 @@
 "n": "Roy Heiner",
 "d": 109
 }
+],
+"sf|A|1": [
+{
+"s": "itv/261212/ESP_BERMUDEZ-DE-CASTRO.mp4",
+"p": "itv/261212/ESP_BERMUDEZ-DE-CASTRO.webp",
+"c": "ESP",
+"n": "Roberto Bermudez",
+"d": 118
+},
+{
+"s": "itv/261212/GBR_ROGERS.mp4",
+"p": "itv/261212/GBR_ROGERS.webp",
+"c": "GBR",
+"n": "Nick Rogers",
+"d": 104
+}
 ]
 }
 }
