@@ -1,0 +1,19 @@
+name: tmp-geo3
+on: { push: { branches: [tmp-geo3] } }
+jobs:
+  g:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import json,urllib.request
+          get=lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=20))
+          app=get("https://player.georacing.com/datas/applications/app_46.json")
+          for e in app.get("events",[]):
+            if "2026" not in e.get("name",""): continue
+            print("EVENT",e["id"],repr(e["name"]))
+            try:
+              rs=get(f"https://player.georacing.com/datas/{e['id']}/races.json")
+              for x in rs[-12:]: print("   RACE",x["id"],repr(x.get("name")),x.get("start_time") or x.get("planned_start_date") or "", x.get("player_name"))
+            except Exception as ex: print("  err",ex)
+          P
