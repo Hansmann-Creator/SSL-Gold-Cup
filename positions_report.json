@@ -1275,10 +1275,7 @@
   "multi": []
  },
  "ESP": {
-  "removed": [
-   "Iago Lopez",
-   "Nicolás Rodríguez"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
