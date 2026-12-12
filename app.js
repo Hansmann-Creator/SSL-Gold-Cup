@@ -38,7 +38,7 @@ if(DEMO)(()=>{const DM={k:"r4|A|4",f:"r4_A_4",S0:Date.parse("2026-12-11T17:24:06
   const LS0lang=()=>{try{return JSON.parse(localStorage.getItem("gcmb_lang"))||navigator.language||"en"}catch(e){return "en"}};
   if(document.body)bn();else document.addEventListener("DOMContentLoaded",bn)})();
 /* 12 Dec: race page 'B' (live map pinned on top, tabs Leaderboard · Group · Numbers · Timeline below) – private preview until Hansi switches it on for everyone: '?rtb=1' turns it on for this device (stays on), '?rtb=0' off; always on in the demo */
-var RTB=(()=>{try{const q=new URLSearchParams(location.search);if(q.has("rtb"))localStorage.setItem("gcmb_rtb",q.get("rtb")=="0"?"0":"1");return !!DEMO||localStorage.getItem("gcmb_rtb")=="1"}catch(e){return !!DEMO}})();
+var RTB=(()=>{try{const q=new URLSearchParams(location.search);if(q.has("rtb"))localStorage.setItem("gcmb_rtb",q.get("rtb")=="0"?"0":"1");/* on for everyone since 12 Dec 12:19 (Hansi); ?rtb=0 switches it off on a device */return !!DEMO||localStorage.getItem("gcmb_rtb")!="0"}catch(e){return true}})();
 const $=s=>document.querySelector(s);
 /* no pinch / double-tap zoom of the app UI (iOS ignores user-scalable=no); the tracking map keeps its own pinch zoom */
 ["gesturestart","gesturechange"].forEach(t=>document.addEventListener(t,e=>{if(!(e.target.closest&&e.target.closest(".leaflet-container")))e.preventDefault()},{passive:false}));
