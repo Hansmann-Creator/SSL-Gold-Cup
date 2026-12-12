@@ -3774,3 +3774,17 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 #rlb .lbn2{font-size:11px;margin:0 4px 8px}
 #rlb .lbv em{direction:ltr;unicode-bidi:isolate}
 #pg{overflow-anchor:none}
+/* 11 Dec (Hansi): more air between the flags in every race row */
+.races li .fls:not(.lvg):not(.fvB){gap:6px}
+/* 11 Dec (Hansi, mock 'Mix D'): semi-final / final day card = stage */
+.dcard.stage{background:radial-gradient(120% 60% at 50% 0%,rgba(255,210,31,.26),rgba(14,30,70,0) 60%),linear-gradient(180deg,#14275a,#0d1d46)!important;border:1.5px solid rgba(255,210,31,.6)!important;color:#fff}
+.dcard.stage .stb{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:11px 14px;border-radius:12px;background:linear-gradient(100deg,#ffd21f,#f5a400 60%,#ffd21f);color:#13224a;box-shadow:0 6px 24px rgba(255,190,0,.35)}
+.dcard.stage .stb svg{width:28px;height:28px;flex:none}
+.dcard.stage .stb b{font-size:18px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;line-height:1.15}
+.dcard.stage .races li.rc{background:rgba(255,255,255,.06)!important;border-color:rgba(255,210,31,.35)!important}
+.dcard.stage .races li .fls:not(.lvg):not(.fvB){gap:7px}
+.dcard.stage .races li .fls:not(.lvg):not(.fvB) .flg{width:30px!important;height:22px!important;border-radius:4px}
+.dcard.stage small,.dcard.stage .tzn{color:#cfd9f0}
+.races li .fls .flq{display:inline-grid;place-items:center;width:22px;height:16px;border:1.5px dashed rgba(255,210,31,.6);border-radius:3px;color:#ffd21f;font-size:11px;font-weight:800;box-sizing:border-box}
+.dcard.stage .races li .fls .flq{width:30px;height:22px;border-radius:4px;font-size:13px}
+.dcard.stage .races li .gt b:empty{display:none}

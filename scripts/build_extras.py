@@ -23,7 +23,7 @@ for rid, ds in DAYS.items():
 for d, L in SOV.items():
     SCH += [dict(rid=e["rid"], d=d, t=e["t"], g=e["g"], n=e["n"], ap=e.get("ap")) for e in L]
 SCH += [e for e in [dict(rid="sf", d="2026-12-12", t="12:00", g="A", n=1), dict(rid="sf", d="2026-12-12", t="13:10", g="B", n=1),
-        dict(rid="pf", d="2026-12-13", t="12:00", g="A", n=1), dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)] if e["d"] not in SOV]  # 11 Dec: a sched.json day replaces these too
+        dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)] if e["d"] not in SOV]  # 11 Dec: a sched.json day replaces these too
 NAME = {r["id"]: r["name"] for r in R["rounds"]}
 PH = re.compile(r"^(R1|R2|EF|QF|SF)([A-D])(\d)$")
 
