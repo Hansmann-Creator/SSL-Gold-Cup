@@ -20,12 +20,26 @@ def _rn(s):
     return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
+def fin_fix(key, st):
+    """12 Dec: the Semi-finals AND the Grand Final sit in ONE Georacing event ('Semifinals & Final', every race named 'Race 1 - Group A/B').
+    A race of that event on 13 Dec (Rio) or later is the Grand Final, never a semi-final."""
+    try:
+        if key and key.startswith("sf|") and st and (datetime.datetime.fromisoformat(st.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13":
+            return "f|A|1"
+    except Exception:
+        pass
+    return key
+
 
 def get(u):
     return json.load(urllib.request.urlopen(urllib.request.Request(u, headers=H), timeout=25))
 
 
-def race_key(evname, name):
+def race_key(evname, name, st=None):
+    return fin_fix(_race_key(evname, name), st)
+
+
+def _race_key(evname, name):
     rid = next((v for k, v in RM if k in evname), None)
     m = re.match(r"Race\s*(\d)\s*[-–·,]\s*Group\s*([A-D])", _rn(name), re.I)
     if m and rid: return f"{rid}|{m.group(2).upper()}|{m.group(1)}"
@@ -104,7 +118,7 @@ def main():
         for e in get("https://player.georacing.com/datas/applications/app_46.json").get("events", []):
             if "2026" not in e.get("name", "") or "Qualif" in e.get("name", ""): continue
             for x in get(f"https://player.georacing.com/datas/{e['id']}/races.json"):
-                k = race_key(e["name"], x.get("name"))
+                k = race_key(e["name"], x.get("name"), x.get("start_time"))
                 if not k: continue
                 stt = x.get("start_time") or ""
                 if mode != "all" and (not stt or (P(stt) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") != today): continue

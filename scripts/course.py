@@ -184,7 +184,7 @@ def main():
     for e in get(f"{GEOD}applications/app_46.json").get("events", []):
         if "2026" not in e.get("name", "") or "Qualif" in e.get("name", ""): continue
         for x in get(f"{GEOD}{e['id']}/races.json"):
-            k = race_key(e["name"], x.get("name"))
+            k = race_key(e["name"], x.get("name"), x.get("start_time"))
             if not k or (want and k != want): continue
             stt = x.get("start_time") or ""
             if mode == "today" and (not stt or (P(stt) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") != today): continue

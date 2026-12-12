@@ -108,7 +108,13 @@ def build_tracking():
                 url = f"https://player.georacing.com/{x.get('player_name') or ''}?event={e['id']}&race={x['id']}&application_id=46"
                 mirror_race(e["id"], x["id"])
                 m = re.match(r"Race\s*(\d)\s*[-–·,]\s*Group\s*([A-D])", _rn(nm), re.I)
-                if m and rid:
+                # 12 Dec: the Grand Final sits in the 'Semifinals & Final' event and may be named 'Race 1 - Group A' too – a race of that event on 13 Dec (Rio) or later is the final
+                st0 = x.get("start_time") or ""
+                try: fin = rid == "sf" and st0 and (datetime.datetime.fromisoformat(st0.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13"
+                except Exception: fin = False
+                if fin:
+                    out.setdefault("f", {}).setdefault("A", {})["1"] = url
+                elif m and rid:
                     out.setdefault(rid, {}).setdefault(m.group(2).upper(), {})[m.group(1)] = url
                 elif re.search(r"petit", nm, re.I):
                     out.setdefault("pf", {}).setdefault("A", {})["1"] = url

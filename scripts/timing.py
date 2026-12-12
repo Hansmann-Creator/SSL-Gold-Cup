@@ -12,6 +12,16 @@ def _rn(s):
     m = re.match(r"\s*Group\s*([A-D])\s*[-–·,]?\s*Race\s*(\d)", s, re.I)
     return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
+
+def fin_fix(key, st):
+    """12 Dec: the Semi-finals AND the Grand Final sit in ONE Georacing event ('Semifinals & Final', every race named 'Race 1 - Group A/B').
+    A race of that event on 13 Dec (Rio) or later is the Grand Final, never a semi-final."""
+    try:
+        if key and key.startswith("sf|") and st and (datetime.datetime.fromisoformat(st.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13":
+            return "f|A|1"
+    except Exception:
+        pass
+    return key
 Z = lambda d: d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if d else None
 out, rows = {}, []
 try: OLD = json.load(open(os.path.join(os.path.dirname(__file__), "..", "timing.json"))).get("races") or {}
@@ -28,6 +38,7 @@ try:
             elif re.fullmatch(r"\s*(grand\s*)?final\s*", nm, re.I): key = "f|A|1"
             elif rid == "sf" and (m2 := re.search(r"\b([AB])\b", nm)): key = f"sf|{m2.group(1)}|1"
             else: continue
+            key = fin_fix(key, x.get("start_time"))
             a = get(f"https://player.georacing.com/datas/{e['id']}/{x['id']}/all.json")
             r = a.get("race") or {}
             sp = {s.get("role"): [P(t["time"]) for t in s.get("splittimes") or [] if t.get("time")] for s in a.get("splittimes") or [] if s.get("role") in ("start", "finish")}

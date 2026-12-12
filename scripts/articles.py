@@ -43,8 +43,15 @@ GR = re.compile(r"group\s+([a-d])\s*,?\s*race\s+(\d)", re.I)
 FR = re.compile(r"(?:^|\W)(final|petit final|semi[- ]?final\s*\d?)\s*,?\s*race\s+(\d)", re.I)
 
 def key_of(head, rnd):
-    m = GR.search(head or "")
-    if m and rnd: return f"{rnd}|{m.group(1).upper()}|{m.group(2)}"
+    h = head or ""
+    # 12 Dec: semi-finals and the Grand Final have one race per group – accept 'Grand Final …', 'Semi-final A/1 …', 'SF B …' too
+    if re.search(r"grand\s*final", h, re.I) and not re.search(r"semi", h, re.I): return "f|A|1"
+    m = GR.search(h)
+    if m and rnd: return f"{'f' if rnd == 'f' else rnd}|{'A' if rnd == 'f' else m.group(1).upper()}|{m.group(2)}"
+    if rnd == "sf":
+        m = re.search(r"(?:semi[- ]?finals?|\bsf)\s*(?:group\s*)?([ab12])\b", h, re.I)
+        if m: return "sf|" + {"1": "A", "2": "B"}.get(m.group(1), m.group(1).upper()) + "|1"
+    if rnd == "f" and re.search(r"\bfinal\b", h, re.I) and not re.search(r"semi|petit", h, re.I): return "f|A|1"
     return None
 
 def body_of(page):
