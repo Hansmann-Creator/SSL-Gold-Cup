@@ -20,12 +20,24 @@ def _rn(s):
     return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 
+D13 = {}
+def prime13(races):
+    """12 Dec 13:12 (Hansi): 13 Dec has a Petit Final AND the Grand Final, both possibly in the 'Semifinals & Final' event and named like semi-finals.
+    Races on 13 Dec (Rio) or later whose name says neither 'petit' nor 'final': the earlier start = Petit Final, the later = Grand Final
+    (schedule order PF -> F); a single such race = Grand Final. Keyed by start_time, read by fin_fix."""
+    try:
+        L = sorted([x.get("start_time") for x in races if x.get("start_time") and not re.search(r"petit|final", x.get("name") or "", re.I)
+                    and (datetime.datetime.fromisoformat(x["start_time"].replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13"])
+        for i, s in enumerate(L): D13[s] = "pf|A|1" if (len(L) >= 2 and i == 0) else "f|A|1"
+    except Exception:
+        pass
+
 def fin_fix(key, st):
     """12 Dec: the Semi-finals AND the Grand Final sit in ONE Georacing event ('Semifinals & Final', every race named 'Race 1 - Group A/B').
     A race of that event on 13 Dec (Rio) or later is the Grand Final, never a semi-final."""
     try:
         if key and key.startswith("sf|") and st and (datetime.datetime.fromisoformat(st.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13":
-            return "f|A|1"
+            return D13.get(st, "f|A|1")
     except Exception:
         pass
     return key
@@ -117,7 +129,8 @@ def main():
     else:
         for e in get("https://player.georacing.com/datas/applications/app_46.json").get("events", []):
             if "2026" not in e.get("name", "") or "Qualif" in e.get("name", ""): continue
-            for x in get(f"https://player.georacing.com/datas/{e['id']}/races.json"):
+            RL = get(f"https://player.georacing.com/datas/{e['id']}/races.json"); prime13(RL)
+            for x in RL:
                 k = race_key(e["name"], x.get("name"), x.get("start_time"))
                 if not k: continue
                 stt = x.get("start_time") or ""

@@ -23,7 +23,7 @@ for rid, ds in DAYS.items():
 for d, L in SOV.items():
     SCH += [dict(rid=e["rid"], d=d, t=e["t"], g=e["g"], n=e["n"], ap=e.get("ap")) for e in L]
 SCH += [e for e in [dict(rid="sf", d="2026-12-12", t="12:00", g="A", n=1), dict(rid="sf", d="2026-12-12", t="13:10", g="B", n=1),
-        dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)] if e["d"] not in SOV]  # 11 Dec: a sched.json day replaces these too
+        dict(rid="pf", d="2026-12-13", t="12:00", g="A", n=1), dict(rid="f", d="2026-12-13", t="13:10", g="A", n=1)] if e["d"] not in SOV]  # 11 Dec: a sched.json day replaces these too
 NAME = {r["id"]: r["name"] for r in R["rounds"]}
 PH = re.compile(r"^(R1|R2|EF|QF|SF)([A-D])(\d)$")
 
@@ -103,7 +103,9 @@ def build_tracking():
             if "2026" not in e.get("name", "") or "Qualif" in e.get("name", ""):
                 continue
             rid = next((v for k, v in RM if k in e["name"]), None)
-            for x in get(f"https://player.georacing.com/datas/{e['id']}/races.json"):
+            RL = get(f"https://player.georacing.com/datas/{e['id']}/races.json")
+            L13 = sorted(y.get("start_time") for y in RL if y.get("start_time") and not re.search(r"petit|final", y.get("name") or "", re.I) and y["start_time"] >= "2026-12-13T03:00")  # 12 Dec 13:12: earlier one on 13 Dec = Petit Final
+            for x in RL:
                 nm = x.get("name") or ""
                 url = f"https://player.georacing.com/{x.get('player_name') or ''}?event={e['id']}&race={x['id']}&application_id=46"
                 mirror_race(e["id"], x["id"])
@@ -112,8 +114,10 @@ def build_tracking():
                 st0 = x.get("start_time") or ""
                 try: fin = rid == "sf" and st0 and (datetime.datetime.fromisoformat(st0.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13"
                 except Exception: fin = False
-                if fin:
-                    out.setdefault("f", {}).setdefault("A", {})["1"] = url
+                if re.search(r"petit", nm, re.I):
+                    out.setdefault("pf", {}).setdefault("A", {})["1"] = url
+                elif fin:
+                    out.setdefault("pf" if (len(L13) >= 2 and st0 == L13[0]) else "f", {}).setdefault("A", {})["1"] = url
                 elif m and rid:
                     out.setdefault(rid, {}).setdefault(m.group(2).upper(), {})[m.group(1)] = url
                 elif re.search(r"petit", nm, re.I):

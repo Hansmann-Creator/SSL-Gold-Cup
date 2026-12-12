@@ -15,7 +15,7 @@ OUT = os.path.join(ROOT, "crs")
 GEOD = "https://player.georacing.com/datas/"
 H = {"User-Agent": "Mozilla/5.0 Chrome/131", "Referer": "https://player.georacing.com/"}
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ticker import race_key  # same race naming as the ticker
+from ticker import race_key, prime13  # same race naming as the ticker
 
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
 GF = [("lg", "f64", 8, 1e6), ("lt", "f64", 8, 1e6), ("al", "f32", 4, 1e6), ("s", "f32", 4, 1e6), ("h", "u16", 2, 65535),
@@ -183,7 +183,8 @@ def main():
     changed = []
     for e in get(f"{GEOD}applications/app_46.json").get("events", []):
         if "2026" not in e.get("name", "") or "Qualif" in e.get("name", ""): continue
-        for x in get(f"{GEOD}{e['id']}/races.json"):
+        RL = get(f"{GEOD}{e['id']}/races.json"); prime13(RL)
+        for x in RL:
             k = race_key(e["name"], x.get("name"), x.get("start_time"))
             if not k or (want and k != want): continue
             stt = x.get("start_time") or ""
