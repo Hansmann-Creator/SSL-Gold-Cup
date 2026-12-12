@@ -52,8 +52,10 @@ jobs:
           h(){ [ -f "$1" ] && sha256sum "$1" | cut -c1-10 || echo ""; }
           echo "{\"r\":\"$(h reports.json)\",\"n\":\"$(h news.json)\",\"i\":\"$(h itv.json)\",\"s\":\"$(h sotd.json)\",\"a\":\"$(h art.json)\",\"q\":\"$(h artsum.json)\"}" > stamp.json && cat stamp.json
           # versioned asset URLs, so an update is never served from a stale CDN/browser cache
-          sed -i "s#src=\"app.js\"#src=\"app.js?v=$V\"#; s#href=\"app.css\"#href=\"app.css?v=$V\"#; s#<meta name=\"app-ver\" content=\"\">#<meta name=\"app-ver\" content=\"$V\">#" index.html
-          grep -c "app.js?v=$V" index.html
+          # 12 Dec: each asset carries its OWN content hash – a CSS-only change or a nightly roster update no longer makes every phone download the 2 MB app.js again (the service worker keeps hashed URLs for good)
+          HJ=$(sha256sum app.js | cut -c1-12); HC=$(sha256sum app.css | cut -c1-12)
+          sed -i "s#src=\"app.js\"#src=\"app.js?v=$HJ\"#; s#href=\"app.css\"#href=\"app.css?v=$HC\"#; s#<meta name=\"app-ver\" content=\"\">#<meta name=\"app-ver\" content=\"$V\">#" index.html
+          grep -c "app.js?v=$HJ" index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with: { path: "." }
