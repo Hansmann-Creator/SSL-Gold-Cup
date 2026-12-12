@@ -3858,12 +3858,25 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
        Laylines = the course on which a boat just fetches the mark: wind ± the fleet's own sailing angle (median of the last 3 min on this leg, else 43° / 150°). */
     try{const o=ti>=0?m.objs[ti]:null,MP=o?objPts(o):[],T=ctr(MP),RC=BL.filter(b=>b.cur&&!b.cur.f.f);if(T&&RC.length){
       const hv=d=>{const r=d*Math.PI/180;return rt(Math.sin(r),Math.cos(r))},ld=RC.slice().sort((a,b)=>(a.cur.f.r||99)-(b.cur.f.r||99))[0];
-      let dx=T[0]-ld.rx,dy=T[1]-ld.ry;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;let ax=[dx,dy],mode=0;
-      if(m.wind!=null){const u=hv(m.wind),c=dx*u[0]+dy*u[1];if(c>.5){ax=u;mode=1}else if(c<-.5){ax=[-u[0],-u[1]];mode=2}}
+      let dx=T[0]-ld.rx,dy=T[1]-ld.ry;const dl=Math.hypot(dx,dy)||1;dx/=dl;dy/=dl;let ax=[dx,dy],mode=0,wnd=m.wind;
+      /* kind of leg from the course itself (last mark -> next mark), not from where the leader happens to be: a boat that overstood the mark has it abeam, the leg is still a beat */
+      let lx=dx,ly=dy;{const P=ti>0?ctr(objPts(m.objs[ti-1])):null;if(P){const q=Math.hypot(T[0]-P[0],T[1]-P[1]);if(q>30){lx=(T[0]-P[0])/q;ly=(T[1]-P[1])/q}}}
+      if(m.wind!=null){const u=hv(m.wind),c=lx*u[0]+ly*u[1];if(c>.5)mode=1;else if(c<-.5)mode=2}
+      if(mode){if(!m.twa||now-m.twa.t>5e3||m.twa.mode!=mode||m.twa.leg!=cl){
+          /* the fleet's own courses over ground on this leg, last 3 min, per tack (signed angle to the reported wind; + = port tack upwind).
+             Both tacks seen: the wind axis is their bisector (corrects a stale operator wind, the laylines stay symmetric to what the boats really sail) and the sailing angle is half the difference. */
+          const Pp=[],Ps=[];RC.forEach(b=>{const a=b.fx;for(let i=a.length-1;i>=0&&a[i].t>t-18e4;i--){const f=a[i];if(f.s<1.5||f.cl!=ld.cur.f.cl)continue;const rel=((f.h-m.wind+540)%360)-180,ab=Math.abs(rel);if(mode==1?(ab>22&&ab<75):(ab>110&&ab<176))(rel>0?Pp:Ps).push(ab)}});
+          const med=A=>{A.sort((p,q)=>p-q);return A[A.length>>1]},cla=v2=>mode==1?Math.max(30,Math.min(55,v2)):Math.max(125,Math.min(168,v2));let a2=mode==1?43:150,sh=0;
+          const sh0=m.wsh||0;sh=sh0;
+          if(Pp.length>=10&&Ps.length>=10){const p=med(Pp),q=med(Ps);a2=cla((p+q)/2);sh=sh0+(Math.max(-20,Math.min(20,(p-q)/2))-sh0)*(m.wsh==null?1:.3)}
+          /* one tack only: angle and wind shift cannot be told apart - keep the last known shift, take the angle relative to it */
+          else if(Pp.length>=12)a2=cla(med(Pp)-sh0);else if(Ps.length>=12)a2=cla(med(Ps)+sh0);
+          m.wsh=sh;m.twa={t:now,mode,leg:cl,a:a2,sh}}
+        wnd=m.wind+m.twa.sh;const u=hv(wnd);ax=mode==1?u:[-u[0],-u[1]]}
       const pp=[-ax[1],ax[0]];
-      if(mode){if(!m.twa||now-m.twa.t>5e3||m.twa.mode!=mode||m.twa.leg!=cl){const A=[];RC.forEach(b=>{const a=b.fx;for(let i=a.length-1;i>=0&&a[i].t>t-18e4;i--){const f=a[i];if(f.s<1.5||f.cl!=ld.cur.f.cl)continue;const rel=Math.abs(((f.h-m.wind+540)%360)-180);if(mode==1?rel<80:rel>100)A.push(rel)}});A.sort((p,q)=>p-q);const md=A.length>=12?A[A.length>>1]:(mode==1?43:150);m.twa={t:now,mode,leg:cl,a:mode==1?Math.max(35,Math.min(55,md)):Math.max(125,Math.min(168,md))}}
+      if(mode){
         const len=Math.min(1600,dl*1.25+120);ctx.save();ctx.setLineDash([7,6]);ctx.lineWidth=1.4;ctx.strokeStyle="rgba(255,226,120,.55)";
-        for(const sg of[1,-1]){const h=hv(m.wind+sg*m.twa.a),d=[-h[0],-h[1]],sd=Math.sign(d[0]*pp[0]+d[1]*pp[1])||1;let P0=T;if(MP.length>1)P0=MP.slice().sort((p,q)=>sd*((q[0]-T[0])*pp[0]+(q[1]-T[1])*pp[1])-sd*((p[0]-T[0])*pp[0]+(p[1]-T[1])*pp[1]))[0];
+        for(const sg of[1,-1]){const h=hv(wnd+sg*m.twa.a),d=[-h[0],-h[1]],sd=Math.sign(d[0]*pp[0]+d[1]*pp[1])||1;let P0=T;if(MP.length>1)P0=MP.slice().sort((p,q)=>sd*((q[0]-T[0])*pp[0]+(q[1]-T[1])*pp[1])-sd*((p[0]-T[0])*pp[0]+(p[1]-T[1])*pp[1]))[0];
           ctx.beginPath();ctx.moveTo(sx(P0),sy(P0));ctx.lineTo(sx([P0[0]+d[0]*len,P0[1]+d[1]*len]),sy([P0[0]+d[0]*len,P0[1]+d[1]*len]));ctx.stroke()}
         ctx.restore()}
       const same=RC.filter(b=>b.cur.f.cl==ld.cur.f.cl),pr=b=>b.rx*ax[0]+b.ry*ax[1],S=same.slice().sort((a,b)=>pr(b)-pr(a)),p0=S.length?pr(S[0]):0,R=4000,used=[];
@@ -3881,7 +3894,7 @@ function lmNew(el,x,ev,rc,all,k){const W=LMT[lang]||LMT.en,TW=TKR[lang]||TKR.en,
       ctx.save();ctx.translate(X,Y);ctx.rotate(hd);ctx.globalAlpha=stale?.5:1;
       if(sp>1){const wl=Math.min(L*1.6,L*.35+sp*L*.16);for(const sd of[-1,1]){const gr=ctx.createLinearGradient(0,L/2,sd*wd*.9,L/2+wl);gr.addColorStop(0,"rgba(255,255,255,.5)");gr.addColorStop(1,"rgba(255,255,255,0)");ctx.strokeStyle=gr;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(sd*wd*.3,L/2);ctx.lineTo(sd*wd*.9,L/2+wl);ctx.stroke()}}
       if(m.sel==b.id){ctx.beginPath();ctx.arc(0,0,L*.78,0,6.3);ctx.strokeStyle="rgba(255,210,31,.9)";ctx.lineWidth=2;ctx.stroke()}
-      ctx.shadowColor="rgba(0,10,40,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;hull(L,wd);ctx.fillStyle=b.col;ctx.fill();ctx.shadowColor="transparent";/* national flag on the stern, like the real SSL47s */if(RTB){const im=m.fl.get(b.code);if(im&&im.complete&&im.naturalWidth){try{const fw=wd*.74,fh=fw*2/3;ctx.drawImage(im,-fw/2,L*.45-fh,fw,fh)}catch(e){}}}hull(L,wd);ctx.lineWidth=1.6;ctx.strokeStyle=/^#f{3,6}$/i.test(b.col)?"#1a4486":"#fff";ctx.stroke();
+      ctx.shadowColor="rgba(0,10,40,.55)";ctx.shadowBlur=6;ctx.shadowOffsetY=2;hull(L,wd);ctx.fillStyle=b.col;ctx.fill();ctx.shadowColor="transparent";hull(L,wd);ctx.lineWidth=1.6;ctx.strokeStyle=/^#f{3,6}$/i.test(b.col)?"#1a4486":"#fff";ctx.stroke();
       /* sails: main and jib fall off to leeward */
       if(m.wind!=null&&m.rot!=null){let rel=(((m.wind-b.rh)%360)+540)%360-180;const side=rel>=0?-1:1,open=Math.min(1,Math.max(.12,Math.abs(rel)/150)),ang=side*open*1.15;
         ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=Math.max(1.6,L*.055);ctx.lineCap="round";const mx=0,my=-L*.12,bl=L*.42;ctx.beginPath();ctx.moveTo(mx,my);ctx.quadraticCurveTo(mx+Math.sin(ang)*bl*.55+side*L*.06,my+Math.cos(ang)*bl*.5,mx+Math.sin(ang)*bl,my+Math.cos(ang)*bl);ctx.stroke();
