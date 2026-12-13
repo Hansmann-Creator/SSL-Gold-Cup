@@ -56,15 +56,7 @@
   "multi": []
  },
  "ANT": {
-  "removed": [
-   "Patrick Greensmith",
-   "Ahsley Rhodes",
-   "Tiger Tyson",
-   "Shaun Malone",
-   "Finch Jarese",
-   "Emily Gaillard",
-   "Daniel Daniel Smith"
-  ],
+  "removed": [],
   "added": [],
   "conf": [
    {
@@ -365,7 +357,12 @@
   "multi": []
  },
  "CUB": {
-  "removed": [],
+  "removed": [
+   "Zoe Barritos Fleitas",
+   "Pedro Jose Vega Corrales",
+   "Abby Telles Perez",
+   "Alejandro de la Guardia"
+  ],
   "added": [],
   "conf": [],
   "multi": []
@@ -808,7 +805,18 @@
  },
  "PER": {
   "removed": [],
-  "added": [],
+  "added": [
+   [
+    "Javier Alegre Arbulu",
+    [
+     "rio"
+    ],
+    9,
+    [
+     "Tactician"
+    ]
+   ]
+  ],
   "conf": [
    {
     "name": "Adriana Barrón",
@@ -1084,20 +1092,6 @@
   "removed": [],
   "added": [],
   "conf": [
-   {
-    "name": "Cecilia Carranza Saroli",
-    "rio": 3,
-    "rioPos": "Pit",
-    "chart": [],
-    "site": [
-     "Mid-Bow"
-    ],
-    "xls": [],
-    "show": [
-     "Pit",
-     "Mid-Bow"
-    ]
-   },
    {
     "name": "Mariano Caputo",
     "rio": 1,
