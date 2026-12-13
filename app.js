@@ -1995,7 +1995,7 @@ const SDA={en:"after the race",de:"nach dem Rennen",fr:"après la course",es:"tr
 function sdvDays(){const td=today();return((SOTD&&SOTD.days)||[]).filter(x=>x&&x.it&&x.it.length&&x.d<=td).sort((a,b)=>a.d<b.d?1:-1)}
 function sdvCal(d,on){let w="",n="",m="";try{const D1=new Date(d+"T12:00:00-03:00");w=D1.toLocaleDateString(LOC(),{weekday:"short",timeZone:"America/Sao_Paulo"});n=D1.toLocaleDateString(LOC(),{day:"numeric",timeZone:"America/Sao_Paulo"});m=D1.toLocaleDateString(LOC(),{month:"short",timeZone:"America/Sao_Paulo"})}catch(e){}
   return `<div class="svcal${on?" on":""}" aria-label="${esc(on?T("today"):wday(d))}" role="listitem"><small>${esc(on?T("today"):w)}</small><b>${esc(n.replace(/\D+$/,""))}</b><small>${esc(m)}</small></div>`}
-function sdvPend(x){const gs=timOf(x).s?Date.parse(timOf(x).s):0,e=!gs?(estOf(x)||startRef(x)):0,tt=gs?rioHM(gs).replace(/^0(\d)/,"$1"):e&&e>at(x)+WSG?"~"+rioHM(e).replace(/^0(\d)/,"$1"):x.ap?"~"+x.t:x.t;return `<div class="sot svp" role="listitem"><span class="sotr"><span class="sota"><b>${esc(tt)}</b></span></span><b class="sotn">${esc(T("group"))} ${esc(x.g)}</b><small>${esc(SDA[lang]||SDA.en)}</small></div>`}
+function sdvPend(x){const gs=timOf(x).s?Date.parse(timOf(x).s):0,e=!gs?(estOf(x)||startRef(x)):0,tt=gs?rioHM(gs).replace(/^0(\d)/,"$1"):e&&e>at(x)+WSG?"~"+rioHM(e).replace(/^0(\d)/,"$1"):x.ap?"~"+x.t:x.t;return `<div class="sot svp" role="listitem"><span class="sotr"><span class="sota"><b>${esc(tt)}</b></span></span><b class="sotn">${x.rid=="pf"||x.rid=="f"?esc(RNm(rnd(x.rid))):`${esc(T("group"))} ${esc(x.g)}`}</b><small>${esc(SDA[lang]||SDA.en)}</small></div>`}
 function sotdHomeV(){const td=today(),sn=LS.get("sotdK",[]),D0=sdvDays(),tdE=D0.find(x=>x.d==td),OLD=D0.filter(x=>x.d<td),races=SCH.filter(x=>x.d==td).sort((a,b)=>at(a)-at(b));
   const A=tdE?sotdItems(tdE):[],OI=OLD.map(x=>({d:x.d,L:sotdItems(x)})).filter(x=>x.L.length),P=OI.flatMap(x=>x.L),done=new Set(A.map(o=>o.k)),pend=races.filter(x=>!raceDone(x)&&!done.has(raceKey(x)));
   SDVL=[...A,...P];if(!A.length&&!P.length)return"";
@@ -2169,8 +2169,8 @@ const T4=["12:00","13:10","14:30","16:00"],T32=[["12:00","13:20","14:40","16:00"
 const SDAYS={r32:["2026-11-19","2026-11-20","2026-11-21","2026-11-22"],r16:["2026-11-26","2026-11-27","2026-11-28","2026-11-29"],r8:["2026-12-02","2026-12-03","2026-12-04","2026-12-05"],r4:["2026-12-07","2026-12-08","2026-12-09","2026-12-10"]};
 const SCH=[];
 for(const rid in SDAYS)SDAYS[rid].forEach((d,i)=>{if(SOV.days&&SOV.days[d])return;ROT[i].forEach((g,j)=>SCH.push({rid,d,t:(rid=="r32"?T32[i]:T4)[j],g,n:i+1}))});
-for(const d in (SOV.days||{}))SOV.days[d].forEach(e=>SCH.push({rid:e.rid,d,t:e.t,g:e.g,n:e.n,ap:!!e.ap}));
-[{rid:"sf",d:"2026-12-12",t:"12:00",g:"A",n:1},{rid:"sf",d:"2026-12-12",t:"13:10",g:"B",n:1},{rid:"pf",d:"2026-12-13",t:"12:00",g:"A",n:1},{rid:"f",d:"2026-12-13",t:"13:10",g:"A",n:1}].forEach(e=>{if(!(SOV.days&&SOV.days[e.d]))SCH.push(e)});/* 11 Dec: a sched.json day replaces these too (SF notice 12 Dec) */
+for(const d in (SOV.days||{}))SOV.days[d].forEach(e=>SCH.push({rid:e.rid,d,t:e.t,g:e.g,n:e.n,ap:!!e.ap,nb:!!e.nb}));/* nb:1 = the official time is a hard floor ("not before HH:MM", 13 Dec final) – start gun ≥ warning + 5 min */
+[{rid:"sf",d:"2026-12-12",t:"12:00",g:"A",n:1},{rid:"sf",d:"2026-12-12",t:"13:10",g:"B",n:1},{rid:"pf",d:"2026-12-13",t:"12:30",g:"A",n:1},{rid:"f",d:"2026-12-13",t:"13:45",g:"A",n:1,ap:true,nb:true}].forEach(e=>{if(!(SOV.days&&SOV.days[e.d]))SCH.push(e)});/* 11 Dec: a sched.json day replaces these too (SF notice 12 Dec) */
 const ATC=new Map(),at=x=>{const k=x.d+"T"+x.t;let v=ATC.get(k);if(v===undefined){v=Date.parse(`${k}:00-03:00`);ATC.set(k,v)}return v};
 const nowMs=()=>Date.now();
 const myTZ=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){return""}})();
@@ -2331,7 +2331,7 @@ function todayCard(){let h="";const td=today(),tl=SCH.filter(x=>x.d==td),W=DSW[l
   const cl=d=>Math.abs(days(td,d))<=1?relDay(d,td):sh(d);
   if(dl.length>1){h+=`<div class="dcf" role="tablist">${dl.map(([d,k])=>`<button type="button" role="tab" aria-selected="${d==sd}" class="${d==sd?"on":""}${d==def?" now":""}" data-dsel="${d}"><b>${esc(cl(d))}</b></button>`).join("")}</div>`;setTimeout(dInit,0)}
   /* 11 Dec (Hansi, mock 'Mix D'): semi-final and final days = stage card – dark navy with a gold spotlight, gold band with trophy + round name instead of the white heading, no Golden Day band */
-  const STG=d=>{const L=SCH.filter(x=>x.d==d);return L.length>0&&L.every(x=>x.rid=="sf"||x.rid=="f")};
+  const STG=d=>{const L=SCH.filter(x=>x.d==d);return L.length>0&&L.every(x=>x.rid=="sf"||x.rid=="pf"||x.rid=="f")};
   const card=d=>{const m=meta(d),k=role(d),gd=m.L.length>0&&m.L.every(isX2),GB=gd?gdBox():"";
     if(STG(d))return `<div class="stb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 3h10v2h3v3a4 4 0 0 1-4 4h-.3A5 5 0 0 1 13 14.9V17h3v2H8v-2h3v-2.1A5 5 0 0 1 8.3 12H8a4 4 0 0 1-4-4V5h3V3zm-1 4v1a2 2 0 0 0 2 2V7H6zm12 0h-2v3a2 2 0 0 0 2-2V7zM6 20h12v2H6z"/></svg><b>${esc(RNm(m.L.some(x=>x.rid=="f")&&rnd("f")||m.r))}</b></div>${raceList(m.L)}${tzNote()}${k=="t"||(k=="n"&&!cur&&d==nx)?LINKS():""}`;
     if(k=="t"){const [dn,dt]=raceDay(m.r);return `<h3><span>${T("todayRaces")} · ${esc(RNm(m.r))}</span><small>${esc(wday(d))} · ${T("raceDay")(dn,dt)}${dn==dt&&dt>1&&!gd?` · <b class="cd">${T("finalDay")}</b>`:""}</small></h3>${GB}${raceList(m.L)}${tzNote()}${LINKS()}`}
@@ -5414,7 +5414,7 @@ function estDay(){const n=nowMs();if(ESTC&&ESTC.D===D&&ESTC.F===FLG&&ESTC.T===TI
   const TR=Object.fromEntries(Object.entries((TIM&&TIM.races)||{}).map(([k,v])=>[k,tmClean(v)])),day=today(),E={},SURE={},OP={};let end=0,endB=0,pdone=0;
   for(const x of SCH.filter(y=>y.d==day&&!dayOver(y.d)).sort((a,b)=>at(a)-at(b))){const k=raceKey(x),t=at(x),o=RST[k]||{},g=TR[k]||{},gs=g.s?Date.parse(g.s):0,gf=g.f?Date.parse(g.f):0,gpa=g.pa?Date.parse(g.pa):0,gp0=g.plan?Date.parse(g.plan):0,gp=gp0&&!(x.ap&&end&&gpa&&gpa<end-5*60e3)?gp0:0;
     if(gf||raceDone(x)||o.s=="done"){end=gf||(o.doneAt&&n-o.doneAt<3*36e5?o.doneAt:0)||(gs?gs+RDUR:0);endB=gf||(gs?gs+DMIN:0)||end;pdone=!!end;continue}
-    const f=flgOf(x),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;let st,sb;
+    const f=flgOf(x),nb=Math.max(f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0,x.nb?t+5*60e3:0);let st,sb;
     const plan=gp&&Math.abs(gp-t)<6*36e5?gp:(x.ap&&end?0:t);
     if(gs){st=gs;end=Math.max(st+RDUR,n+3*60e3);endB=Math.max(st+DMIN,n+60e3)}
     /* the race office sets the next start in Georacing once the prior race is over (27 Nov: C2 set to 12:15, started 12:15:08):
@@ -5448,7 +5448,7 @@ const RST={};try{window.__rst=RST}catch(e){}
 function startRef(x,dp){const g=timOf(x),p0=g.plan?Date.parse(g.plan):0,p=p0&&!(x.ap&&x.d!=today()&&p0<at(x))?p0:0;/* 3 Dec D1: Georacing still had 11:00 for an 'after prior race' slot of another day – ignore it */let r=p&&Math.abs(p-at(x))<6*36e5?p:(estOf(x)||at(x));
   /* 4 Dec: D3's Georacing plan (14:20, set while C3 was still postponed) is stale once C3 finished at 14:24 – today's model estimate (estDay: uses the plan where it is still valid, else prior finish + changeover) is the start reference; Home said ~14:59 while the live card said ~14:20 */
   if(x.d==today()&&!g.s&&!dayOver(x.d)){const E=estDay()[raceKey(x)];if(E&&E>nowMs()+4*60e3&&(dayGo(x.d)||E>at(x)+WSG))r=E}
-  {const f=flgOf(x),n=nowMs(),nb=f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0;if(nb>r)r=nb}/* Hansi's manual 'not before' (flags.json) wins over an earlier Georacing plan */
+  {const f=flgOf(x),n=nowMs(),nb=Math.max(f&&f.pd&&f.nb&&(!f.until||n<Date.parse(f.until))?Date.parse(f.nb):0,x.nb&&!timOf(x).s?at(x)+5*60e3:0);if(nb>r)r=nb}/* Hansi's manual 'not before' (flags.json) wins over an earlier Georacing plan */
   /* 2 Dec: Georacing kept B1's old start (13:15) while A1 was postponed to 13:55 – a race never starts before the earlier race of the day that has not started yet */
   if((dp||0)<8){const pv=SCH.filter(y=>y.d==x.d&&at(y)<at(x)).sort((a,b)=>at(b)-at(a))[0];
     if(pv&&!raceDone(pv)&&!timOf(pv).f){const ps=timOf(pv).s?Date.parse(timOf(pv).s):startRef(pv,(dp||0)+1);const mg=ps+(((typeof TIM!="undefined"&&TIM&&TIM.dmin)||30)+((typeof TIM!="undefined"&&TIM&&TIM.gmin)||25))*60e3;if(r<mg)r=Math.max(estOf(x)||0,mg)}}
