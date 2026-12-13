@@ -3830,3 +3830,30 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 
 /* 12 Dec: manual update pill (shown while the live player / a sheet blocks the automatic reload) */
 #updp{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:2147483000;background:#ffd21f;color:#0b1f44;border:0;border-radius:999px;padding:9px 16px;font:600 13.5px/1.2 inherit;font-family:inherit;box-shadow:0 6px 20px rgba(0,0,0,.35);max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+
+/* 13 Dec (Hansi, variant B): final day – kicker, Petit Final as a slim prelude, Grand Final as the stage */
+.dcard.stage .fdk{display:flex;align-items:center;gap:7px;color:#f5c84a;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin:2px 2px 12px}
+.dcard.stage .fdk svg{width:15px;height:15px;flex:none}
+.races li.rc.fdp{background:transparent;border:1px dashed rgba(170,190,235,.38);padding:9px 34px 9px 12px;grid-template-columns:auto 1fr;grid-template-areas:"ti gt" "ti meta";gap:3px 12px}
+.races li.rc.fdp .ti{font-size:15px}.races li.rc.fdp .gt b{font-size:13.5px;font-weight:500;color:#c9d4ef}
+.races li.rc.fdp .flg{width:26px;height:17px}.races li.rc.fdp .s:empty{display:none}
+.races li.fdar{list-style:none;text-align:center;color:#6f80aa;font-size:16px;line-height:1;margin:6px 0;padding:0;border:0;background:none}
+.races li.rc.fdf{border:2px solid #f5c84a;border-radius:18px;background:linear-gradient(180deg,#2b2a55,#1b2350);box-shadow:0 0 0 4px rgba(245,200,74,.13),0 10px 30px rgba(242,165,12,.2);padding:16px 30px 14px 14px;grid-template-columns:1fr auto;grid-template-areas:"gt gt" "meta meta" "ti s";gap:12px 10px}
+.races li.rc.fdf .gt{display:flex;align-items:center;gap:9px;color:#ffd84a}
+.races li.rc.fdf .gt b{font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#ffd84a}
+.races li.rc.fdf .fdt{width:24px;height:24px;flex:none}
+.races li.rc.fdf .ti{font-size:26px;line-height:1.1}.races li.rc.fdf .ti .tap{font-size:26px}
+.races li.rc.fdf .fdsub{display:block;font-size:12px;color:#b9c6e6;font-weight:400;margin-top:2px}
+.races li.rc.fdf .meta{display:block}
+.races li.rc.fdf .meta .fls:not(.lvg):not(.fvB){display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:100%}
+.races li.rc.fdf .fdc{display:flex;flex-direction:column;align-items:center;gap:4px}
+.races li.rc.fdf .fdc .flg,.races li.rc.fdf .fdc .flq{width:100%;max-width:64px;height:auto;aspect-ratio:3/2;border-radius:6px}
+.races li.rc.fdf .fdc small{font-size:11.5px;color:#c9d4ef;letter-spacing:.04em}
+.races li.rc.fdf .meta>:not(.fls){margin-top:10px}
+.races li.rc.fdf .s{align-self:end}
+.races li.rc.fdf .fdc .flg,.races li.rc.fdf .fdc .flq{width:62px!important;height:42px!important;max-width:none;border-radius:6px}
+.races li.rc.fdf .fdc .flq{display:flex;align-items:center;justify-content:center;font-size:18px}
+.races li.fdar{display:block;width:100%;justify-self:stretch;text-align:center!important}
+.dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flg{width:62px!important;height:42px!important;border-radius:6px}
+.dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flq{width:62px!important;height:42px!important}
+.dcard.stage .races li.rc.fdp .fls:not(.lvg):not(.fvB) .flg{width:26px!important;height:18px!important}
