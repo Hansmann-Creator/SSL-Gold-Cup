@@ -3857,3 +3857,7 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flg{width:62px!important;height:42px!important;border-radius:6px}
 .dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flq{width:62px!important;height:42px!important}
 .dcard.stage .races li.rc.fdp .fls:not(.lvg):not(.fvB) .flg{width:26px!important;height:18px!important}
+
+/* 13 Dec 01:02 (Hansi: flags touched + blurry on his phone): fluid columns with a real gap, hd flag files */
+.races li.rc.fdf .meta .fls:not(.lvg):not(.fvB){gap:12px}
+.dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flg,.dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flq{width:100%!important;max-width:58px;height:auto!important;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
