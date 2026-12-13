@@ -4,8 +4,6 @@ on:
   push:
     branches: [main]
     paths: [scripts/ranking.py, .github/workflows/ranking.yml]
-  schedule:
-    - cron: "41 3,15 * * *"   # twice a day; the ranking itself changes weekly
 permissions:
   contents: write
   actions: write

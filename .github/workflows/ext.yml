@@ -5,8 +5,6 @@ on:
       limit:
         description: "Only the first N sailors (0 = all)"
         default: "0"
-  schedule:
-    - cron: "37 7 * * 1"   # Mondays 04:37 Rio
 permissions:
   contents: write
   actions: write

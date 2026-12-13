@@ -1,8 +1,5 @@
 name: SSL wind forecast
 on:
-  schedule:
-    - cron: "4,19,34,49 10-22 * 11,12 *"
-    - cron: "11 0-9,23 * 11,12 *"
   push:
     branches: [main]
     paths: ["scripts/wxfc.py", ".github/workflows/wx.yml"]

@@ -7,8 +7,6 @@ name: Live results (every minute)
 # GitHub's schedule is often late, so a run is attempted every 20 min; runs queue (no cancelling),
 # a run outside the window exits at once, and a queued run takes over when the 6-hour job limit is reached.
 on:
-  schedule:
-    - cron: "*/20 0-2,11-23 * 11,12 *"
   push:
     branches: [main]
     paths: [".github/live_kick"]   # commit this file to (re)start the loop when GitHub's schedule is late

@@ -1,8 +1,6 @@
 name: Highlight video push (every 30 minutes)
 
 on:
-  schedule:
-    - cron: "7,37 * * 11,12 *"
   workflow_dispatch:
 
 permissions:

@@ -2,8 +2,6 @@ name: Backup check (every 10 minutes)
 
 # Safety net: runs only when the minute-by-minute job is not running.
 on:
-  schedule:
-    - cron: "*/10 0-2,13-23 * 11,12 *"
   workflow_dispatch:
 
 permissions:
