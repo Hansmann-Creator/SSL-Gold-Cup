@@ -150,6 +150,11 @@ def parse_article(u, page, cache):
     parts = re.split(r'(<p[^>]*>\s*<strong>[^<]*?Group\s+[A-D]\s*,?\s*Race\s+\d[^<]*?</strong>\s*</p>)', body, flags=re.I)
     sec = {}
     key1 = key_of(t, rnd)
+    # 13 Dec: the Grand Final post was titled 'La Armada's moment, Ambers' anguish' (no 'final' in the title) –
+    # a single-race post of the finals category whose text speaks of 'the final' and not of the petit/semi final = f|A|1
+    if not key1 and rnd == "f" and len(parts) == 1:
+        bt = txt(body)
+        if re.search(r"\bfinal\b", bt, re.I) and not re.search(r"petit|small\s*final|semi", bt, re.I): key1 = "f|A|1"
     if len(parts) > 1:
         for k in range(1, len(parts), 2):
             head = txt(parts[k]); frag = parts[k + 1] if k + 1 < len(parts) else ""
