@@ -13,27 +13,26 @@ def _rn(s):
     return f"Race {m.group(2)} - Group {m.group(1)}" if m else s
 P = lambda s: datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) if s else None
 
-D13 = {}
 def prime13(races):
-    """12 Dec 13:12 (Hansi): 13 Dec has a Petit Final AND the Grand Final, both possibly in the 'Semifinals & Final' event and named like semi-finals.
-    Races on 13 Dec (Rio) or later whose name says neither 'petit' nor 'final': the earlier start = Petit Final, the later = Grand Final
-    (schedule order PF -> F); a single such race = Grand Final. Keyed by start_time, read by fin_fix."""
-    try:
-        L = sorted([x.get("start_time") for x in races if x.get("start_time") and not re.search(r"petit|final", x.get("name") or "", re.I)
-                    and (datetime.datetime.fromisoformat(x["start_time"].replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13"])
-        for i, s in enumerate(L): D13[s] = "pf|A|1" if (len(L) >= 2 and i == 0) else "f|A|1"
-    except Exception:
-        pass
+    """kept for imports (course.py); the 13 Dec rule now lives in fin_fix (start time + name)."""
+    return None
 
-def fin_fix(key, st):
-    """12 Dec: the Semi-finals AND the Grand Final sit in ONE Georacing event ('Semifinals & Final', every race named 'Race 1 - Group A/B').
-    A race of that event on 13 Dec (Rio) or later is the Grand Final, never a semi-final."""
+def fin_fix(key, st, name=""):
+    """13 Dec (review 13 Dec 01:30): every race starting on 13 Dec (Rio) or later is the Petit Final or the Grand Final, whatever event or
+    race name Georacing uses ('Race 1 - Group A' in the 'Semifinals & Final' event, a new event, 'Small Final' …).
+    The name wins when it says so (petit/small/consolation/bronze/3rd → pf; 'final' without 'semi' → f); otherwise the start time decides:
+    RC notice – Petit Final warning 12:30, no warning after 13:30 (start ≤ 13:35 Rio); Final warning not before 13:45 (start ≥ 13:50 Rio).
+    A semi-final key without any start time is dropped (the semi-finals are done; it could only be a new race overwriting them)."""
     try:
-        if key and key.startswith("sf|") and st and (datetime.datetime.fromisoformat(st.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13":
-            return D13.get(st, "f|A|1")
+        if not st: return None if (key or "").startswith("sf|") else key
+        d = datetime.datetime.fromisoformat(st.replace("Z", "+00:00")) - datetime.timedelta(hours=3)
+        if d.strftime("%Y-%m-%d") < "2026-12-13": return key
+        nm = name or ""
+        if re.search(r"petit|small|consol|bronze|3rd|third|klein", nm, re.I): return "pf|A|1"
+        if re.search(r"final", nm, re.I) and not re.search(r"semi|1/2", nm, re.I): return "f|A|1"
+        return "pf|A|1" if d.strftime("%H:%M") < "13:40" else "f|A|1"
     except Exception:
-        pass
-    return key
+        return key
 Z = lambda d: d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if d else None
 out, rows = {}, []
 try: OLD = json.load(open(os.path.join(os.path.dirname(__file__), "..", "timing.json"))).get("races") or {}
@@ -50,8 +49,9 @@ try:
             elif re.search(r"petit", nm, re.I): key = "pf|A|1"
             elif re.fullmatch(r"\s*(grand\s*)?final\s*", nm, re.I): key = "f|A|1"
             elif rid == "sf" and (m2 := re.search(r"\b([AB])\b", nm)): key = f"sf|{m2.group(1)}|1"
-            else: continue
-            key = fin_fix(key, x.get("start_time"))
+            else: key = None
+            key = fin_fix(key, x.get("start_time"), nm)
+            if not key: continue
             a = get(f"https://player.georacing.com/datas/{e['id']}/{x['id']}/all.json")
             r = a.get("race") or {}
             sp = {s.get("role"): [P(t["time"]) for t in s.get("splittimes") or [] if t.get("time")] for s in a.get("splittimes") or [] if s.get("role") in ("start", "finish")}

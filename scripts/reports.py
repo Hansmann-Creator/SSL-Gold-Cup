@@ -25,6 +25,7 @@ def key_of(name, today):
     g = re.search(r"(?:group|gruppe|grupo|groupe|grp|\bg)\s*([a-d])\b", n) or re.search(r"\b([a-d])\s*[-]?\s*(?:race|rennen|r)?\s*([1-4])\b", n)
     rc = re.search(r"(?:race|rennen|regata|course|\br)\s*([1-4])\b", n)
     if not g: return None
+    if not rid and today >= "2026-12-13": return None  # 13 Dec: only Petit Final / Grand Final – a bare 'Group A Race 1' would overwrite a semi-final report
     grp = g.group(1).upper(); num = rc.group(1) if rc else (g.group(2) if g.lastindex and g.lastindex > 1 else ("1" if rid == "sf" else None))
     if not num: return None
     return f"{rid or current_round(today)}|{grp}|{num}"

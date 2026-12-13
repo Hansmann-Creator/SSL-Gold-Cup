@@ -3837,7 +3837,7 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .races li.rc.fdp{background:transparent;border:1px dashed rgba(170,190,235,.38);padding:9px 34px 9px 12px;grid-template-columns:auto 1fr;grid-template-areas:"ti gt" "ti meta";gap:3px 12px}
 .races li.rc.fdp .ti{font-size:15px}.races li.rc.fdp .gt b{font-size:13.5px;font-weight:500;color:#c9d4ef}
 .races li.rc.fdp .flg{width:26px;height:17px}.races li.rc.fdp .s:empty{display:none}
-.races li.fdar{list-style:none;text-align:center;color:#6f80aa;font-size:16px;line-height:1;margin:6px 0;padding:0;border:0;background:none}
+
 .races li.rc.fdf{border:2px solid #f5c84a;border-radius:18px;background:linear-gradient(180deg,#2b2a55,#1b2350);box-shadow:0 0 0 4px rgba(245,200,74,.13),0 10px 30px rgba(242,165,12,.2);padding:16px 30px 14px 14px;grid-template-columns:1fr auto;grid-template-areas:"gt gt" "meta meta" "ti s";gap:12px 10px}
 .races li.rc.fdf .gt{display:flex;align-items:center;gap:9px;color:#ffd84a}
 .races li.rc.fdf .gt b{font-size:22px;letter-spacing:.06em;text-transform:uppercase;color:#ffd84a}
@@ -3853,7 +3853,7 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .races li.rc.fdf .s{align-self:end}
 .races li.rc.fdf .fdc .flg,.races li.rc.fdf .fdc .flq{width:62px!important;height:42px!important;max-width:none;border-radius:6px}
 .races li.rc.fdf .fdc .flq{display:flex;align-items:center;justify-content:center;font-size:18px}
-.races li.fdar{display:block;width:100%;justify-self:stretch;text-align:center!important}
+
 .dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flg{width:62px!important;height:42px!important;border-radius:6px}
 .dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flq{width:62px!important;height:42px!important}
 .dcard.stage .races li.rc.fdp .fls:not(.lvg):not(.fvB) .flg{width:26px!important;height:18px!important}
@@ -3861,3 +3861,13 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 /* 13 Dec 01:02 (Hansi: flags touched + blurry on his phone): fluid columns with a real gap, hd flag files */
 .races li.rc.fdf .meta .fls:not(.lvg):not(.fvB){gap:12px}
 .dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flg,.dcard.stage .races li.rc.fdf .fls:not(.lvg):not(.fvB) .fdc .flq{width:100%!important;max-width:58px;height:auto!important;aspect-ratio:3/2;object-fit:cover;border-radius:6px}
+/* 13 Dec 01:16 (Hansi): no arrow between Petit Final and Grand Final, a calm gap instead */
+.races li.rc.fdp+li.rc.fdf{margin-top:14px}
+/* 13 Dec QA: a started Petit Final ('12:35 GESTARTET') ran into the flags – the time column takes its content width */
+.dcard .races li.rc.fdp,.dcard .races li.rc.fdp:has(.s .rcgt),.dcard .races li.rc.fdp:has(.s .apt){grid-template-columns:auto minmax(0,1fr)!important}
+/* 13 Dec QA: Grand Final row keeps its own layout in every state (racing/finished rows add .s .rcgt, whose :has() rule re-arranged the grid) */
+.dcard .races li.rc.fdf,.dcard .races li.rc.fdf:has(.s .rcgt),.dcard .races li.rc.fdf:has(.s .apt),.dcard .races li.rc.fdf:has(.s .dlyt){grid-template-columns:auto minmax(0,1fr)!important;grid-template-areas:"gt gt" "meta meta" "ti s"!important}
+.dcard .races li.rc.fdf .s{align-self:end}
+/* done rows carry the interview/report icons on the right */
+.dcard .races li.rc.fdp:has(.rtab),.dcard .races li.rc.fdf:has(.rtab){padding-inline-end:58px}
+.dcard .races li.rc.fdp .gt,.dcard .races li.rc.fdp .gt b{white-space:normal;min-width:0}

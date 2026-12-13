@@ -104,20 +104,25 @@ def build_tracking():
                 continue
             rid = next((v for k, v in RM if k in e["name"]), None)
             RL = get(f"https://player.georacing.com/datas/{e['id']}/races.json")
-            L13 = sorted(y.get("start_time") for y in RL if y.get("start_time") and not re.search(r"petit|final", y.get("name") or "", re.I) and y["start_time"] >= "2026-12-13T03:00")  # 12 Dec 13:12: earlier one on 13 Dec = Petit Final
             for x in RL:
                 nm = x.get("name") or ""
                 url = f"https://player.georacing.com/{x.get('player_name') or ''}?event={e['id']}&race={x['id']}&application_id=46"
                 mirror_race(e["id"], x["id"])
                 m = re.match(r"Race\s*(\d)\s*[-–·,]\s*Group\s*([A-D])", _rn(nm), re.I)
-                # 12 Dec: the Grand Final sits in the 'Semifinals & Final' event and may be named 'Race 1 - Group A' too – a race of that event on 13 Dec (Rio) or later is the final
+                # 13 Dec review: every race starting on 13 Dec (Rio) is the Petit Final or the Grand Final – name first, else start time
+                # (PF start ≤ 13:35 Rio, no warning after 13:30; Final not before 13:45 warning) – same rule as ticker.fin_fix
                 st0 = x.get("start_time") or ""
-                try: fin = rid == "sf" and st0 and (datetime.datetime.fromisoformat(st0.replace("Z", "+00:00")) - datetime.timedelta(hours=3)).strftime("%Y-%m-%d") >= "2026-12-13"
-                except Exception: fin = False
-                if re.search(r"petit", nm, re.I):
+                k13 = None
+                try:
+                    if st0:
+                        d13 = datetime.datetime.fromisoformat(st0.replace("Z", "+00:00")) - datetime.timedelta(hours=3)
+                        if d13.strftime("%Y-%m-%d") >= "2026-12-13":
+                            k13 = "pf" if re.search(r"petit|small|consol|bronze|3rd|third|klein", nm, re.I) else "f" if (re.search(r"final", nm, re.I) and not re.search(r"semi|1/2", nm, re.I)) else ("pf" if d13.strftime("%H:%M") < "13:40" else "f")
+                except Exception: k13 = None
+                if k13:
+                    out.setdefault(k13, {}).setdefault("A", {})["1"] = url
+                elif re.search(r"petit", nm, re.I):
                     out.setdefault("pf", {}).setdefault("A", {})["1"] = url
-                elif fin:
-                    out.setdefault("pf" if (len(L13) >= 2 and st0 == L13[0]) else "f", {}).setdefault("A", {})["1"] = url
                 elif m and rid:
                     out.setdefault(rid, {}).setdefault(m.group(2).upper(), {})[m.group(1)] = url
                 elif re.search(r"petit", nm, re.I):
