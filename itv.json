@@ -600,6 +600,36 @@
 "n": "Eric Monnin",
 "d": 155
 }
+],
+"f|A|1": [
+{
+"s": "itv/261213/ESP_BERMUDEZ-DE-CASTRO.mp4",
+"p": "itv/261213/ESP_BERMUDEZ-DE-CASTRO.webp",
+"c": "ESP",
+"n": "Roberto Bermudez",
+"d": 96
+},
+{
+"s": "itv/261213/FRA_ROHART.mp4",
+"p": "itv/261213/FRA_ROHART.webp",
+"c": "FRA",
+"n": "Xavier Rohart",
+"d": 80
+},
+{
+"s": "itv/261213/CAN_MACDONALD.mp4",
+"p": "itv/261213/CAN_MACDONALD.webp",
+"c": "CAN",
+"n": "Ross MacDonald",
+"d": 156
+},
+{
+"s": "itv/261213/LTU_MILEVICIUS.mp4",
+"p": "itv/261213/LTU_MILEVICIUS.webp",
+"c": "LTU",
+"n": "Rokas Milevičius",
+"d": 179
+}
 ]
 }
 }
