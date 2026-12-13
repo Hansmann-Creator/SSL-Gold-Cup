@@ -7790,6 +7790,460 @@
      ]
     ]
    }
+  },
+  "2026-12-13": {
+   "r": "f",
+   "day": "Day_1",
+   "t": {
+    "CAN": [
+     [
+      "8",
+      "Ross MacDonald",
+      "Helm",
+      "Ross MacDonald"
+     ],
+     [
+      "17",
+      "Baabii'o Flower",
+      "Grinder",
+      "Benjamin Timothy Flower"
+     ],
+     [
+      "5",
+      "Drew Mitchell",
+      "Trimmer",
+      "Drew Mitchell"
+     ],
+     [
+      "2",
+      "Zoe Tate Howell",
+      "Mid-Bow",
+      "Zoe Tate Howell"
+     ],
+     [
+      "1",
+      "Tavish Minielly",
+      "Bow",
+      "Tavish Minielly"
+     ],
+     [
+      "9",
+      "Alec Coleman",
+      "Tactician",
+      "Alec Coleman"
+     ],
+     [
+      "7",
+      "Benjamin Mumford",
+      "Main Trimmer",
+      "Benjamin Mumford"
+     ],
+     [
+      "6",
+      "Julia Mamen",
+      "Trimmer",
+      "Julia Mamen"
+     ],
+     [
+      "3",
+      "Alex Levkovskiy",
+      "Pit",
+      "Alex Levkovskiy"
+     ]
+    ],
+    "ESP": [
+     [
+      "10",
+      "Roberto Bermúdez",
+      "Helm",
+      "Roberto Bermudez"
+     ],
+     [
+      "4",
+      "José Manuel Carlier",
+      "Grinder",
+      "Jose Manuel Carlier"
+     ],
+     [
+      "6",
+      "Javier De la Plaza",
+      "Trimmer",
+      "Javier De la Plaza"
+     ],
+     [
+      "2",
+      "Julia Miñana Delhom",
+      "Mid-Bow",
+      "Julia Miñana Delhom"
+     ],
+     [
+      "1",
+      "Pedro Mas",
+      "Bow",
+      "Pedro Mas"
+     ],
+     [
+      "8",
+      "Gonzalo Araujo",
+      "Tactician",
+      "Gonzalo Araujo"
+     ],
+     [
+      "7",
+      "Jose Ignacio Braquehais",
+      "Main Trimmer",
+      "Nacho Braquehais"
+     ],
+     [
+      "5",
+      "Tamara Echegoyen",
+      "Trimmer",
+      "Tamara Echegoyen"
+     ],
+     [
+      "3",
+      "Alejandro Muscat",
+      "Pit",
+      "Alejandro Muscat"
+     ]
+    ],
+    "FRA": [
+     [
+      "8",
+      "Ange Delerce",
+      "Helm",
+      "Ange Delerce"
+     ],
+     [
+      "4",
+      "Clement Meister",
+      "Grinder",
+      "CLEMENT MEISTER"
+     ],
+     [
+      "5",
+      "Emeric Michel",
+      "Trimmer",
+      "EMERIC MICHEL"
+     ],
+     [
+      "2",
+      "Julia d'Amodio",
+      "Floater",
+      "Julia D'AMODIO"
+     ],
+     [
+      "1",
+      "Edouard Masse",
+      "Bow",
+      "Edouard Masse"
+     ],
+     [
+      "9",
+      "Timothée Rossi",
+      "Tactician",
+      "TIMOTHEE ROSSI"
+     ],
+     [
+      "7",
+      "Xavier Rohart",
+      "Main Trimmer",
+      "Xavier Rohart"
+     ],
+     [
+      "6",
+      "Valentin Sipan",
+      "Trimmer",
+      "VALENTIN SIPAN"
+     ],
+     [
+      "3",
+      "Eliott Michal",
+      "Pit",
+      "Eliott MICHAL"
+     ]
+    ],
+    "GBR": [
+     [
+      "10",
+      "Ian Williams",
+      "Helm",
+      "Ian Williams"
+     ],
+     [
+      "24",
+      "Krishan Bhogal",
+      "Grinder",
+      "Krishan Bhogal"
+     ],
+     [
+      "5",
+      "Aaron Cooper",
+      "Trimmer",
+      "Aaron Cooper"
+     ],
+     [
+      "3",
+      "Hannah Peters",
+      "Floater",
+      "Hannah Peters"
+     ],
+     [
+      "14",
+      "Randal Jackson",
+      "Bow",
+      "Randal Jackson"
+     ],
+     [
+      "6",
+      "Nickolas Rogers",
+      "Tactician",
+      "Nick Rogers"
+     ],
+     [
+      "8",
+      "Gerard Mitchell",
+      "Main Trimmer",
+      "Gerry Mitchell"
+     ],
+     [
+      "13",
+      "Nickolas Hutton",
+      "Trimmer",
+      "Nickolas Hutton"
+     ],
+     [
+      "20",
+      "James Dodd",
+      "Pit",
+      "James Dodd"
+     ]
+    ],
+    "LTU": [
+     [
+      "8",
+      "Raimondas Šiugždinis",
+      "Helm",
+      "Raimondas Šiugždinis"
+     ],
+     [
+      "4",
+      "Andrius Ramonaitis",
+      "Grinder",
+      "Andrius Ramonaitis"
+     ],
+     [
+      "5",
+      "Domantas Juškevičius",
+      "Trimmer",
+      "Domantas Juškevičius"
+     ],
+     [
+      "2",
+      "Eglė Abramauskaitė",
+      "Mid-Bow",
+      "Eglė Abramauskaitė - Kivisikk"
+     ],
+     [
+      "1",
+      "Martin Volkovicki",
+      "Bow",
+      "Martin Volkovicki"
+     ],
+     [
+      "10",
+      "Rokas Milevičius",
+      "Tactician",
+      "Rokas Milevičius"
+     ],
+     [
+      "7",
+      "Karolis Janulionis",
+      "Main Trimmer",
+      "Karolis Janulionis"
+     ],
+     [
+      "6",
+      "Klaudio Kliučinskas",
+      "Trimmer",
+      "Klaudio Kliučinskas"
+     ],
+     [
+      "3",
+      "Kristoforas Akromas",
+      "Pit",
+      "Kristoforas Akromas"
+     ]
+    ],
+    "POR": [
+     [
+      "8",
+      "Afonso Domingos",
+      "Helm",
+      "Afonso Domingos"
+     ],
+     [
+      "11",
+      "Tomás Pires de Lima",
+      "Grinder",
+      "Tomás Pires de Lima"
+     ],
+     [
+      "25",
+      "Manuel Diniz",
+      "Trimmer",
+      "Manuel Diniz"
+     ],
+     [
+      "24",
+      "Francisco Fonseca",
+      "Floater",
+      "Francisco Fonseca"
+     ],
+     [
+      "1",
+      "Manuel Dantas",
+      "Bow",
+      "Manuel Carlos Rosado Dantas"
+     ],
+     [
+      "21",
+      "Pedro Andrade",
+      "Tactician",
+      "Pedro Andrade"
+     ],
+     [
+      "26",
+      "Guilherme Almeida",
+      "Main Trimmer",
+      "Guilherme Almeida"
+     ],
+     [
+      "36",
+      "Maria Pereira",
+      "Floater",
+      "Maria Pereira"
+     ],
+     [
+      "12",
+      "Francisca Pinho",
+      "Pit",
+      "Francisca Pinho"
+     ]
+    ],
+    "SUI": [
+     [
+      "10",
+      "Eric Monnin",
+      "Helm",
+      "Eric Monnin"
+     ],
+     [
+      "6",
+      "Jessica Berthoud",
+      "Trimmer",
+      "Jessica Berthoud"
+     ],
+     [
+      "11",
+      "Cyril Schüpbach",
+      "Floater",
+      "Cyril Schüpbach"
+     ],
+     [
+      "7",
+      "Kilian Wagen",
+      "Main Trimmer",
+      "Kilian Wagen"
+     ],
+     [
+      "4",
+      "Nelson Mettraux",
+      "Grinder",
+      "Nelson Mettraux"
+     ],
+     [
+      "2",
+      "Axel Grandjean",
+      "Mid-Bow",
+      "Axel Grandjean"
+     ],
+     [
+      "1",
+      "Laurane Mettraux",
+      "Bow",
+      "Laurane Mettraux"
+     ],
+     [
+      "9",
+      "Matias Bühler",
+      "Tactician",
+      "Matias Bühler"
+     ],
+     [
+      "5",
+      "Simon Brügger",
+      "Trimmer",
+      "Simon Brügger"
+     ],
+     [
+      "3",
+      "Morgan Lauber",
+      "Pit",
+      "Morgan Lauber"
+     ]
+    ],
+    "USA": [
+     [
+      "7",
+      "James Golden",
+      "Helm",
+      "James Golden"
+     ],
+     [
+      "20",
+      "Richard Bardwell",
+      "Grinder",
+      "Richard Bardwell"
+     ],
+     [
+      "6",
+      "Catherine Perez",
+      "Trimmer",
+      "Catherine Perez"
+     ],
+     [
+      "1",
+      "Brooks Daley",
+      "Bow",
+      "Brooks Daley"
+     ],
+     [
+      "9",
+      "Ernesto Rodriguez",
+      "Tactician",
+      "Ernesto Rodriguez"
+     ],
+     [
+      "18",
+      "Severin Gramm",
+      "Main Trimmer",
+      "Severin Gramm"
+     ],
+     [
+      "5",
+      "Ian Coleman",
+      "Trimmer",
+      "Ian Coleman"
+     ],
+     [
+      "17",
+      "William Thor Hundahl",
+      "Pit",
+      "William Thor Hundahl"
+     ]
+    ]
+   }
   }
  }
 }
