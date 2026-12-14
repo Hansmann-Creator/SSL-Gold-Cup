@@ -1,8 +1,6 @@
 name: Daily refresh (squads, profiles, rankings)
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "7 6 * * *"   # 03:07 Rio time
 permissions:
   contents: write
   actions: write

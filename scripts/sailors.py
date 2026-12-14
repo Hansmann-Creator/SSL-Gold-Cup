@@ -196,7 +196,7 @@ def profile(slug):
     for t in sorted(ag.get("types") or [], key=lambda x: x.get("position") or 99):
         L = [[a.get("place") or "", short(a.get("received_at"))[:4], cls_name(a.get("competition_class_id"))] for a in t.get("achievements") or []]
         if L: ach.append([t.get("name") or "", t.get("color") or "", L])
-    ach = fix_gc_ach(ach, p.get("cc"))
+    ach = fix_gc_ach(ach, team_of(slug, p.get("cc")))
     if ach: p["ach2"] = [[a[0], a[1], len(a[2])] for a in ach]
     rec = []
     rg = obj(s, "recordsGroup", lambda v: isinstance(v, dict) and "types" in v) or {}
@@ -211,7 +211,11 @@ def profile(slug):
                       "Crew" if "crew" in (r.get("user_role") or "") else "Skipper", r.get("rank")])
         L.sort(key=lambda x: x[0], reverse=True)
         if L: rec.append([t.get("name") or "", L])
-    rec = fix_gc_rec(rec)
+    tc = team_of(slug, p.get("cc"))
+    rec = fix_gc_rec(rec, tc, p)
+    if not gc_running() and tc and tc == gc_champion() and gc_sailed(tc, p) \
+            and not any(a[0] == "SSL Gold Cup Winner" and any(e[1] == GC_YEAR for e in a[2]) for a in ach):
+        ach.insert(0, ["SSL Gold Cup Winner", "gold", [[1, GC_YEAR, "SSL 47"]]])   # 14 Dec: champion's crew had no badge
     if rg.get("total") is not None: p["recn"] = rg.get("total")
     res, ach, rec = sp_fix(slug, res, ach, rec)
     if ach: p["ach2"] = [[a[0], a[1], len(a[2])] for a in ach]
@@ -250,14 +254,70 @@ def fix_gc_ach(ach, cc=None):
     return out
 
 
-def fix_gc_rec(rec):
+def gc_places():
+    """Official final places of the Gold Cup 2026 (results.json "overall"), team code -> place."""
+    try:
+        o = json.load(open(os.path.join(ROOT, "results.json"), encoding="utf-8")).get("overall") or []
+        return {t: int(str(p).split("–")[0].split("-")[0]) for p, t in o if str(p).strip()[:1].isdigit()}
+    except Exception: return {}
+
+
+_TEAM = None
+def team_of(slug, cc):
+    """Rio team of a sailor (profiles.json key 'CODE|Name' with this slug), else the sailor's own country –
+    e.g. Hervé Cunningham (FRA) sails for TAH, Benjamin Daniel (USA) for CAN."""
+    global _TEAM
+    if _TEAM is None:
+        _TEAM = {}
+        try:
+            for k, v in json.load(open(os.path.join(ROOT, "profiles.json"), encoding="utf-8")).items():
+                if "|" in k and isinstance(v, dict) and v.get("slug"): _TEAM.setdefault(v["slug"], k.split("|")[0])
+        except Exception: pass
+    return _TEAM.get(slug) or cc
+
+
+def gc_sailed(cc, p):
+    """Role ('Skipper'/'Crew') if this sailor is in any official line-up of team cc (lineups.json), else None."""
+    try: LU = json.load(open(os.path.join(ROOT, "lineups.json"), encoding="utf-8")).get("days") or {}
+    except Exception: return None
+    role = None
+    for d in LU.values():
+        for row in (d.get("t") or {}).get(cc) or []:
+            nm = row[3] if len(row) > 3 and row[3] else row[1]
+            if name_ok(p, nm):
+                if "helm" in str(row[2]).lower(): return "Skipper"
+                role = "Crew"
+    return role
+
+
+def fix_gc_rec(rec, cc=None, p=None):
     """While the Final Series is running, worldofsailors shows an interim 'SSL Gold Cup 2026' rank (1/2/3) –
-    not a result. Drop those rows until the Grand Final is over; the qualifier rows stay."""
-    if not gc_running(): return rec
-    out = []
+    not a result: drop those rows. After the Grand Final (14 Dec check: worldofsailors still had the interim
+    1/2/3 ranks, e.g. CZE '3' for 27th place) the row gets the OFFICIAL place of the sailor's team from
+    results.json; a sailor who sailed in Rio (official line-up) but has no row gets one."""
+    if gc_running():
+        out = []
+        for t, L in rec:
+            L = [r for r in L if r[1] != "SSL Gold Cup " + GC_YEAR]
+            if L: out.append([t, L])
+        return out
+    PL = gc_places(); pl = PL.get(cc)
+    out, seen = [], False
     for t, L in rec:
-        L = [r for r in L if r[1] != "SSL Gold Cup " + GC_YEAR]
-        if L: out.append([t, L])
+        M = []
+        for r in L:
+            if r[1] == "SSL Gold Cup " + GC_YEAR:
+                if not pl or seen: continue   # one row per sailor (worldofsailors had Skipper + Crew rows for some)
+                r = r[:6] + [pl] + r[7:]; seen = True
+            M.append(r)
+        if M: out.append([t, M])
+    if pl and not seen and p is not None:
+        role = gc_sailed(cc, p)
+        if role:
+            row = [GC_YEAR, "SSL Gold Cup " + GC_YEAR, "Rio de Janeiro", "Brazil", "SSL 47", role, pl]
+            for t, L in out:
+                if t == "SSL Gold Cup": L.insert(0, row); break
+            else: out.insert(0, ["SSL Gold Cup", [row]])
     return out
 
 

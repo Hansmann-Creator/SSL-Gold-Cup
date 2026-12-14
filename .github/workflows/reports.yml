@@ -4,8 +4,6 @@ name: Race reports (evening catch-up)
 # Race reports are often marked '(done)' later in the evening (29 Nov: A4) – this job keeps checking
 # every 15 min from 18:00 to 23:45 Rio time in Nov/Dec, and runs once whenever this file changes.
 on:
-  schedule:
-    - cron: "*/15 21-23,0-2 * 11,12 *"
   push:
     branches: [main]
     paths: [".github/workflows/reports.yml"]

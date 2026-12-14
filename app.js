@@ -2477,6 +2477,8 @@ function delayBanner(){return""}
 function delayBannerOld(){const td=today(),tl=SCH.filter(x=>x.d==td);if(!tl.length)return"";const n=nowMs(),a=Math.min(...tl.map(at))-30*6e4,b=Math.max(...tl.map(at))+150*6e4;if(n<a||n>b)return"";
   const last=Date.parse(checkedAt&&Date.parse(checkedAt)>Date.parse(D.updatedAt)?checkedAt:D.updatedAt);if(!isFinite(last))return"";const m=Math.round((n-last)/6e4);if(m<15)return"";
   return `<div class="delay" role="status">⚠ ${esc(T("delayed")(m))} <a href="https://sslgoldcup.worldofsailors.com/results/" target="_blank" rel="noopener">${T("official")} ↗</a></div>`}
+/* Gold Cup 2026 champion once the Grand Final is decided (14 Dec: the champion's crew keeps the 'SSL Gold Cup Winner' badge, everyone else's 2026 'Winner' stays 'Qualifier') */
+function gcChamp(){try{const f=rnd("f");if(!f)return"";const g=f.groups[0];return gState(g,f)=="done"&&isTeam(g.rows[0].team)?g.rows[0].team:""}catch(e){return""}}
 function champ(){const f=rnd("f");if(!f)return"";const g=f.groups[0];if(gState(g,f)!="done"||!isTeam(g.rows[0].team))return"";const pf=rnd("pf"),pg=pf&&pf.groups[0],pd=pg&&gState(pg,pf)=="done";const c=g.rows[0].team,R=g.rows.map(x=>x.team);
   /* 13 Dec (Hansi, variant A 'Podest'): trophy with rays + confetti, champion name + nickname, podium 2–1–3 with big flags, places 4–8 as tiles; every flag/tile opens its team.
      Confetti only beside the trophy (never over text) and never white (Hansi: the white bit next to '2026' had to go). */
@@ -4731,7 +4733,7 @@ function sBody(C){/* C: {key,name,iso,flag,country,nick,code,chips,img,hd,PF,D,m
   h+=`<div class="s3tabs" role="tablist">${TB.map(([k,l])=>`<button role="tab" data-stab="${k}" class="${STAB==k?"on":""}" aria-selected="${STAB==k}">${esc(l)}</button>`).join("")}</div><div class="s3pane">`;
   const res=D?[...(D.res.s||[]).map(r=>[...r,"s"]),...(D.res.c||[]).map(r=>[...r,"c"])].sort((a,b)=>a[0]<b[0]?1:-1):[];
   const resRow=r=>`<div class="s3r">${rankPill(r[6]??"–")}<span><b>${esc(r[1])}</b><small>${esc([String(r[0]).slice(0,4),r[2],r[4],r[7]?T("boatsN")(r[7]):""].filter(Boolean).join(" · "))}</small></span><span class="s3rp"><em>${esc(catL(r[5]))}</em><small>${r[8]?nf0(r[8])+" "+esc(T("ptsS")):""}</small></span></div>`;
-  const achs=D&&D.ach&&D.ach.length?D.ach.map(a=>a[0]=="SSL Gold Cup Winner"&&a[2].every(x=>x[1]=="2026")?["SSL Gold Cup Qualifier","q",[["","2026",""]]]:a).map(a=>`<div class="s3a"><span class="s3ai">${achIco(a[0],a[1])}</span><span><b>${esc(achName(a[0]))}${a[2].length>1?` <em>×${a[2].length}</em>`:""}</b><small>${esc(a[2].map(x=>(x[0]+" "+x[1]).trim()).join(" · "))}</small></span></div>`).join(""):"";
+  const achs=D&&D.ach&&D.ach.length?D.ach.map(a=>a[0]=="SSL Gold Cup Winner"&&a[2].every(x=>x[1]=="2026")&&!(C.code&&C.code==gcChamp())?["SSL Gold Cup Qualifier","q",[["","2026",""]]]:a).map(a=>`<div class="s3a"><span class="s3ai">${achIco(a[0],a[1])}</span><span><b>${esc(achName(a[0]))}${a[2].length>1?` <em>×${a[2].length}</em>`:""}</b><small>${esc(a[2].map(x=>(x[0]+" "+x[1]).trim()).join(" · "))}</small></span></div>`).join(""):"";
 const tpRes=()=>`<h3>${T("tpBest")}</h3><div class="grp">${TPx.res.map(r=>`<div class="s3r">${rankPill(r[0])}<span><b>${esc(r[1])}</b><small>${esc([r[4],r[2],r[3]].filter(Boolean).join(" · "))}</small></span></div>`).join("")}</div><p class="s3src">${esc(TPx.s=="w"?"Star Sailors League":T("srcTeam"))}</p>`;
   if(STAB=="ov"){
     if(achs)h+=`<h3>${T("achT")}</h3><div class="grp">${achs}</div>`;else{const top=C.code?profHtml(C.code,C.name,"top"):"";if(top)h+=top}
