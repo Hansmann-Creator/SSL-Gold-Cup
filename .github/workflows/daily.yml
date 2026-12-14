@@ -1,5 +1,7 @@
 name: Daily refresh (squads, profiles, rankings)
 on:
+  schedule:
+    - cron: "7 6 * * *"   # 03:07 Rio time – Hansi 14 Dec: keep cross-checking the SSL pages once a night after the event
   workflow_dispatch:
 permissions:
   contents: write

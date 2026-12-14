@@ -3906,16 +3906,10 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 @media (min-width:1100px){.chp{max-width:620px;margin-left:auto;margin-right:auto}}
 /* 13 Dec 20:15 (Hansi): Grand Final row – trophy stays next to the title, finishing flags in ONE row (they wrapped at 360 px).
    The interview/report icons sit side by side in the title row (they were stacked and squeezed title + flags into a narrow column). */
-.dcard .races li.rc.fdf:has(.rtab){padding-inline-end:14px}
-.dcard .races li.rc.fdf.done .rtab,.dcard .races li.rc.fdf.done .rtab.itv~.rtab{top:12px!important;bottom:auto!important;inset-inline-end:12px!important}
-.dcard .races li.rc.fdf.done .rtab.itv,.dcard .races li.rc.fdf.done .rtab.itv:not(.inc),.dcard .races li.rc.fdf.done .rtab.itv.inc{inset-inline-end:48px!important}
-.dcard .races li.rc.fdf:has(.rtab.itv) .gt{margin-inline-end:72px}
-.dcard .races li.rc.fdf:has(.rtab):not(:has(.rtab.itv)) .gt{margin-inline-end:36px}
 .dcard .races li.rc.fdf .gt{flex-wrap:nowrap;min-width:0;align-items:center}
 .dcard .races li.rc.fdf .gt b{min-width:0;font-size:clamp(16px,5.4vw,22px);letter-spacing:.04em;line-height:1.1;overflow-wrap:anywhere}
 .dcard .races li.rc.fdf .fls.fvB,.dcard .races li.rc.fdp .fls.fvB{flex-wrap:nowrap;gap:6px 8px}
 .dcard .races li.rc.fdf .fls.fvB>*,.dcard .races li.rc.fdp .fls.fvB>*{flex:none}
-.dcard .races li.rc.fdf:has(.rtab.itv) .gt{margin-inline-end:80px}
 .dcard .races li.rc.fdf .gt b{font-size:clamp(15px,5vw,22px)}
 /* Petit Final row: the result box may use the space under the two icons (they end above it) */
 .dcard .races li.rc.fdp.done .meta{margin-inline-end:-44px;min-width:0}
@@ -3927,3 +3921,7 @@ button.rhp{border:0;color:inherit;font-family:inherit;cursor:pointer;-webkit-tap
 .dcard .races li.rc.fdp .fls.fvB{gap:4px 6px}
 .dcard.stage .races li.rc.fdp .fls.fvB .flg{width:22px!important;height:15px!important}
 .dcard .races li.rc.fdf .gt{padding-inline-end:0}
+/* 14 Dec (Hansi): Grand Final row keeps the app's established icon layout – interview ABOVE report (stacked on the right, like every other race row). Title and result box stay clear of that column; the box fits its 4 flags in one row (tighter padding/gaps, smaller flags on narrow phones). */
+.dcard .races li.rc.fdf .meta{min-width:0}
+.dcard .races li.rc.fdf .fls.fvB{padding-inline:10px;gap:6px}
+@media (max-width:374px){.dcard.stage .races li.rc.fdf .fls.fvB .flg{width:22px!important;height:16px!important}.dcard .races li.rc.fdf .fls.fvB{padding-inline:6px 10px;gap:3px}}
