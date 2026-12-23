@@ -1,5 +1,55 @@
 [
 {
+"d": "2026-12-23",
+"roster": {
+"added": {
+"UKR": [
+"Valerii Kudriashov",
+"YULIYA FREESPIRIT"
+],
+"MAS": [
+"Mohd Akiyuddin Mat ZakI"
+],
+"OMA": [
+"Yasser Al Rahbi"
+],
+"BRA": [
+"Guilherme Hamellman"
+],
+"SWE": [
+"Otto Hammel"
+],
+"GBR": [
+"Gerard Mitchell",
+"Nicholas Rogers",
+"Randall Jackson"
+],
+"ESP": [
+"Nacho Braqueais"
+],
+"GER": [
+"Richard Schulteis"
+]
+},
+"removed": {
+"ECU": [
+"Eduardo Vietri"
+]
+}
+},
+"profiles": {
+"before": 503,
+"after": 503,
+"newBios": 0
+},
+"issues": [],
+"notes": [
+"Line-up applied: FRA: Julia D'AMODIO ['Mid-Bow'] -> Floater; POR: Manuel Diniz [] -> Trimmer; POR: Pedro Andrade [] -> Tactician; POR: Guilherme Almeida [] -> Main Trimmer; POR: Maria Pereira [] -> Floater",
+"New sailors: UKR: Valerii Kudriashov, YULIYA FREESPIRIT; MAS: Mohd Akiyuddin Mat ZakI; OMA: Yasser Al Rahbi; BRA: Guilherme Hamellman; SWE: Otto Hammel; GBR: Gerard Mitchell, Nicholas Rogers, Randall Jackson; ESP: Nacho Braqueais; GER: Richard Schulteis",
+"Removed (missing two days): ECU: Eduardo Vietri"
+]
+},
+{
 "d": "2026-12-22",
 "roster": {
 "added": {
