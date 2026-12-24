@@ -593,7 +593,7 @@ function spawnAim(owner, at) {
   snd.place();
   return d;
 }
-function nextDisc() { if (M) return; spawnAim(0, G.phi); if (!G.cued) { G.cued = true; cue('Schnipsen', 0); } }
+function nextDisc() { if (M) return; if (T && T.setup) { const f = T.setup; T.setup = null; f(); } spawnAim(0, G.phi); if (T) T.phi0 = G.aimDisc.phi; if (!G.cued) { G.cued = true; cue('Schnipsen', 0); } }
 let cueTimer = 0;
 function cue(text, owner) {                   // a finger flicking a disc, shown briefly at the top: your move
   const el = $('cue');
@@ -646,7 +646,7 @@ function settle() { if (M) matchSettle(); else practiceSettle(); }
 function practiceSettle() {
   G.phase = 'wait';
   snd.slide(0);
-  const sd = world.shot.disc;
+  const sd = world.shot.disc, sdIn20 = sd.st === HOLE;
   let delay = 0.3, scored = 0;
   for (const d of world.discs) {
     if (d.st === HOLE) { scored++; flyOut(d, 0.25); }
@@ -665,6 +665,7 @@ function practiceSettle() {
       if (Math.hypot(sd.x, sd.z) < 5.5) after(0.2, () => { pop('Knapp!', '', 0, -3, 1.2); snd.near(); });
     }
   }
+  if (T) tutShot({ hitOpp: !!world.shot.hitOpp, in20: sdIn20, zone: sd.st === BOARD ? K.zoneValue(sd) : 0 });
   for (const d of world.discs) { d.chain = false; d.isShot = false; d.out = d.st === DITCH; }
   world.shot = null;
   // keep the board playable: the oldest discs make room
@@ -686,7 +687,7 @@ const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const byUid = (u) => world.discs.find((d) => d.uid === u && d.st !== GONE);
 const nameOf = (s) => (M.mode === 'online' ? (s === seat ? 'Du' : 'Gegner') : s === 0 ? 'Blau' : 'Rot');
 const mineDisc = () => G.phase === 'aim' && !!G.aimDisc && (!M || (M.phase === 'play' && G.aimDisc.owner === seat));
-const OVS = ['menu', 'lobby', 'pass', 'round'];
+const OVS = ['menu', 'lobby', 'pass', 'round', 'help'];
 function openOv(id) { for (const o of OVS) $(o).classList.toggle('open', o === id); }
 const closeOv = () => openOv(null);
 const lockSliders = (on) => { $('mu').disabled = on; $('rest').disabled = on; };
@@ -710,6 +711,7 @@ function enterMatch() {
   scoreHud();
 }
 function leaveMatch() {
+  tutEnd(false);
   if (M && M.mode === 'online') net.leave();
   M = null; seat = 0;
   $('app').classList.remove('match'); $('count').hidden = false; $('kraft').hidden = false; $('score').hidden = true; $('turn').hidden = true; $('btnClear').hidden = false;
@@ -821,6 +823,57 @@ function nextRound() {
   closeOv(); scoreHud();
   if (M.mode === 'online') net.publish();
   after(0.3, beginTurn);
+}
+/* ---------- tutorial: four small tasks on the practice board ---------- */
+let T = null;
+const TUT = [
+  { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
+  { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
+  { title: 'Ausrichten', text: 'Tippe unten auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, zwei Finger lehnen dich vor.', poll: () => T.sawAim && T.moved && G.mode === 'flick', hint: () => (T.sawAim && T.moved ? 'Gut. Jetzt unten auf „Schnipsen“ tippen, dann kannst du wieder schnipsen.' : null) },
+  { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Richte den Stein aus oder ziele etwas anders, und nochmal.',
+    setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
+];
+function tutClear() { for (const d of world.discs) if (d.st === BOARD && d !== G.aimDisc) { d.st = GONE; removeMesh(d); } }      // earlier tries out of the way
+function tutShow(text) {
+  const st = TUT[T.step];
+  $('tutStep').textContent = 'Tutorial ' + (T.step + 1) + ' von ' + TUT.length + ' · ' + st.title;
+  $('tutText').textContent = text || st.text;
+}
+function startTutorial() {
+  startSolo();
+  T = { step: 0, tries: 0, setup: null, sawAim: false, moved: false, phi0: 0 };
+  G.cued = true;
+  $('tut').hidden = false; $('kraft').hidden = true;
+  tutShow();
+}
+function tutEnd(done) {
+  if (!T) return;
+  T = null;
+  $('tut').hidden = true; $('kraft').hidden = !!M;
+  if (done) { banner('Geschafft!'); snd.twenty(2); toast('Die Regeln und alles Weitere stehen im Menü unter „Hilfe“.', 4.5); }
+}
+function tutNext() {
+  T.step++; T.tries = 0; T.sawAim = false; T.moved = false;
+  if (T.step >= TUT.length) return tutEnd(true);
+  T.setup = TUT[T.step].setup || null;
+  if (T.setup && G.phase === 'aim' && G.aimDisc) { const f = T.setup; T.setup = null; f(); }      // the disc is already lying there: set the task up now
+  if (G.aimDisc) T.phi0 = G.aimDisc.phi;
+  snd.pop(); tutShow();
+}
+function tutShot(r) {                          // a practice shot has come to rest
+  const st = TUT[T.step];
+  if (!st.shot) return;
+  T.tries++;
+  if (st.shot(r) || (st.max && T.tries >= st.max)) tutNext(); else { tutShow(st.miss); if (st.setup) T.setup = st.setup; }
+}
+function tutPoll() {                           // tasks that are not a shot
+  const st = TUT[T.step];
+  if (!st.poll) return;
+  if (G.mode === 'aim') T.sawAim = true;
+  if (G.aimDisc && Math.abs(G.aimDisc.phi - T.phi0) > 0.03) T.moved = true;
+  if (st.poll()) return tutNext();
+  const h = st.hint && st.hint();
+  if (h && $('tutText').textContent !== h) tutShow(h);
 }
 function startSolo() { net.fresh = false; leaveMatch(); wipeBoard(); closeOv(); resetView(); hud(); G.cued = false; after(0.25, nextDisc); }
 function startLocal() {
@@ -1132,7 +1185,7 @@ function stroke(t, x, y) {
   if (ptr.s.length > 80) ptr.s.shift();
   const v = velocity(ptr.s, 32), sp = Math.hypot(v.x, v.y);
   ptr.s[ptr.s.length - 1].v = sp;
-  if (sp < REST && !ptr.pass) { ptr.sx = x; ptr.sy = y; }                 // standing still: this is where the stroke starts from
+  if (sp < REST && !ptr.pass) { ptr.sx = prev.x; ptr.sy = prev.y; }       // standing still: where the finger lay is where the stroke starts from
   if (!mineDisc()) { ptr.pass = null; return; }                           // no disc to flick yet: keep following the finger
   const p = discPx();
   if (!ptr.pass) {
@@ -1251,7 +1304,17 @@ function setMode(m) {
 }
 
 /* ---------- buttons ---------- */
-function click(id, fn) { $(id).addEventListener('click', () => { snd.resume(); snd.ui(); fn(); }); }
+/* A match is mostly waiting for the other player: keep the screen from dimming and locking meanwhile. The browser only
+   grants this after a tap and takes it back whenever the page is hidden, so it is asked for again on every tap and on return. */
+let awake = null;
+function keepAwake() {
+  try {
+    if (!navigator.wakeLock || document.hidden || (awake && !awake.released)) return;
+    navigator.wakeLock.request('screen').then((w) => { awake = w; }, () => {});
+  } catch (e) { /* not available here */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) keepAwake(); });
+function click(id, fn) { $(id).addEventListener('click', () => { snd.resume(); snd.ui(); keepAwake(); fn(); }); }
 function setSoundIcon() {
   $('icoSound').setAttribute('d', settings.sound
     ? 'M4 10v4h3l5 4V6L7 10H4zM16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11'
@@ -1278,6 +1341,10 @@ click('kPlus', () => nudgeSens(5));
 click('btnMenu', () => { net.fresh = false; $('joinChip').hidden = true; $('mResume').hidden = !M; $('sensPanel').hidden = true; openOv('menu'); lobbyUi(); });
 click('mResume', () => { if (M && M.phase !== 'play') showRound(); else closeOv(); });
 click('mSolo', startSolo);
+click('mTut', startTutorial);
+click('tutSkip', () => tutEnd(false));
+click('mHelp', () => { $('helpProbe').hidden = !net.link; $('helpText').scrollTop = 0; openOv('help'); });
+click('helpBack', () => { openOv('menu'); lobbyUi(); });
 click('mLocal', startLocal);
 click('mOnline', () => net.enter());
 click('joinChip', () => net.enter());
@@ -1344,6 +1411,7 @@ function tick(dt) {
     if (K.atRest(world) && !spin && G.movingT > 0.35) settle();
   }
   if (ptr.mode === 'stroke' && ptr.pass && performance.now() - ptr.pass.wall > PEAK_WAIT + 30) strike();      // the finger stopped dead after the disc
+  if (T) tutPoll();
   net.tick(dt);
   snd.ambient(dt);
   const fl = 0.86 + 0.1 * Math.sin(now / 90) + 0.07 * Math.sin(now / 37) + 0.05 * Math.sin(now / 13);
@@ -1372,5 +1440,5 @@ function start() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
-if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound };
+if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });

@@ -20,7 +20,7 @@
   var RELAYS = window.__CROK_BROKERS || ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
   var LOGIN = { 'public.cloud.shiftr.io': ['public', 'public'] };      // that relay's open guest login, as its documentation gives it
   function options(url, o) { var h = url.replace(/^wss?:\/\//, '').replace(/[:/].*$/, ''); if (LOGIN[h]) { o.username = LOGIN[h][0]; o.password = LOGIN[h][1]; } return o; }
-  var BEAT = 2500, SILENT = 9000, GAP = 70;      // ms: repeat state; drop a silent phone; shortest pause between two sends
+  var BEAT = 2500, SILENT = 9000, GAP = 90, GRACE = 3500;      // ms: repeat state; drop a silent phone; shortest pause between two sends; time a goodbye may be contradicted
   function join(code, cid) {
     var topic = 'crokinole-zz/v1/' + code + '/', mine = {}, n = 0, peers = {}, onPeers = [], onConn = [], clients = [], lastSend = 0, timer = null, wasUp = false;
     function list() {
@@ -44,7 +44,10 @@
       try { m = JSON.parse(text); } catch (e) { return; }
       if (!m || typeof m.c !== 'string' || m.c === cid || m.c.length > 24) return;
       var p = peers[m.c];
-      if (m.bye) { if (p) { delete peers[m.c]; fire(); } return; }
+      /* A goodbye comes from the page itself when it closes, but also from a relay that has lost its line to a phone
+         which is still there through another relay. So a goodbye only shortens the patience: if the phone is heard
+         again within a few seconds it stays, otherwise it goes at the next check. */
+      if (m.bye) { if (p) p.seen = Math.min(p.seen, Date.now() - SILENT + GRACE); return; }
       if (typeof m.n !== 'number' || !m.p || typeof m.p !== 'object') return;
       if (p && m.n <= p.n) { if (m.n === p.n) p.seen = Date.now(); return; }        // an older copy, or the same one by another relay
       var raw = JSON.stringify(m.p), changed = !p || p.raw !== raw;

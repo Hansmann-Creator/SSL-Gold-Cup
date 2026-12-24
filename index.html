@@ -163,6 +163,17 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #linkQr{width:min(190px,60%);margin:4px auto 6px;padding:6px;border-radius:12px;background:#fff;line-height:0}
 #linkQr svg{width:100%;height:auto;display:block}
 #linkUrl{word-break:break-all;user-select:all;-webkit-user-select:all}
+.row2{display:flex;gap:8px}
+.row2 .big{flex:1;text-align:center;min-height:50px;padding:8px 6px}
+#helpText{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:left;margin:0 -6px 4px;padding:0 6px}
+#helpText h3{margin:12px 0 2px;font:700 16px var(--display);color:var(--gold)}
+#helpText p{margin:4px 0 8px;font-size:14.5px;line-height:1.42}
+#helpText a{color:var(--gold)}
+.ov,.card{touch-action:pan-y}
+#tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 112px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
+#tutStep{font:700 15px var(--display);color:var(--gold)}
+#tutText{margin:3px 0 6px;font-size:14.5px;line-height:1.38;font-weight:500;color:var(--cream)}
+#tutSkip{border:0;background:transparent;color:var(--mute);font:600 13px var(--display);padding:6px 0;cursor:pointer;text-decoration:underline}
 .wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 #gauge{position:absolute;left:50%;width:min(300px,calc(100% - 40px));transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 122px);pointer-events:none;opacity:0;transition:opacity .25s}
@@ -182,6 +193,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <div id="kraft"><button id="kMinus" aria-label="Schnipskraft verringern">−</button><span id="kVal">Kraft 100 %</span><button id="kPlus" aria-label="Schnipskraft erhöhen">+</button></div>
 <div id="cue" aria-hidden="true"><svg viewBox="0 0 132 40" width="132" height="40"><path class="tb" d="M4 33h124"/><g class="ln"><path d="M70 16h12M66 24h18"/></g><circle class="dk" cx="56" cy="22" r="9"/><g class="fg"><rect x="8" y="14" width="36" height="15" rx="7.5"/><path d="M33 17.5h7v6h-7z" class="nail"/></g></svg><span id="cueText"></span></div>
 <button id="joinChip" hidden>Mitspieler wartet · Mitspielen</button>
+<div id="tut" hidden><b id="tutStep"></b><p id="tutText"></p><button id="tutSkip">Tutorial beenden</button></div>
 <div id="turn" hidden></div>
 <div id="hint"></div>
 <div id="modes" role="group" aria-label="Was der Finger tut">
@@ -194,7 +206,34 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <button class="big go" id="mOnline"><b>Zu zweit · zwei Handys</b><small id="mOnlineSub">Live gegeneinander, jeder an seinem Gerät</small></button>
   <button class="big" id="mLocal"><b>Zu zweit · ein Handy</b><small>Abwechselnd schnipsen und weiterreichen</small></button>
   <button class="big" id="mSolo"><b>Allein üben</b><small>Endlos Steine, Regler für Brett und Stoß</small></button>
+  <div class="row2"><button class="big" id="mTut"><b>Tutorial</b><small>1 Minute</small></button><button class="big" id="mHelp"><b>Hilfe</b><small>Bedienung &amp; Regeln</small></button></div>
   <button class="big" id="mResume" hidden><b>Zurück zur Partie</b></button>
+</div></div>
+<div id="help" class="ov"><div class="card">
+  <h2>Hilfe</h2>
+  <div id="helpText">
+    <h3>Schnipsen</h3>
+    <p>Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch. Je schneller der Finger, desto weiter läuft der Stein. Der Stein läuft dorthin, wohin der Finger zeigt. Wer ihn nur am Rand erwischt, schickt ihn schräg weg.</p>
+    <p>Ein Finger, der auf dem Stein liegt, kann ihn nicht schnipsen. Ein langsames Schieben zählt nicht („Zu zaghaft“).</p>
+    <h3>Ausrichten</h3>
+    <p>Tippe unten auf „Ausrichten“. Dann kannst du den Stein anfassen und auf deiner Linie verschieben, daneben ziehen, um dich umzusehen, und dich mit zwei Fingern vorlehnen. Doppeltippen setzt den Blick zurück. Mit „Schnipsen“ geht es zurück.</p>
+    <h3>Ziel</h3>
+    <p>Steine so spielen, dass sie am Ende der Runde möglichst weit innen liegen. Die Felder zählen von außen nach innen 5, 10 und 15 Punkte, das Loch in der Mitte 20.</p>
+    <h3>Regeln</h3>
+    <p>Jeder hat pro Runde 8 Steine, es wird abwechselnd geschnipst.</p>
+    <p><b>Liegt ein gegnerischer Stein auf dem Brett,</b> muss dein Schuss einen treffen, direkt oder über einen eigenen Stein. <b>Liegt keiner,</b> muss dein Stein im 15er-Feld liegen bleiben oder dessen Linie berühren.</p>
+    <p>Gelingt das nicht, ist der Schuss ungültig: Dein Stein und alle eigenen Steine, die er bewegt hat, kommen vom Brett.</p>
+    <p>Ein Stein im Loch zählt 20 für seinen Besitzer und wird herausgenommen. Ein Stein, der die äußere Linie berührt, ist raus. Liegt ein Stein auf einer Linie zwischen zwei Feldern, zählt das niedrigere.</p>
+    <h3>Wertung</h3>
+    <p>Am Rundenende zählt jeder seine Steine auf dem Brett plus seine 20er. Wer mehr hat, bekommt 2 Punkte, bei Gleichstand jeder 1. Gespielt werden 4 Runden, das Anspiel wechselt.</p>
+    <h3>Zu zweit</h3>
+    <p><b>Zwei Handys:</b> Einer tippt auf „Zu zweit · zwei Handys“ und gibt den Code oder Link weiter. Sobald die andere Person ihn öffnet, beginnt die Partie. Jeder sieht live, was der andere tut.</p>
+    <p><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen; das Brett dreht sich zur anderen Seite.</p>
+    <h3>Wenn etwas hakt</h3>
+    <p>Zu schwach oder zu stark? Beim Üben stellst du oben links die Kraft ein. Kein Ton? Lautsprecher-Knopf oben rechts und Stummschalter am Handy prüfen. Steht „Gegner nicht verbunden“ da, wartet das Spiel; nach dem Wiederöffnen der Seite geht die Partie weiter.</p>
+    <p id="helpProbe" hidden><a href="verbindung.html">Verbindungstest öffnen</a></p>
+  </div>
+  <button class="big go" id="helpBack"><b>Zurück</b></button>
 </div></div>
 <div id="lobby" class="ov"><div class="card">
   <h2>Zwei Handys</h2>
