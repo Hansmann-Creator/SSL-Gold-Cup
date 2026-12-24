@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Crokinole Verbindungstest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{margin:0;padding:20px;background:#1a0e07;color:#fff3dc;font:16px/1.5 system-ui,sans-serif}
+h1{font-size:22px;margin:0 0 4px;color:#ffc94a}
+p{margin:6px 0 14px;color:#d8c3a5}
+li{margin:8px 0}
+.ok{color:#8fe3a0}.bad{color:#ff8a7a}
+</style>
+</head>
+<body>
+<h1>Verbindungstest</h1>
+<p>Prüft, ob dieses Gerät die Vermittlungsdienste erreicht und ob ein zweites Gerät im selben Raum ankommt. Öffne dieselbe Adresse auf dem zweiten Gerät.</p>
+<p id="room"></p>
+<ul id="relays"></ul>
+<p id="peers"></p>
+<script src="mqtt.min.js"></script>
+<script src="link.js"></script>
+<script>
+(function () {
+  var m = /^#spiel-([a-z0-9]{4,12})$/.exec(location.hash), code = m ? m[1] : 'probe' + Math.random().toString(36).slice(2, 6);
+  if (!m) { try { history.replaceState(null, '', '#spiel-' + code); } catch (e) { location.hash = 'spiel-' + code; } }
+  var cid = Math.random().toString(36).slice(2, 12), rows = [], peers = [];
+  document.getElementById('room').textContent = 'Raum: ' + code + ' · dieses Gerät: ' + cid;
+  // each relay on its own: how long until connected, and how long a message takes there and back
+  window.CrokLink.relays.forEach(function (url, i) {
+    var r = { host: url.replace(/^wss?:\/\//, '').replace(/[:/].*$/, ''), state: 'verbinde', times: [] }, t0 = performance.now(), topic = 'crokinole-zz/probe/' + cid + '/' + i, sent = 0;
+    rows.push(r);
+    var c = window.mqtt.connect(url, { clientId: 'crokprobe_' + cid + '_' + i, connectTimeout: 10000, reconnectPeriod: 0 });
+    var ping = function () { sent = performance.now(); c.publish(topic, 'x'); };
+    c.on('connect', function () { r.connect = Math.round(performance.now() - t0); r.state = 'verbunden'; c.subscribe(topic, function () { ping(); }); });
+    c.on('message', function () { r.times.push(Math.round(performance.now() - sent)); if (r.times.length < 8) setTimeout(ping, 300); });
+    c.on('error', function () { r.state = 'nicht erreichbar'; });
+    c.on('close', function () { if (r.state !== 'verbunden') r.state = 'nicht erreichbar'; });
+  });
+  // the room as the game uses it
+  var room = window.CrokLink.join(code, cid);
+  room.presence({ on: false, probe: true });
+  room.onPeers(function (ch) { peers = ch.peers; });
+  setInterval(function () {
+    var ul = document.getElementById('relays'); ul.textContent = '';
+    rows.forEach(function (r) {
+      var li = document.createElement('li'), t = r.times.slice().sort(function (a, b) { return a - b; });
+      li.className = r.state === 'verbunden' ? 'ok' : r.state === 'verbinde' ? '' : 'bad';
+      li.textContent = r.host + ': ' + r.state + (r.connect ? ' nach ' + r.connect + ' ms' : '') + (t.length ? ' · Nachricht hin und zurück: ' + t[Math.floor(t.length / 2)] + ' ms (kürzeste ' + t[0] + ', längste ' + t[t.length - 1] + ', ' + t.length + ' Messungen)' : '');
+      ul.appendChild(li);
+    });
+    document.getElementById('peers').textContent = 'Andere Geräte in diesem Raum: ' + peers.length + (peers.length ? ' (' + peers.map(function (p) { return p.peer; }).join(', ') + ')' : '');
+    document.getElementById('peers').className = peers.length ? 'ok' : '';
+  }, 500);
+})();
+</script>
+</body>
+</html>
