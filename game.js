@@ -42,8 +42,15 @@ const SET_HEX = '255,201,74';
 
 /* ---------- settings and statistics (this device only) ---------- */
 const SKEY = 'crokinole.settings.v5';
-const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 25, xmas: true };   // mu and e in hundredths, off in per cent
-try { Object.assign(settings, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { /* storage unavailable */ }
+const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 0, run: false, xmas: true, ver: 6 };   // mu and e in hundredths, off in per cent
+try {
+  const st = JSON.parse(localStorage.getItem(SKEY) || '{}');
+  Object.assign(settings, st);
+  /* Up to version 5 a stroke that passed a little beside the middle of the disc sent it off to the side. On a phone the
+     disc is some 6 mm across and lies under the fingertip: nobody can steer by which side of it the finger passes, so
+     that only made shots wander. It is off unless switched on by hand, also for those who had the old default stored. */
+  if (st.ver !== 6) { settings.off = 0; settings.ver = 6; }
+} catch (e) { /* storage unavailable */ }
 const applyPhysics = () => K.setParams({ mu: settings.mu / 100, e: settings.e / 100 });
 applyPhysics();
 function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } }
@@ -903,17 +910,25 @@ function leaveMatch() {
    worth of the discs lying on the board right now. That number is shown large, with its two parts beneath it, and
    one line says who is ahead by how much. The match (rounds won count 2, drawn rounds 1) stands in the head line. */
 const lastTot = [-1, -1];
+/* The match is counted in rounds won. Inside, a won round is 2 points and a drawn one 1 for each, so half the points
+   is the number of rounds, with a drawn round as a half. */
+const inRounds = (p) => (p % 2 ? (p > 1 ? (p - 1) / 2 : '') + '½' : String(p / 2));
 function scoreHud() {
   if (!M) return;
   const board = K.boardScore(world), tot = [0, 1].map((s) => board[s] + 20 * M.tw[s]);
   $('scRound').textContent = M.phase === 'matchEnd' ? 'Ende' : 'Runde ' + M.round + '/' + ROUNDS;
-  $('scMatch0').textContent = M.pts[0]; $('scMatch1').textContent = M.pts[1];
+  $('scLeft').style.visibility = M.phase === 'play' ? '' : 'hidden';
+  $('scMatch0').textContent = inRounds(M.pts[0]); $('scMatch1').textContent = inRounds(M.pts[1]);
   for (const s of [0, 1]) {
     const r = $('scRow' + s), b = r.querySelector('b');
     r.querySelector('.nm').textContent = nameOf(s);
-    r.querySelector('.left').textContent = M.phase === 'play' ? M.left[s] + (M.left[s] === 1 ? ' Stein' : ' Steine') : '';
-    r.querySelector('small').textContent = (M.tw[s] ? M.tw[s] + ' × 20 + ' : '') + 'Brett ' + board[s];
-    b.textContent = tot[s];
+    const sm = r.querySelector('.brk');
+    $('scLeft' + s).textContent = M.left[s];                     // discs still to be played
+    /* What is in the hole is safe; what lies on the board can still be shot off. The two are told apart. */
+    sm.textContent = '';
+    if (M.tw[s]) { const safe = document.createElement('em'); safe.textContent = 20 * M.tw[s] + ' sicher'; sm.append(safe, ' + '); }
+    sm.append('Brett ' + board[s]);
+    b.textContent = tot[s]; b.classList.toggle('long', tot[s] >= 100);
     if (lastTot[s] >= 0 && lastTot[s] !== tot[s]) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     lastTot[s] = tot[s];
     r.classList.toggle('on', M.phase === 'play' && M.turn === s);
@@ -1002,9 +1017,9 @@ function showRound() {
   for (const s of [0, 1]) {
     const row = $('rdRow' + s), td = row.querySelectorAll('td');
     row.querySelector('span').textContent = nameOf(s);
-    td[0].textContent = r.tw[s] + ' × 20'; td[1].textContent = r.board[s]; td[2].textContent = r.tot[s]; td[3].textContent = '+' + r.add[s];
+    td[0].textContent = r.tw[s] + ' × 20'; td[1].textContent = r.board[s]; td[2].textContent = r.tot[s]; td[3].textContent = r.add[s] ? '+' + inRounds(r.add[s]) : '–';
   }
-  $('roundNote').textContent = 'Stand: ' + nameOf(0) + ' ' + M.pts[0] + ' · ' + nameOf(1) + ' ' + M.pts[1];
+  $('roundNote').textContent = 'Runden: ' + nameOf(0) + ' ' + inRounds(M.pts[0]) + ' · ' + nameOf(1) + ' ' + inRounds(M.pts[1]);
   $('roundGo').querySelector('b').textContent = end ? 'Revanche' : 'Nächste Runde';
   $('roundMenu').hidden = !end;
   openOv('round'); scoreHud();
@@ -1060,7 +1075,7 @@ function showHist() {
     const online = e.mode === 'online', a = online ? e.me : 0, b = 1 - a, pa = e.pts[a], pb = e.pts[b], d = new Date(e.t), two = (n) => String(n).padStart(2, '0');
     const res = online ? (pa > pb ? 'Sieg' : pa < pb ? 'Niederlage' : 'Unentschieden') : pa > pb ? 'Blau gewinnt' : pa < pb ? 'Rot gewinnt' : 'Unentschieden';
     const row = el('div', 'hEntry ' + (online ? (pa > pb ? 'win' : pa < pb ? 'loss' : 'draw') : 'draw'));
-    const top = el('div', 'hTop'); top.append(el('b', '', res + ' ' + pa + ' : ' + pb), el('span', '', two(d.getDate()) + '.' + two(d.getMonth() + 1) + '. ' + two(d.getHours()) + ':' + two(d.getMinutes())));
+    const top = el('div', 'hTop'); top.append(el('b', '', res + ' ' + inRounds(pa) + ' : ' + inRounds(pb)), el('span', '', two(d.getDate()) + '.' + two(d.getMonth() + 1) + '. ' + two(d.getHours()) + ':' + two(d.getMinutes())));
     const rounds = el('div', 'hRounds');
     let twA = 0, twB = 0;
     e.rounds.forEach((r, k) => {
@@ -1069,7 +1084,7 @@ function showHist() {
       if (r) { twA += r[2 + a]; twB += r[2 + b]; }
       rounds.append(c);
     });
-    row.append(top, el('div', 'hWho', (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · 20er ' + twA + ' : ' + twB), rounds);
+    row.append(top, el('div', 'hWho', 'Runden ' + (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · 20er ' + twA + ' : ' + twB), rounds);
     box.append(row);
   }
   box.scrollTop = 0;
@@ -1467,7 +1482,12 @@ function strike() {
   if (!ps || !mineDisc()) { ptr.mode = 'dead'; return; }
   const p = discPx(), last = ptr.s[ptr.s.length - 1];
   if (Math.hypot(ptr.sx - p.x, ptr.sy - p.y) < p.core) return voidStroke('Neben dem Stein ansetzen');
-  const f = flickVector(strokeDir(ps), peakSpeed(last.t), ps.x, ps.y, p);
+  /* How hard? Normally the top speed of the stroke, wherever along it the disc lay: the same wipe gives the same shot.
+     With "Anlauf zählt" it is the speed the finger had when it reached the disc, as at a real board: set the finger
+     down close to the disc and it has hardly gathered speed; give it room and it arrives fast. */
+  let sp = peakSpeed(last.t);
+  if (settings.run) { let at = ptr.s[0]; for (const q of ptr.s) if (q.t <= ps.t + 16) at = q; sp = Math.max(at.v, 0.5 * sp); }      // (the speed is measured over the last 32 ms, so the sample a moment after the pass is the one centred on it)
+  const f = flickVector(strokeDir(ps), sp, ps.x, ps.y, p);
   if (!f || f.inward <= 0.1) { ptr.mode = 'dead'; return; }
   if (f.finger < MIN_FINGER) return voidStroke('Zu zaghaft');
   ptr.mode = 'done';
@@ -1648,9 +1668,12 @@ const SLIDERS = [['sens', 'sens', (v) => v + ' %'], ['mu', 'mu', (v) => (v / 100
 function showSliders() { for (const [id, key, fmt] of SLIDERS) { $(id).value = settings[key]; $(id + 'Out').textContent = fmt(settings[key]); } $('kVal').textContent = 'Kraft ' + settings.sens + ' %'; }
 const nudgeSens = (d) => { settings.sens = clamp(settings.sens + d, 50, 200); showSliders(); saveSettings(); };
 for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { settings[key] = +$(id).value; showSliders(); applyPhysics(); saveSettings(); });
-click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 25 }); showSliders(); applyPhysics(); saveSettings(); });
+click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 0, run: false }); applyRun(); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
 click('xmasBtn', () => { settings.xmas = !settings.xmas; applyXmas(); saveSettings(); });
+function applyRun() { const b = $('runBtn'); b.textContent = 'Anlauf zählt: ' + (settings.run ? 'an' : 'aus'); b.setAttribute('aria-pressed', String(!!settings.run)); }
+click('runBtn', () => { settings.run = !settings.run; applyRun(); saveSettings(); });
+applyRun();
 applyXmas();
 
 /* ---------- frame loop ---------- */
