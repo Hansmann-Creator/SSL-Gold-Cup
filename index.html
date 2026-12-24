@@ -30,6 +30,7 @@ button,input{font:inherit;color:inherit}
 
 <style>
 #app{position:fixed;inset:0;overflow:hidden}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 56%,rgba(0,0,0,0) 52%,rgba(8,3,0,.5) 100%)}
 #app>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fx,#labels,#vig{pointer-events:none}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 52%,transparent 55%,rgba(10,4,1,.62) 100%)}
@@ -41,6 +42,7 @@ button,input{font:inherit;color:inherit}
 </style>
 <canvas id="gl" aria-label="Crokinole-Brett"></canvas>
 <div id="vig"></div>
+<div id="vig"></div>
 <canvas id="fx"></canvas>
 <div id="labels"></div>
 
@@ -51,15 +53,25 @@ button,input{font:inherit;color:inherit}
 #count b{display:block;font:700 22px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums;margin-top:2px}
 #count div:first-child b{color:var(--gold)}
 #tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:150px;pointer-events:auto}
-#score{padding:7px 10px 6px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--mute)}
-#scRound{font-size:12px;letter-spacing:.03em;margin-bottom:2px}
-#score table{border-collapse:collapse}
-#score th,#score td{padding:1px 5px;text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
-#score thead th{font-size:10.5px;color:var(--mute);letter-spacing:.04em}
-#score tbody th{text-align:left;color:var(--cream);font-size:14px;white-space:nowrap;padding-left:0}
-#score tbody td{color:var(--cream);font-size:15px}
-#score tbody td:first-of-type{color:var(--gold);font-weight:700}
-#score tr.on th span{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
+#score{flex:1;min-width:0;max-width:250px;padding:7px 10px 7px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--mute)}
+#scHead{display:flex;justify-content:space-between;gap:8px;font-size:11.5px;letter-spacing:.02em;white-space:nowrap;margin-bottom:3px}
+#scMatch b{color:var(--cream);font-weight:700;font-variant-numeric:tabular-nums}
+#scMatch .dot{width:8px;height:8px;margin:0 3px;vertical-align:0}
+#scMatch .dot:last-child{margin-right:0}
+.scRow{display:flex;align-items:center;gap:2px;padding:2px 0 2px 6px;border-left:3px solid transparent;border-radius:3px;margin-left:-6px}
+.scRow.on{border-left-color:var(--gold)}
+.scRow>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+.scRow .nm{color:var(--cream);font-size:15px;font-weight:600}
+.scRow .left{font-size:10.5px;margin-left:6px;white-space:nowrap}
+.scRow small{font-size:10.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scRow>b{font:700 26px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums;min-width:38px;text-align:right;opacity:.75}
+.scRow.ahead>b{color:var(--gold);opacity:1}
+.scRow>b.bump{animation:scBump .7s ease-out}
+@keyframes scBump{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+#scLead{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--cream);white-space:nowrap}
+#scLead.c0,#scLead.c1{background:none}
+#scLead.c0::before,#scLead.c1::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+#scLead.c0::before{background:#4c9bff}#scLead.c1::before{background:#ff6455}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .c0{background:#4c9bff}.c1{background:#ff6455}
 .ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
@@ -81,9 +93,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <div id="top">
   <div id="count"><div>20er<b id="nTw">0</b></div><div>Schüsse<b id="nShots">0</b></div><div>Serie<b id="nStreak">0</b></div></div>
   <div id="score" hidden>
-    <div id="scRound"></div>
-    <table><thead><tr><th></th><th>Pkt</th><th>20er</th><th>Brett</th><th>Rest</th></tr></thead>
-    <tbody><tr id="scRow0"><th><i class="dot c0"></i><span></span></th><td></td><td></td><td></td><td></td></tr><tr id="scRow1"><th><i class="dot c1"></i><span></span></th><td></td><td></td><td></td><td></td></tr></tbody></table>
+    <div id="scHead"><span id="scRound"></span><span id="scMatch" aria-label="Stand der Partie">Partie <i class="dot c0"></i><b id="scMatch0">0</b> : <b id="scMatch1">0</b><i class="dot c1"></i></span></div>
+    <div class="scRow" id="scRow0"><i class="dot c0"></i><div><span><span class="nm"></span><span class="left"></span></span><small></small></div><b></b></div>
+    <div class="scRow" id="scRow1"><i class="dot c1"></i><div><span><span class="nm"></span><span class="left"></span></span><small></small></div><b></b></div>
+    <div id="scLead"></div>
   </div>
   <div id="tools">
     <button class="ib" id="btnMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -108,6 +121,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <input type="range" id="off" min="0" max="100" step="5" value="25">
   <small>Wie stark ein seitlich getroffener Stein zur Seite weggeht.</small>
   <button id="btnDefaults" type="button">Standardwerte</button>
+  <button id="xmasBtn" type="button" aria-pressed="true">Weihnachtsdeko: an</button>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="banner"></div>
@@ -118,6 +132,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #turn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 126px);padding:6px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:16px;white-space:nowrap;pointer-events:none}
 #turn.me{border-color:var(--gold);color:var(--gold)}
 #app.match #gauge{bottom:calc(env(safe-area-inset-bottom) + 170px)}
+#app.match #cue{top:calc(env(safe-area-inset-top) + 148px)}
+#app.match #toast{top:calc(env(safe-area-inset-top) + 208px)}
 #cue{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 124px);transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 17px var(--display);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #cue.show{opacity:1;transform:translate(-50%,0)}
 #cue .tb{stroke:rgba(255,243,220,.35);stroke-width:2;stroke-linecap:round;fill:none}
@@ -169,6 +185,21 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #helpText h3{margin:12px 0 2px;font:700 16px var(--display);color:var(--gold)}
 #helpText p{margin:4px 0 8px;font-size:14.5px;line-height:1.42}
 #helpText a{color:var(--gold)}
+.row2 .big b{font-size:16.5px}
+#histList{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:left;margin:6px -6px 4px;padding:0 6px}
+.hEntry{padding:9px 11px 8px;margin-bottom:8px;border-radius:14px;background:rgba(255,243,220,.05);border:2px solid var(--line);border-left-width:5px}
+.hEntry.win{border-left-color:var(--gold)}.hEntry.loss{border-left-color:#8a5a48}
+.hTop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.hTop b{font:700 17px var(--display);color:var(--cream)}
+.hEntry.win .hTop b{color:var(--gold)}
+.hTop span,.hWho{font-size:12px;color:var(--mute);white-space:nowrap}
+.hWho{margin:1px 0 6px}
+.hRounds{display:flex;gap:6px}
+.hRounds span{flex:1;padding:3px 0 4px;border-radius:8px;background:rgba(0,0,0,.22);text-align:center;border-bottom:2px solid transparent}
+.hRounds span.w{border-bottom-color:var(--gold)}
+.hRounds i{display:block;font-style:normal;font-size:10.5px;color:var(--mute)}
+.hRounds b{font-size:14px;color:var(--cream);font-variant-numeric:tabular-nums}
+#histClear{margin-top:10px;padding:8px 12px;min-height:40px;background:none;border:0;color:var(--mute);font-size:13.5px;text-decoration:underline;cursor:pointer}
 .ov,.card{touch-action:pan-y}
 #tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 112px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
 #tutStep{font:700 15px var(--display);color:var(--gold)}
@@ -206,17 +237,24 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <button class="big go" id="mOnline"><b>Zu zweit · zwei Handys</b><small id="mOnlineSub">Live gegeneinander, jeder an seinem Gerät</small></button>
   <button class="big" id="mLocal"><b>Zu zweit · ein Handy</b><small>Abwechselnd schnipsen und weiterreichen</small></button>
   <button class="big" id="mSolo"><b>Allein üben</b><small>Endlos Steine, Regler für Brett und Stoß</small></button>
-  <div class="row2"><button class="big" id="mTut"><b>Tutorial</b><small>1 Minute</small></button><button class="big" id="mHelp"><b>Hilfe</b><small>Bedienung &amp; Regeln</small></button></div>
+  <div class="row2"><button class="big" id="mTut"><b>Tutorial</b><small>1 Minute</small></button><button class="big" id="mHelp"><b>Hilfe</b><small>Regeln</small></button><button class="big" id="mHist"><b>Verlauf</b><small>Partien</small></button></div>
   <button class="big" id="mResume" hidden><b>Zurück zur Partie</b></button>
+</div></div>
+<div id="hist" class="ov"><div class="card">
+  <h2>Bisherige Partien</h2>
+  <p class="mute" id="histSum"></p>
+  <div id="histList"></div>
+  <button class="big go" id="histBack"><b>Zurück</b></button>
+  <button id="histClear" hidden>Verlauf löschen</button>
 </div></div>
 <div id="help" class="ov"><div class="card">
   <h2>Hilfe</h2>
   <div id="helpText">
     <h3>Schnipsen</h3>
-    <p>Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch. Je schneller der Finger, desto weiter läuft der Stein. Der Stein läuft dorthin, wohin der Finger zeigt. Wer ihn nur am Rand erwischt, schickt ihn schräg weg.</p>
+    <p>Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch. Je schneller der Finger, desto weiter läuft der Stein, etwa im gleichen Maß: anderthalbmal so schnell gewischt läuft er gut anderthalbmal so weit. Der Stein läuft dorthin, wohin der Finger zeigt. Wer ihn nur am Rand erwischt, schickt ihn schräg weg.</p>
     <p>Ein Finger, der auf dem Stein liegt, kann ihn nicht schnipsen. Ein langsames Schieben zählt nicht („Zu zaghaft“).</p>
     <h3>Ausrichten</h3>
-    <p>Tippe unten auf „Ausrichten“. Dann kannst du den Stein anfassen und auf deiner Linie verschieben, daneben ziehen, um dich umzusehen, und dich mit zwei Fingern vorlehnen. Doppeltippen setzt den Blick zurück. Mit „Schnipsen“ geht es zurück.</p>
+    <p>Tippe unten auf „Ausrichten“. Dann kannst du den Stein anfassen und auf deiner Linie verschieben, daneben ziehen, um dich umzusehen. Mit zwei Fingern: auseinanderziehen lehnt dich vor, zusammenschieben zurück; beide Finger gemeinsam verschieben rückt den Blick nach links, rechts, vorn oder hinten, so weit das Brett reicht. Doppeltippen setzt den Blick zurück. Mit „Schnipsen“ geht es zurück.</p>
     <h3>Ziel</h3>
     <p>Steine so spielen, dass sie am Ende der Runde möglichst weit innen liegen. Die Felder zählen von außen nach innen 5, 10 und 15 Punkte, das Loch in der Mitte 20.</p>
     <h3>Regeln</h3>
@@ -225,7 +263,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <p>Gelingt das nicht, ist der Schuss ungültig: Dein Stein und alle eigenen Steine, die er bewegt hat, kommen vom Brett.</p>
     <p>Ein Stein im Loch zählt 20 für seinen Besitzer und wird herausgenommen. Ein Stein, der die äußere Linie berührt, ist raus. Liegt ein Stein auf einer Linie zwischen zwei Feldern, zählt das niedrigere.</p>
     <h3>Wertung</h3>
-    <p>Am Rundenende zählt jeder seine Steine auf dem Brett plus seine 20er. Wer mehr hat, bekommt 2 Punkte, bei Gleichstand jeder 1. Gespielt werden 4 Runden, das Anspiel wechselt.</p>
+    <p>Am Rundenende zählt jeder seine Steine auf dem Brett (5, 10 oder 15 je nach Feld) plus 20 für jeden Stein im Loch. Wer mehr hat, bekommt 2 Punkte, bei Gleichstand jeder 1. Gespielt werden 4 Runden, das Anspiel wechselt.</p><p>Oben links steht während der Runde für jeden die große Zahl: 20er und Brett schon zusammengezählt, so als wäre die Runde jetzt vorbei. Darunter steht, wer mit wie viel führt. „Partie“ zeigt die Punkte aus den beendeten Runden.</p><p>Jede zu Ende gespielte Partie steht danach im Menü unter „Verlauf“, mit dem Ergebnis jeder Runde. Der Verlauf liegt nur auf diesem Handy, in diesem Browser.</p>
     <h3>Zu zweit</h3>
     <p><b>Zwei Handys:</b> Einer tippt auf „Zu zweit · zwei Handys“ und gibt den Code oder Link weiter. Sobald die andere Person ihn öffnet, beginnt die Partie. Jeder sieht live, was der andere tut.</p>
     <p><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen; das Brett dreht sich zur anderen Seite.</p>

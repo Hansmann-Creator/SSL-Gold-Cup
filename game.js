@@ -20,13 +20,20 @@ const FINGER_MASS = 15, FINGER_E = 0.4, FINGER_MU = 0.5, FINGER_MAX = 290;
 const K_N = (1 + FINGER_E) / (1 + C.MASS / FINGER_MASS), K_T = 1 / (3 + C.MASS / FINGER_MASS);
 const DISC_MAX = FINGER_MAX * K_N;
 /* How fast is the finger? A phone shows 64 px to the centimetre, so 6400 px/s is a fingertip moving at 1 m/s on the
-   glass. The blow is that true speed times GAIN, in a straight line: twice the finger's speed gives twice the blow, at
-   every strength, so a shot can be dosed by feel. GAIN makes up for the few centimetres of run-up a phone allows; its
-   value is a matter of feel and can be set on the practice screen. The ceiling is what a finger can do at a real board. */
-const GAIN = 2;
+   glass. From that speed follows the speed of the blow, along a curve with one fixed point: MID_GLASS on the glass gives
+   MID_BLOW, the blow that carries a disc from the line to the middle of the board. Around it the blow grows with the
+   finger's speed to the power CURVE. A disc runs as far as the square of its speed, so with 0.55 the distance it runs
+   grows almost in step with the finger: half as fast again goes about half as far again. (In a straight line, which
+   was tried first, the same step carried the disc more than twice as far, and medium and a little harder lay too far
+   apart to dose.) Below LOW_GLASS the blow falls off in a straight line, so the gentlest stroke that still counts as a
+   flick moves a disc only a few centimetres.
+   What happens between finger and disc after that is unchanged physics. The ceiling is what a finger can do at a real
+   board; "Kraft" scales the blow. */
 const PX_PER_CM = 64, GLASS = 1 / PX_PER_CM;
+const MID_GLASS = 40, MID_BLOW = 80, CURVE = 0.55, LOW_GLASS = 20;
 function strikeSpeed(px) {                    // speed of the blow (cm/s) for a finger moving at px/s on the glass
-  const raw = px * GLASS * GAIN * settings.sens / 100, knee = FINGER_MAX - 80;
+  const g = px * GLASS, shape = (x) => MID_BLOW * Math.pow(x / MID_GLASS, CURVE);
+  const raw = (g >= LOW_GLASS ? shape(g) : shape(LOW_GLASS) * g / LOW_GLASS) * settings.sens / 100, knee = FINGER_MAX - 80;
   return raw <= knee ? raw : knee + 80 * Math.tanh((raw - knee) / 80);
 }
 const COL = ['76,155,255', '255,100,85'], GOLD = '255,201,74';
@@ -35,7 +42,7 @@ const SET_HEX = '255,201,74';
 
 /* ---------- settings and statistics (this device only) ---------- */
 const SKEY = 'crokinole.settings.v5';
-const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 25 };   // mu and e in hundredths, off in per cent
+const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 25, xmas: true };   // mu and e in hundredths, off in per cent
 try { Object.assign(settings, JSON.parse(localStorage.getItem(SKEY) || '{}')); } catch (e) { /* storage unavailable */ }
 const applyPhysics = () => K.setParams({ mu: settings.mu / 100, e: settings.e / 100 });
 applyPhysics();
@@ -55,45 +62,82 @@ renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
+renderer.toneMappingExposure = 1.05;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x120904);
-scene.fog = new THREE.Fog(0x120904, 190, 520);
+scene.fog = new THREE.Fog(0x170c06, 210, 560);
 const cam = new THREE.PerspectiveCamera(50, 1, 4, 1200);
 
-scene.add(new THREE.HemisphereLight(0xffe6c4, 0x3a2414, 0.9));
-const lamp = new THREE.SpotLight(0xffdfae, 4.4, 0, 0.7, 0.62, 0);
-lamp.position.set(-30, 132, 84);          // behind the player's shoulder, so lacquer highlights fall away from the eye
+/* Light: a warm lamp from the left throws long, soft shadows across the board and lets the grain and the edges show;
+   a weak light from the player's side keeps the faces of the discs readable; the candle adds its flicker. */
+scene.add(new THREE.HemisphereLight(0xffe2bd, 0x2a180c, 0.5));
+const lamp = new THREE.SpotLight(0xffd9a6, 4.3, 0, 0.66, 0.85, 0);
+lamp.position.set(-62, 124, 30);
+lamp.target.position.set(2, 0, -4);
 lamp.castShadow = true;
 lamp.shadow.mapSize.set(2048, 2048);
 lamp.shadow.camera.near = 60; lamp.shadow.camera.far = 320;
-lamp.shadow.bias = -0.0005; lamp.shadow.normalBias = 0.05; lamp.shadow.radius = 2.5;
+lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.06; lamp.shadow.radius = 4;
 scene.add(lamp, lamp.target);
+const fill = new THREE.DirectionalLight(0xffc79a, 0.55);
+fill.position.set(30, 50, 120);
+scene.add(fill);
 const candleLight = new THREE.PointLight(0xff9034, 900, 300, 2);
 candleLight.position.set(-31, 9, -57);
 scene.add(candleLight);
 
-/* ---------- procedural textures ---------- */
-function canvasTex(size, draw, opts = {}) {
-  const c = document.createElement('canvas');
-  c.width = c.height = size;
-  draw(c.getContext('2d'), size);
+/* ---------- procedural textures: wood grown from noise, a painted room ---------- */
+const maxAniso = renderer.capabilities.getMaxAnisotropy();
+function canvasOf(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function texOf(c, o = {}) {
   const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  if (opts.repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(opts.repeat[0], opts.repeat[1]); }
+  if (!o.data) t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = maxAniso;
+  if (o.repeat) { t.wrapS = t.wrapT = o.mirror ? THREE.MirroredRepeatWrapping : THREE.RepeatWrapping; t.repeat.set(o.repeat[0], o.repeat[1]); }
   return t;
 }
-function grain(ctx, S, rnd, n, cols, aMin, aMax, wMax, ampMax, horizontal) {
-  for (let i = 0; i < n; i++) {
-    const x0 = rnd() * S, amp = 1 + rnd() * ampMax, wl = S * (0.6 + rnd() * 1.4), ph = rnd() * 6.283;
-    ctx.beginPath();
-    for (let y = -8; y <= S + 8; y += S / 28) {
-      const x = x0 + Math.sin(y / wl * 6.283 + ph) * amp;
-      if (horizontal) { if (y <= -8) ctx.moveTo(y, x); else ctx.lineTo(y, x); }
-      else if (y <= -8) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+const rgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+/* Smooth noise on a repeating lattice. */
+function noise2(seed) {
+  const rnd = K.mulberry(seed), N = 256, g = new Float32Array(N * N);
+  for (let i = 0; i < g.length; i++) g[i] = rnd();
+  return (x, y) => {
+    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy);
+    const x0 = xi & 255, x1 = (xi + 1) & 255, y0 = (yi & 255) * N, y1 = ((yi + 1) & 255) * N, a = g[y0 + x0], b = g[y0 + x1], c = g[y1 + x0], d = g[y1 + x1];
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  };
+}
+/* Wood as a field of values 0..1 (0 = the dark line of a growth ring, 1 = pale wood): long streaks along the grain (x),
+   growth lines that wander, and fine pores. One field can be stained in different colours. */
+function woodField(W, H, seed, o) {
+  const n = noise2(seed), f = new Float32Array(W * H);
+  for (let y = 0; y < H; y++) {
+    const v = y / H;
+    for (let x = 0; x < W; x++) {
+      const u = x / W, warp = n(u * o.warpF, v * o.warpF + 7.3) * o.warp;
+      const streak = 0.6 * n(u * o.along, v * o.across + warp * 6) + 0.4 * n(u * o.along * 2.3 + 31, v * o.across * 2.7);
+      let ring = 0.5 + 0.5 * Math.sin((v * o.rings + warp + streak * o.wobble) * 6.2832);
+      ring = ring * ring * (3 - 2 * ring);
+      const pore = n(u * o.along * 9 + 5, v * o.across * 6 + 9);
+      f[y * W + x] = clamp(o.ringMix * ring + (1 - o.ringMix) * streak + (pore - 0.5) * o.pore, 0, 1);
     }
+  }
+  return f;
+}
+function paintWood(f, W, H, dark, light, gamma = 1) {
+  const c = canvasOf(W, H), ctx = c.getContext('2d'), im = ctx.createImageData(W, H), p = im.data, a = rgb(dark), b = rgb(light);
+  for (let i = 0, j = 0; i < f.length; i++, j += 4) {
+    const k = gamma === 1 ? f[i] : Math.pow(f[i], gamma);
+    p[j] = a[0] + (b[0] - a[0]) * k; p[j + 1] = a[1] + (b[1] - a[1]) * k; p[j + 2] = a[2] + (b[2] - a[2]) * k; p[j + 3] = 255;
+  }
+  ctx.putImageData(im, 0, 0);
+  return c;
+}
+function grain(ctx, S, rnd, n, cols, aMin, aMax, wMax, ampMax) {      // hair-fine lines on top: the detail a close look needs
+  for (let i = 0; i < n; i++) {
+    const y0 = rnd() * S, amp = 1 + rnd() * ampMax, wl = S * (0.6 + rnd() * 1.4), ph = rnd() * 6.283;
+    ctx.beginPath();
+    for (let x = -8; x <= S + 8; x += S / 28) { const y = y0 + Math.sin(x / wl * 6.283 + ph) * amp; if (x <= -8) ctx.moveTo(x, y); else ctx.lineTo(x, y); }
     ctx.strokeStyle = cols[(rnd() * cols.length) | 0];
     ctx.globalAlpha = aMin + rnd() * (aMax - aMin);
     ctx.lineWidth = 0.5 + rnd() * wMax;
@@ -101,77 +145,98 @@ function grain(ctx, S, rnd, n, cols, aMin, aMax, wMax, ampMax, horizontal) {
   }
   ctx.globalAlpha = 1;
 }
+const MAPLE = { along: 3, across: 64, rings: 19, warp: 1.1, warpF: 2.2, wobble: 0.7, ringMix: 0.42, pore: 0.14 };
 
-const boardTex = canvasTex(2048, (ctx, S) => {
-  const rnd = K.mulberry(1876), pp = S / (2 * C.R_SURF), c = S / 2;
-  const disc = (r, fill) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(c, c, r * pp, 0, 6.2832); ctx.fill(); };
-  ctx.fillStyle = '#e0b168'; ctx.fillRect(0, 0, S, S);        // maple: the 5 ring
-  let x = 0;
-  while (x < S) {
-    const w = S * (0.1 + rnd() * 0.1);
-    ctx.fillStyle = rnd() < 0.5 ? '#cc9a52' : '#edc888';
-    ctx.globalAlpha = 0.1 + rnd() * 0.14; ctx.fillRect(x, 0, w, S);
-    x += w;
+/* The playing surface: one piece of maple, as on a real board. All three scoring fields are the same wood and their
+   numbers are equally strong: a disc may come to rest in any of them. Only the narrow band outside the outer line is
+   stained a shade darker, because a disc touching that line is out. */
+const boardField = woodField(1024, 1024, 1876, MAPLE);
+const boardTex = (() => {
+  const S = 2048, c = canvasOf(S, S), ctx = c.getContext('2d'), rnd = K.mulberry(77), pp = S / (2 * C.R_SURF), m = S / 2;
+  const ring = (r) => { ctx.beginPath(); ctx.arc(m, m, r * pp, 0, 6.2832); };
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(paintWood(boardField, 1024, 1024, '#c79a5c', '#efd09a'), 0, 0, S, S);
+  let y = 0;                                                    // the boards the surface is glued from
+  while (y < S) {
+    const h = S * (0.1 + rnd() * 0.08);
+    ctx.fillStyle = rnd() < 0.5 ? '#b98a4c' : '#f6dcae'; ctx.globalAlpha = 0.05 + rnd() * 0.1; ctx.fillRect(0, y, S, h);
+    ctx.globalAlpha = 0.16; ctx.fillStyle = '#7a5226'; ctx.fillRect(0, y, S, 1.5);
+    y += h;
   }
   ctx.globalAlpha = 1;
-  disc(C.R_10, '#c8853d');                                     // cherry: the 10 ring
-  disc(C.R_15, '#6b3a1f');                                     // walnut: the 15 circle
-  grain(ctx, S, rnd, 600, ['#a67435', '#8a5a2a', '#f3d6a0', '#5a3413'], 0.05, 0.2, 2.6, 9);
-  ctx.strokeStyle = '#2b1709'; ctx.lineWidth = Math.max(4, C.LINE_W * pp);
-  for (const r of [C.R_10, C.R_LINE]) { ctx.beginPath(); ctx.arc(c, c, r * pp, 0, 6.2832); ctx.stroke(); }
+  grain(ctx, S, rnd, 520, ['#9a6c34', '#7d5226', '#f7e2b8'], 0.04, 0.16, 1.8, 7);
+  ctx.save(); ring(C.R_SURF + 1); ring(C.R_LINE + C.LINE_W / 2); ctx.clip('evenodd'); ctx.fillStyle = 'rgba(92,52,20,.3)'; ctx.fillRect(0, 0, S, S); ctx.restore();      // outside the outer line
+  let g = ctx.createRadialGradient(m, m, (C.R_SURF - 1.6) * pp, m, m, C.R_SURF * pp);        // the surface darkens a little towards its edge
+  g.addColorStop(0, 'rgba(40,20,6,0)'); g.addColorStop(1, 'rgba(40,20,6,.3)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  ctx.strokeStyle = '#1d1008'; ctx.lineCap = 'butt';
+  ctx.lineWidth = Math.max(4, C.LINE_W * pp);
+  for (const r of [C.R_15, C.R_10, C.R_LINE]) { ring(r); ctx.stroke(); }
   for (let k = 0; k < 4; k++) {
     const a = (45 + 90 * k) * Math.PI / 180, sx = Math.sin(a), cz = Math.cos(a);
-    ctx.beginPath(); ctx.moveTo(c + C.R_10 * pp * sx, c + C.R_10 * pp * cz); ctx.lineTo(c + C.R_LINE * pp * sx, c + C.R_LINE * pp * cz); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(m + C.R_10 * pp * sx, m + C.R_10 * pp * cz); ctx.lineTo(m + C.R_LINE * pp * sx, m + C.R_LINE * pp * cz); ctx.stroke();
   }
-  ctx.strokeStyle = '#f0c75e'; ctx.lineWidth = Math.max(5, C.LINE_W * pp * 1.2);
-  ctx.beginPath(); ctx.arc(c, c, C.R_15 * pp, 0, 6.2832); ctx.stroke();
-  const g = ctx.createRadialGradient(c, c, C.R_HOLE * pp, c, c, (C.R_HOLE + 0.7) * pp);       // brass ring around the 20
-  g.addColorStop(0, '#8a5a12'); g.addColorStop(0.35, '#ffe08a'); g.addColorStop(0.75, '#e0a93a'); g.addColorStop(1, '#8a5a12');
-  disc(C.R_HOLE + 0.7, g);
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  const num = (t, r, col) => { ctx.font = '700 ' + (1.9 * pp).toFixed(0) + 'px Georgia, serif'; ctx.fillStyle = col; for (const s of [-1, 1]) ctx.fillText(t, c + s * r * pp, c); };
-  num('5', (C.R_10 + C.R_LINE) / 2, 'rgba(70,40,12,.5)'); num('10', (C.R_15 + C.R_10) / 2, 'rgba(60,28,8,.5)'); num('15', 5.9, 'rgba(240,199,94,.6)');
-  ctx.fillStyle = 'rgba(20,10,4,.55)';
-  for (const p of K.PEGS) { ctx.beginPath(); ctx.arc(c + p.x * pp, c + p.z * pp, (C.R_PEG + 0.14) * pp, 0, 6.2832); ctx.fill(); }
-});
-
-const DISC_HEX = ['#2f78e6', '#dc3b30'], DISC_LIGHT = ['#8fc0ff', '#ff9a8f'], DISC_DARK = ['#15408a', '#8a1a12'];
-const discTex = [0, 1].map((o) => canvasTex(256, (ctx, S) => {
-  const c = S / 2;
-  ctx.fillStyle = DISC_HEX[o]; ctx.fillRect(0, 0, S, S);
-  const g = ctx.createRadialGradient(c, c, S * 0.36, c, c, S * 0.5);
-  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, DISC_DARK[o]);
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(46,24,8,.62)';
+  ctx.font = '700 ' + (2.1 * pp).toFixed(0) + 'px Georgia, "Times New Roman", serif';
+  for (const [t, r] of [['5', (C.R_10 + C.R_LINE) / 2], ['10', (C.R_15 + C.R_10) / 2], ['15', 6.1]]) for (const s of [-1, 1]) ctx.fillText(t, m + s * r * pp, m);
+  for (const p of K.PEGS) {                                      // each post stands in a soft shadow of its own
+    const px = m + p.x * pp, pz = m + p.z * pp;
+    g = ctx.createRadialGradient(px, pz, C.R_PEG * pp * 0.8, px, pz, C.R_PEG * pp * 3.2);
+    g.addColorStop(0, 'rgba(20,9,2,.6)'); g.addColorStop(1, 'rgba(20,9,2,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(px, pz, C.R_PEG * pp * 3.2, 0, 6.2832); ctx.fill();
+  }
+  g = ctx.createRadialGradient(m, m, C.R_HOLE * pp, m, m, (C.R_HOLE + 1.1) * pp);              // and the rim of the hole is worn a little darker
+  g.addColorStop(0, 'rgba(30,14,4,.55)'); g.addColorStop(1, 'rgba(30,14,4,0)');
+  ctx.fillStyle = g; ring(C.R_HOLE + 1.1); ctx.fill();
+  return texOf(c);
+})();
+const boardBump = (() => {            // the grain can be felt under the lacquer: light catches it at a low angle
+  const c = canvasOf(1024, 1024), ctx = c.getContext('2d'), im = ctx.createImageData(1024, 1024), p = im.data;
+  for (let i = 0, j = 0; i < boardField.length; i++, j += 4) { const v = 255 * boardField[i]; p[j] = p[j + 1] = p[j + 2] = v; p[j + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+  return texOf(c, { data: true });
+})();
+const DISC_STAIN = [['#1c50b4', '#3277e0'], ['#b02a20', '#de4a3a']];
+const discTex = [0, 1].map((o) => {
+  const S = 256, c = paintWood(woodField(S, S, 40 + o, { along: 2, across: 30, rings: 11, warp: 0.7, warpF: 2, wobble: 0.6, ringMix: 0.35, pore: 0.3 }), S, S, DISC_STAIN[o][0], DISC_STAIN[o][1]);
+  const ctx = c.getContext('2d'), g = ctx.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.72, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.36)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
-  ctx.strokeStyle = DISC_LIGHT[o]; ctx.lineWidth = 9; ctx.globalAlpha = 0.85;
-  ctx.beginPath(); ctx.arc(c, c, S * 0.31, 0, 6.2832); ctx.stroke();
-  ctx.globalAlpha = 1; ctx.fillStyle = DISC_LIGHT[o];
-  for (let k = 0; k < 3; k++) { const a = k * 2.0944; ctx.beginPath(); ctx.arc(c + Math.cos(a) * S * 0.15, c + Math.sin(a) * S * 0.15, S * 0.045, 0, 6.2832); ctx.fill(); }
-}));
-
-const wood = (base, seed, rep, cols) => canvasTex(512, (ctx, S) => {
-  const rnd = K.mulberry(seed);
-  ctx.fillStyle = base; ctx.fillRect(0, 0, S, S);
-  grain(ctx, S, rnd, 150, cols || ['#1c0f07', '#8a5a30', '#2b170b'], 0.08, 0.3, 3, 14);
-}, { repeat: rep });
-
-const tableTex = canvasTex(1024, (ctx, S) => {
-  const rnd = K.mulberry(9), n = 8, ph = S / n;
-  for (let i = 0; i < n; i++) {
-    ctx.fillStyle = ['#5b331c', '#4f2b17', '#663a20', '#56301a'][(rnd() * 4) | 0];
-    ctx.fillRect(0, i * ph, S, ph);
-    ctx.fillStyle = 'rgba(15,7,2,.7)'; ctx.fillRect(0, i * ph, S, 3);
+  ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 2;                          // the fine groove the lathe left inside the rim
+  ctx.beginPath(); ctx.arc(S / 2, S / 2, S * 0.5 * (C.R_DISC - 0.47) / C.R_DISC, 0, 6.2832); ctx.stroke();
+  return texOf(c);
+});
+const railTex = texOf(paintWood(woodField(1024, 128, 23, { along: 5, across: 9, rings: 3.5, warp: 0.8, warpF: 3, wobble: 0.9, ringMix: 0.5, pore: 0.2 }), 1024, 128, '#3f1a0c', '#8f4a28', 1.25), { repeat: [6, 1], mirror: true });
+const ditchTex = (() => {
+  const S = 512, c = paintWood(woodField(S, S, 11, { along: 3, across: 40, rings: 12, warp: 1, warpF: 2, wobble: 0.7, ringMix: 0.45, pore: 0.2 }), S, S, '#1c0f08', '#4a2a17');
+  const ctx = c.getContext('2d'), m = S / 2, pp = S / (2 * (C.R_DITCH + 0.4));
+  for (const [r, w] of [[C.R_SURF, 2.2], [C.R_DITCH, 2.2]]) {     // darker where floor meets wall
+    const g = ctx.createRadialGradient(m, m, (r - w) * pp, m, m, (r + w) * pp);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.5, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
   }
-  grain(ctx, S, rnd, 420, ['#2a150a', '#7d4c2a', '#1c0d05'], 0.06, 0.28, 2.6, 7, true);
-}, { repeat: [9, 9] });
-
-function spriteTex(draw) {
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  draw(c.getContext('2d'));
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
-}
+  return texOf(c);
+})();
+const plyTex = (() => {               // the edge of the playing surface shows its layers
+  const c = canvasOf(8, 64), ctx = c.getContext('2d');
+  ['#e2bd82', '#b98a50', '#e6c48c', '#a87a44', '#dcb67c', '#b08048', '#e2bd82'].forEach((col, i, a) => { ctx.fillStyle = col; ctx.fillRect(0, i * 64 / a.length, 8, 64 / a.length + 1); });
+  return texOf(c, { repeat: [1, 1] });
+})();
+const tableTex = (() => {
+  const S = 1024, f = woodField(S, S, 9, { along: 2.5, across: 46, rings: 15, warp: 1.3, warpF: 2.4, wobble: 0.8, ringMix: 0.5, pore: 0.22 });
+  const c = paintWood(f, S, S, '#2a140a', '#6d3f22', 1.1), ctx = c.getContext('2d'), rnd = K.mulberry(5), n = 8, ph = S / n;
+  for (let i = 0; i < n; i++) {
+    ctx.fillStyle = rnd() < 0.5 ? '#1a0b04' : '#8a5630'; ctx.globalAlpha = 0.06 + rnd() * 0.16; ctx.fillRect(0, i * ph, S, ph);
+    ctx.globalAlpha = 0.75; ctx.fillStyle = '#0d0502'; ctx.fillRect(0, i * ph, S, 2.5);
+    ctx.globalAlpha = 0.14; ctx.fillStyle = '#c08a58'; ctx.fillRect(0, i * ph + 3, S, 1.5);
+  }
+  ctx.globalAlpha = 1;
+  return texOf(c, { repeat: [11, 11] });
+})();
+function spriteTex(draw) { const c = canvasOf(128, 128); draw(c.getContext('2d')); return texOf(c); }
 const glowTex = spriteTex((ctx) => {
   const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.35, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+  g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
 });
 const flameTex = spriteTex((ctx) => {
@@ -179,84 +244,189 @@ const flameTex = spriteTex((ctx) => {
   g.addColorStop(0, 'rgba(255,255,235,1)'); g.addColorStop(0.3, 'rgba(255,205,90,.95)'); g.addColorStop(0.7, 'rgba(255,120,30,.35)'); g.addColorStop(1, 'rgba(255,90,20,0)');
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(64, 66, 30, 60, 0, 0, 6.2832); ctx.fill();
 });
+const shadowTex = spriteTex((ctx) => {
+  const g = ctx.createRadialGradient(64, 64, 18, 64, 64, 62);
+  g.addColorStop(0, 'rgba(0,0,0,.95)'); g.addColorStop(0.45, 'rgba(0,0,0,.6)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
+});
 
-{ // reflection environment: lamp overhead, a warm glow on one side, dark room
-  const c = document.createElement('canvas'); c.width = 256; c.height = 128;
-  const ctx = c.getContext('2d'), g = ctx.createLinearGradient(0, 0, 0, 128);
-  g.addColorStop(0, '#fff4dc'); g.addColorStop(0.14, '#e0a55f'); g.addColorStop(0.4, '#2a1a10'); g.addColorStop(1, '#070403');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 256, 128);
-  const b = ctx.createRadialGradient(60, 50, 0, 60, 50, 34); b.addColorStop(0, 'rgba(255,170,80,.9)'); b.addColorStop(1, 'rgba(255,170,80,0)');
-  ctx.fillStyle = b; ctx.fillRect(0, 0, 256, 128);
+{ /* The room around the table, painted as one panorama: a lamp above, a string of small lights and a window at dusk on
+     the far wall, a fire glowing behind the player. The camera never changes sides (the far seat turns the board
+     instead), so there is one wall to paint. It is shown out of focus behind the table, and the lacquer on
+     board and discs mirrors the very same picture, so every highlight has a source one can see.
+     Across: 0.25 is straight ahead of the first seat, 0.75 behind it. Down: 0 is straight up, 0.5 the horizon. */
+  const W = 1024, H = 512, c = canvasOf(W, H), ctx = c.getContext('2d');
+  let g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#ffe7c0'); g.addColorStop(0.07, '#c98f55'); g.addColorStop(0.2, '#4a2e1b'); g.addColorStop(0.42, '#231409'); g.addColorStop(0.5, '#170c06'); g.addColorStop(1, '#070403');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const blob = (u, v, r, col, a) => {
+    for (const du of [-1, 0, 1]) {                               // drawn three times so it wraps around the seam
+      const x = (u + du) * W, y = v * H, q = ctx.createRadialGradient(x, y, 0, x, y, r);
+      q.addColorStop(0, 'rgba(' + col + ',' + a + ')'); q.addColorStop(0.4, 'rgba(' + col + ',' + (a * 0.45) + ')'); q.addColorStop(1, 'rgba(' + col + ',0)');
+      ctx.fillStyle = q; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+  };
+  {                                                              // the far wall: a window at dusk, a string of small lights, a lamp
+    const x0 = 0.335 * W, y0 = 0.325 * H, w = 0.07 * W, h = 0.13 * H;
+    ctx.save(); ctx.shadowColor = 'rgba(70,110,190,.9)'; ctx.shadowBlur = 26;
+    g = ctx.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#4a73b8'); g.addColorStop(1, '#22365e');
+    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h); ctx.restore();
+    ctx.fillStyle = 'rgba(16,10,6,.85)'; ctx.fillRect(x0 + w / 2 - 2, y0, 4, h); ctx.fillRect(x0, y0 + h * 0.45, w, 4);
+    const rnd = K.mulberry(25), cols = ['255,190,110', '255,70,50', '255,214,150', '90,200,110', '255,160,90', '255,236,200'];
+    for (let i = 0; i < 17; i++) blob(0.085 + i * 0.0215 + (rnd() - 0.5) * 0.006, 0.445 + Math.sin(i * 0.8) * 0.014 + (rnd() - 0.5) * 0.008, 10 + rnd() * 10, cols[i % 6], 0.8 + rnd() * 0.2);
+    blob(0.14, 0.4, 80, '255,170,90', 0.6);
+    blob(0.75, 0.47, 130, '255,120,50', 0.5);                    // the fire behind the player's back: only the lacquer shows it
+  }
+  blob(0.5, 0.0, 150, '255,236,205', 0.9);
   const t = new THREE.CanvasTexture(c);
   t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
-  scene.environment = t; scene.environmentIntensity = 0.55;
+  scene.environment = t; scene.environmentIntensity = 0.7;
+  scene.background = t; scene.backgroundBlurriness = 0.09; scene.backgroundIntensity = 0.85;
 }
 
+const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
 /* ---------- board, table and the things on it ---------- */
+let waxMat = null;                      // the candle's wax: red while the Christmas decoration is out
 const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-const bokeh = [];
+const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff9a3c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.4 }));
+const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return new THREE.Vector2(cx + r * Math.cos(a), cy + r * Math.sin(a)); });
 (function buildScene() {
   const flat = (geo) => geo.rotateX(-Math.PI / 2);
   const add = (geo, mat, y = 0, cast = false, recv = true) => {
     const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m;
   };
-  const std = (o) => new THREE.MeshStandardMaterial(o);
-  add(flat(new THREE.RingGeometry(C.R_HOLE, C.R_SURF, 144, 1)), std({ map: boardTex, roughness: 0.6, envMapIntensity: 0.6 }));
-  add(new THREE.CylinderGeometry(C.R_HOLE, C.R_HOLE, C.HOLE_DEPTH, 48, 1, true), std({ color: 0x2a1408, roughness: 0.8, side: THREE.BackSide }), -C.HOLE_DEPTH / 2);
-  add(flat(new THREE.CircleGeometry(C.R_HOLE, 48)), std({ color: 0x1c0d05, roughness: 0.9 }), -C.HOLE_DEPTH);
-  add(new THREE.CylinderGeometry(C.R_SURF, C.R_SURF, C.DITCH_DROP, 144, 1, true), std({ color: 0xb07a3c, roughness: 0.55 }), -C.DITCH_DROP / 2, true);
-  add(flat(new THREE.RingGeometry(C.R_SURF - 0.4, C.R_DITCH + 0.4, 144, 1)), std({ map: wood('#24120a', 11, [6, 6]), roughness: 0.8 }), -C.DITCH_DROP);
-  const prof = [[R_OUT, TABLE_Y], [R_OUT, RAIL_TOP - 0.5], [R_OUT - 0.2, RAIL_TOP - 0.15], [R_OUT - 0.55, RAIL_TOP], [C.R_DITCH + 0.55, RAIL_TOP], [C.R_DITCH + 0.2, RAIL_TOP - 0.15], [C.R_DITCH, RAIL_TOP - 0.5], [C.R_DITCH, -C.DITCH_DROP]]
-    .map((p) => new THREE.Vector2(p[0], p[1]));
-  add(new THREE.LatheGeometry(prof, 144), std({ map: wood('#8a3f1d', 23, [10, 1], ['#3a1508', '#b8683a', '#4a1c0b']), roughness: 0.34, side: THREE.DoubleSide }), 0, true);
-  const brass = std({ color: 0xe6c060, metalness: 0.9, roughness: 0.25 });
-  const pegGeo = new THREE.CylinderGeometry(C.R_PEG, C.R_PEG, C.H_PEG, 18);
-  const capGeo = new THREE.SphereGeometry(C.R_PEG, 14, 8, 0, 6.2832, 0, Math.PI / 2);
-  for (const p of K.PEGS) {
-    const a = add(pegGeo, brass, C.H_PEG / 2, true); a.position.x = p.x; a.position.z = p.z;
-    const b = add(capGeo, brass, C.H_PEG, false); b.position.x = p.x; b.position.z = p.z;
-  }
-  add(flat(new THREE.CircleGeometry(900, 48)), std({ map: tableTex, roughness: 0.62 }), TABLE_Y);
+  const std = (o) => new THREE.MeshStandardMaterial(o), phys = (o) => new THREE.MeshPhysicalMaterial(o);
+  // the playing surface: lacquered maple
+  add(flat(new THREE.RingGeometry(C.R_HOLE, C.R_SURF, 160, 1)), phys({ map: boardTex, bumpMap: boardBump, bumpScale: 0.035, roughness: 0.52, clearcoat: 0.45, clearcoatRoughness: 0.28 }));
+  add(new THREE.CylinderGeometry(C.R_HOLE, C.R_HOLE, C.HOLE_DEPTH, 48, 1, true), std({ color: 0x8a5d30, roughness: 0.75, side: THREE.BackSide }), -C.HOLE_DEPTH / 2);
+  add(flat(new THREE.CircleGeometry(C.R_HOLE, 48)), std({ color: 0x3a2110, roughness: 0.85 }), -C.HOLE_DEPTH);
+  add(new THREE.CylinderGeometry(C.R_SURF, C.R_SURF, C.DITCH_DROP, 160, 1, true), std({ map: plyTex, roughness: 0.6 }), -C.DITCH_DROP / 2, true);
+  add(flat(new THREE.RingGeometry(C.R_SURF - 0.4, C.R_DITCH + 0.4, 160, 1)), std({ map: ditchTex, roughness: 0.7 }), -C.DITCH_DROP);
+  // the rail: rounded on top, stained and lacquered
+  const prof = [new THREE.Vector2(R_OUT, TABLE_Y), new THREE.Vector2(R_OUT, RAIL_TOP - 0.7)]
+    .concat(arc(R_OUT - 0.7, RAIL_TOP - 0.7, 0.7, 0, Math.PI / 2, 6), arc(C.R_DITCH + 0.7, RAIL_TOP - 0.7, 0.7, Math.PI / 2, Math.PI, 6), [new THREE.Vector2(C.R_DITCH, -C.DITCH_DROP)]);
+  add(new THREE.LatheGeometry(prof, 160), phys({ map: railTex, roughness: 0.42, clearcoat: 0.5, clearcoatRoughness: 0.25, side: THREE.DoubleSide }), 0, true);
+  // the posts: turned brass with a small foot and a domed head
+  const brass = std({ color: 0xe6c06a, metalness: 0.9, roughness: 0.34, envMapIntensity: 2.6 });
+  const pegProf = [new THREE.Vector2(C.R_PEG + 0.13, 0), new THREE.Vector2(C.R_PEG + 0.13, 0.07), new THREE.Vector2(C.R_PEG, 0.17), new THREE.Vector2(C.R_PEG, C.H_PEG - C.R_PEG)]
+    .concat(arc(0, C.H_PEG - C.R_PEG, C.R_PEG, 0, Math.PI / 2, 6));
+  const pegGeo = new THREE.LatheGeometry(pegProf, 20);
+  for (const p of K.PEGS) { const a = add(pegGeo, brass, 0, true); a.position.x = p.x; a.position.z = p.z; }
+  add(flat(new THREE.CircleGeometry(900, 48)), std({ map: tableTex, roughness: 0.55 }), TABLE_Y);
   // candle
   const cx = -31, cz = -57;
-  const dish = add(new THREE.CylinderGeometry(5, 4.2, 0.8, 28), brass, TABLE_Y + 0.4, true); dish.position.x = cx; dish.position.z = cz;
-  const wax = add(new THREE.CylinderGeometry(2.3, 2.3, 7.5, 24), std({ color: 0xf5e6c4, roughness: 0.6, emissive: 0x6a3a10, emissiveIntensity: 0.55 }), TABLE_Y + 4.5, true); wax.position.x = cx; wax.position.z = cz;
-  flameSprite.position.set(cx, TABLE_Y + 11, cz); flameSprite.scale.set(5, 8.5, 1); scene.add(flameSprite);
-  // mug
-  const mx = 33, mz = -58, enamel = std({ color: 0x1f5a4a, roughness: 0.3, side: THREE.DoubleSide });
-  const mug = add(new THREE.CylinderGeometry(4.3, 4, 9, 32, 1, true), enamel, TABLE_Y + 4.5, true); mug.position.x = mx; mug.position.z = mz;
-  const tea = add(flat(new THREE.CircleGeometry(4.1, 32)), std({ color: 0x4a1f08, roughness: 0.2 }), TABLE_Y + 7.6, false); tea.position.x = mx; tea.position.z = mz;
-  const handle = add(new THREE.TorusGeometry(2.6, 0.7, 10, 24), enamel, TABLE_Y + 4.6, true); handle.position.x = mx + 5; handle.position.z = mz;
-  // out-of-focus lights in the dark room
-  const cols = [0xffb347, 0xffd27a, 0xff7a4a, 0xfff0c8, 0xffa0a0];
-  const rnd = K.mulberry(31);
-  for (let i = 0; i < 56; i++) {
-    const a = rnd() * 6.2832, r = 330 + rnd() * 160;
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: cols[i % cols.length], blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.18 + rnd() * 0.3 }));
-    sp.position.set(Math.sin(a) * r, 25 + rnd() * 190, Math.cos(a) * r);
-    sp.scale.setScalar(22 + rnd() * 40);
-    sp.userData = { o: sp.material.opacity, ph: rnd() * 6.28, f: 0.4 + rnd() * 1.2 };
-    scene.add(sp); bokeh.push(sp);
-  }
+  const dish = add(new THREE.LatheGeometry([[0, 0], [4.6, 0], [5.2, 0.5], [5.4, 1.1], [5.0, 1.1], [4.4, 0.5], [0, 0.45]].map((p) => new THREE.Vector2(p[0], p[1])), 32), brass, TABLE_Y, true); dish.position.x = cx; dish.position.z = cz;
+  const wax = add(new THREE.LatheGeometry([[0, 0], [2.3, 0], [2.3, 7.2], [2.05, 7.6], [1.2, 7.35], [0, 7.2]].map((p) => new THREE.Vector2(p[0], p[1])), 28), (waxMat = std({ color: 0xf7e8c6, roughness: 0.55, emissive: 0x8a4a14, emissiveIntensity: 0.6 })), TABLE_Y + 0.45, true); wax.position.x = cx; wax.position.z = cz;
+  flameSprite.position.set(cx, TABLE_Y + 10.6, cz); flameSprite.scale.set(5, 8.5, 1);
+  haloSprite.position.set(cx, TABLE_Y + 10.2, cz); haloSprite.scale.setScalar(46);
+  scene.add(flameSprite, haloSprite);
+  // mug: glazed stoneware
+  const mx = 33, mz = -58, glaze = phys({ color: 0x1d5647, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+  const mug = add(new THREE.LatheGeometry([[0, 0], [3.7, 0], [4.05, 0.4], [4.3, 8.6], [4.15, 9], [3.9, 8.6], [3.65, 0.8], [0, 0.8]].map((p) => new THREE.Vector2(p[0], p[1])), 36), glaze, TABLE_Y, true); mug.position.x = mx; mug.position.z = mz;
+  const tea = add(flat(new THREE.CircleGeometry(3.85, 32)), phys({ color: 0x3a1806, roughness: 0.12, clearcoat: 1 }), TABLE_Y + 7.4, false); tea.position.x = mx; tea.position.z = mz;
+  const handle = add(new THREE.TorusGeometry(2.5, 0.62, 10, 22, Math.PI * 1.15), glaze, TABLE_Y + 4.7, true); handle.position.x = mx + 4.1; handle.position.z = mz; handle.rotation.z = -Math.PI * 0.575;
 })();
 
-/* ---------- discs ---------- */
-const discGeo = new THREE.CylinderGeometry(C.R_DISC, C.R_DISC, C.H_DISC, 48, 1);
-const discMats = [0, 1].map((o) => {
-  const lac = { roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.3 };
-  const top = new THREE.MeshPhysicalMaterial(Object.assign({ map: discTex[o] }, lac));
-  const side = new THREE.MeshPhysicalMaterial(Object.assign({ color: new THREE.Color(DISC_HEX[o]).multiplyScalar(0.72) }, lac));
-  return [side, top, top];
-});
+/* ---------- Christmas on the table: fir twigs behind the board with baubles and a string of small lights, cinnamon
+   stars by the mug, a red candle. Everything lies outside the rail, so nothing is in the way of a disc or a finger.
+   Can be switched off in the settings. ---------- */
+const xmas = new THREE.Group(), twinkle = [];
+(function buildXmas() {
+  const rnd = K.mulberry(2412), Y = TABLE_Y;
+  const onArc = (a, R) => [R * Math.sin(a), -R * Math.cos(a)];           // a = 0 is straight behind the board, seen from the near seat
+  // fir twigs: a stem each, needles to both sides and along the top, all needles of all twigs drawn as one mesh
+  const twigs = [];
+  for (let i = 0; i < 11; i++) {
+    const a = -0.46 + i * 0.093 + (rnd() - 0.5) * 0.03, [x, z] = onArc(a, 55.5 + (i % 2) * 3 + rnd() * 1.2);      // far enough behind the board to be seen over the rail from the seat
+    const dir = a + Math.PI / 2 + (i % 2 ? 0.45 : -0.4) + (rnd() - 0.5) * 0.3;      // roughly along the arc, alternately leaning in and out
+    twigs.push({ x, z, dx: Math.cos(dir) * (i % 3 === 0 ? -1 : 1), dz: Math.sin(dir) * (i % 3 === 0 ? -1 : 1), len: 14 + rnd() * 6, lift: 1.1 + rnd() * 2.2 });
+  }
+  const perTwig = 170, needles = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 1, 4, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), twigs.length * perTwig);
+  const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a3320, roughness: 0.8 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), col = new THREE.Color();
+  let n = 0;
+  for (const t of twigs) {
+    const ax = t.x - t.dx * t.len / 2, az = t.z - t.dz * t.len / 2, rise = 1.6 / t.len;
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.2, t.len, 5), stemMat);
+    stem.position.set(t.x, Y + t.lift + 0.8, t.z); D.set(t.dx, rise, t.dz).normalize(); stem.quaternion.setFromUnitVectors(UPV, D); xmas.add(stem);
+    for (let k = 0; k < perTwig; k++) {
+      const u = (k + rnd()) / perTwig, side = k % 3, tip = 1 - 0.45 * u * u;         // shorter towards the tip of the twig
+      const sx = -t.dz, sz = t.dx, lat = side === 0 ? 1 : side === 1 ? -1 : (rnd() - 0.5) * 0.7, fwd = 0.55 + rnd() * 0.35, up = side === 2 ? 0.75 + rnd() * 0.4 : 0.12 + rnd() * 0.32;
+      D.set(t.dx * fwd + sx * lat, up, t.dz * fwd + sz * lat).normalize();
+      P.set(ax + t.dx * t.len * u, Y + t.lift + 1.6 * u, az + t.dz * t.len * u);
+      Q.setFromUnitVectors(UPV, D); S.set(1.25, (2.2 + rnd() * 1.1) * tip, 1.25);
+      needles.setMatrixAt(n, M4.compose(P, Q, S));
+      needles.setColorAt(n, col.setHSL(0.36 + rnd() * 0.05, 0.42 + rnd() * 0.2, 0.13 + rnd() * 0.13 + (side === 2 ? 0.04 : 0)));
+      n++;
+    }
+    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(t.x, Y + 0.03, t.z); sh.scale.set(t.len * 1.25, 1, 9); sh.rotation.y = -Math.atan2(t.dz, t.dx); xmas.add(sh);
+  }
+  needles.instanceMatrix.needsUpdate = true; needles.instanceColor.needsUpdate = true; needles.castShadow = true; needles.receiveShadow = true;
+  xmas.add(needles);
+  // baubles: glass balls with a brass cap
+  const capMat = new THREE.MeshStandardMaterial({ color: 0xe2bd62, metalness: 0.9, roughness: 0.3, envMapIntensity: 2.4 });
+  const ball = (a, R, r, mat) => {
+    const [x, z] = onArc(a, R), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), mat), cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.24, r * 0.26, 12), capMat), ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 14), capMat);
+    cap.position.y = r * 1.05; ring.position.y = r * 1.26; b.castShadow = true; g.add(b, cap, ring);
+    g.position.set(x, Y + r, z); g.rotation.set((rnd() - 0.5) * 0.9, rnd() * 6, (rnd() - 0.5) * 0.9); xmas.add(g);
+    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.04, z); sh.scale.set(r * 3, 1, r * 3); xmas.add(sh);
+  };
+  const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.6 });
+  const red = glass(0xb3121c), gold = new THREE.MeshPhysicalMaterial({ color: 0xd9a63a, roughness: 0.22, metalness: 0.95, clearcoat: 0.6, envMapIntensity: 2.2 });
+  ball(-0.36, 51.5, 3.3, red); ball(-0.17, 52.2, 2.6, gold); ball(0.02, 51.6, 3.6, red); ball(0.2, 52.4, 2.7, gold); ball(0.37, 51.6, 3.2, red); ball(-0.27, 61.5, 2.8, gold); ball(0.11, 62, 3.0, red); ball(0.3, 61, 2.4, gold);
+  // a string of small lights wound through the twigs
+  const pts = [];
+  for (let i = 0; i <= 14; i++) { const a = -0.49 + i * 0.07, [x, z] = onArc(a, 56.5 + (i % 2 ? 3 : -2.6)); pts.push(new THREE.Vector3(x, Y + 3.4 + (i % 2 ? 1.6 : 0.2) + rnd() * 0.6, z)); }
+  const curve = new THREE.CatmullRomCurve3(pts), wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.07, 5), new THREE.MeshStandardMaterial({ color: 0x16301c, roughness: 0.7 }));
+  xmas.add(wire);
+  const bulbGeo = new THREE.SphereGeometry(0.42, 10, 8), bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false });
+  for (let i = 0; i < 22; i++) {
+    const p = curve.getPoint((i + 0.5) / 22), b = new THREE.Mesh(bulbGeo, bulbMat), g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb45a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.8 }));
+    b.position.copy(p).y += 0.35; g.position.copy(b.position); g.scale.setScalar(8);
+    g.userData = { f: 0.5 + rnd() * 1.1, ph: rnd() * 6.283 };
+    xmas.add(b, g); twinkle.push(g);
+  }
+  // cinnamon stars by the mug: brown underneath, white glaze on top
+  const star = new THREE.Shape();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 1.25 : 2.7, x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) star.lineTo(x, y); else star.moveTo(x, y); }
+  star.closePath();
+  const starGeo = new THREE.ExtrudeGeometry(star, { depth: 0.55, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.14, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2);
+  const starMats = [new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.42 }), new THREE.MeshStandardMaterial({ color: 0x7a4a24, roughness: 0.85 })];
+  for (const [x, z, rot, y, tilt] of [[41, -50, 0.3, 0, 0], [46.2, -52.6, 1.1, 0, 0], [43.4, -51.6, 2.0, 0.62, 0.16]]) {
+    const c = new THREE.Mesh(starGeo, starMats); c.position.set(x, Y + 0.14 + y, z); c.rotation.set(tilt, rot, 0); c.castShadow = true; c.receiveShadow = true; xmas.add(c);
+    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.035, z); sh.scale.set(7, 1, 7); xmas.add(sh);
+  }
+  scene.add(xmas);
+})();
+function applyXmas() {
+  xmas.visible = !!settings.xmas;
+  if (waxMat) { waxMat.color.set(settings.xmas ? 0xa3161c : 0xf7e8c6); waxMat.emissive.set(settings.xmas ? 0x5a0a08 : 0x8a4a14); }
+  const b = $('xmasBtn'); if (b) { b.textContent = 'Weihnachtsdeko: ' + (settings.xmas ? 'an' : 'aus'); b.setAttribute('aria-pressed', String(!!settings.xmas)); }
+}
+
+/* ---------- discs: turned and stained wood, the face slightly dished inside a raised rim ---------- */
+const discGeo = (() => {
+  const R = C.R_DISC, h = C.H_DISC / 2, b = 0.17, dish = 0.1;
+  const prof = [new THREE.Vector2(0, -h), new THREE.Vector2(R - b, -h)]
+    .concat(arc(R - b, -h + b, b, -Math.PI / 2, 0, 4), arc(R - b, h - b, b, 0, Math.PI / 2, 4), [new THREE.Vector2(R - 0.4, h), new THREE.Vector2(R - 0.52, h - dish), new THREE.Vector2(0, h - dish)]);
+  const g = new THREE.LatheGeometry(prof, 48), pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, pos.getX(i) / (2 * R) + 0.5, pos.getZ(i) / (2 * R) + 0.5);       // the stain's grain runs across the face
+  g.computeVertexNormals();
+  return g;
+})();
+const discMats = [0, 1].map((o) => new THREE.MeshPhysicalMaterial({ map: discTex[o], roughness: 0.4, clearcoat: 0.85, clearcoatRoughness: 0.18, side: THREE.DoubleSide }));
 const meshes = new Map();
 function addMesh(d, lift = 0) {
   const m = new THREE.Mesh(discGeo, discMats[d.owner]);
   m.castShadow = m.receiveShadow = true;
   m.position.set(d.x * sg(), restY(d) + lift, d.z * sg());
-  scene.add(m); meshes.set(d.id, m);
+  const sh = new THREE.Mesh(shadowGeo, shadowMat);               // the dark seam where a disc sits on the wood
+  sh.scale.set(C.R_DISC * 2.9, 1, C.R_DISC * 2.9); sh.renderOrder = 1; sh.visible = false;
+  m.userData.sh = sh;
+  scene.add(m, sh); meshes.set(d.id, m);
   return m;
 }
-function removeMesh(d) { const m = meshes.get(d.id); if (m) { scene.remove(m); meshes.delete(d.id); } }
+function removeMesh(d) { const m = meshes.get(d.id); if (m) { scene.remove(m, m.userData.sh); meshes.delete(d.id); } }
 function restY(d) {
   if (d.st === HOLE) return -C.HOLE_DEPTH + C.H_DISC / 2;
   if (d.st === DITCH) return -C.DITCH_DROP + C.H_DISC / 2;
@@ -268,8 +438,9 @@ function syncMeshes(dt) {
   for (const d of world.discs) {
     const m = meshes.get(d.id);
     if (!m) continue;
-    const a = d.anim;
+    const a = d.anim, sh = m.userData.sh;
     if (a) {
+      sh.visible = false;
       a.t += dt;
       if (a.t < 0) continue;
       const k = clamp(a.t / a.dur, 0, 1), e = k * k * (3 - 2 * k);
@@ -284,6 +455,7 @@ function syncMeshes(dt) {
     if (y > ty + 1e-4) { d.yv = (d.yv || 0) - 700 * dt; y += d.yv * dt; if (y <= ty) { y = ty; d.yv = 0; } }
     else { y = ty; d.yv = 0; }
     m.position.set(d.x * sgn, y, d.z * sgn);
+    sh.visible = y - ty < 1.2; sh.position.set(d.x * sgn, ty - C.H_DISC / 2 + 0.02, d.z * sgn);
     qYaw.setFromAxisAngle(UP, -d.a);
     if (d.st === DITCH && y > ty + 0.02) {     // tipping over the edge of the playing surface
       const r = Math.hypot(d.x, d.z) || 1, t = clamp((r - C.R_SURF) / (1.3 * C.R_DISC), 0, 1);
@@ -301,7 +473,10 @@ const EL0 = 0.8, EL_MIN = 0.3, EL_MAX = 1.42;
    through the middle, so the board fills the screen and is seen from the side, as from a chair pulled up to the table.
    (Taken from the view the player set up by hand.) Looking around starts from HOME and returns to it. */
 const FIT = [-0.28, 0.8, 0.3], SX0 = -0.45, EL_HOME = 0.3, FW0 = 0.5;
-const cs = { zoom: 1, zoomT: 1, hold: 0, shake: 0, sx: SX0, sxT: SX0, el: EL_HOME, elT: EL_HOME, fw: FW0, fwT: FW0, fx: 0, fz: 0, sq: 0.7, rx: 1, rz: 0 };
+const cs = { zoom: 1, zoomT: 1, hold: 0, shake: 0, sx: SX0, sxT: SX0, el: EL_HOME, elT: EL_HOME, fw: FW0, fwT: FW0, fx: 0, fz: 0, px: 0, pz: 0, pxT: 0, pzT: 0, sq: 0.7, rx: 1, rz: 0 };
+/* How far from the middle of the board the eyes may wander, in cm. Sitting back, the board stays the subject of the
+   picture; leaning in, the head hangs over the board and may look at anything on it, up to its edge. */
+const panMax = (f) => 17 + 13 * f;
 const view = { W: 1, H: 1, flick: 200, pxPerCm: 5, T: 0.6, shift: 0 };
 /* Which side of the board this screen sits at. The room, the light and the camera stay where they are; for the far
    seat everything on the board is drawn turned by half a turn, which on a round board equals walking round the table.
@@ -326,7 +501,14 @@ function setPose(ex, ey, ez, tx, tz) { cam.position.set(ex, ey, ez); cam.lookAt(
 /* Once per screen size: choose the lens so that the board fills the screen from the neutral seat. */
 /* Where the head is and what it looks at: upright on its arc above the seat, shifted sideways when leaning left or
    right; leaning forward brings it down over the board, close to the spot being looked at. */
-function headPose(sx, el, fw, fx, fz) {
+function headPose(sx, el, fw, fx, fz, px = 0, pz = 0) {
+  const p = headPose0(sx, el, fw, fx, fz), f = fw * fw * (3 - 2 * fw);
+  /* Shifting the view: sitting upright only the eyes turn to the new spot; the further the player leans in, the more
+     the head goes along, because it hangs over the spot being looked at. The seat itself never moves. */
+  p[0] += px * f; p[2] += pz * f; p[3] += px; p[4] += pz;
+  return p;
+}
+function headPose0(sx, el, fw, fx, fz) {
   const u = (el - EL_MIN) / (EL_MAX - EL_MIN);
   const ex = sx * 44, ey = 100 * Math.sin(el) * (1 - 0.06 * sx * sx), ez = 100 * Math.cos(el);
   const f = fw * fw * (3 - 2 * fw);
@@ -359,7 +541,7 @@ function fitView() {
 }
 function placeCamera() {
   const { W, H } = view;
-  setPose(...headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz));
+  setPose(...headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz, cs.px, cs.pz));
   const m = cam.matrixWorld.elements;
   cs.rx = m[0]; cs.rz = m[2]; cs.sq = clamp(m[9], 0.12, 1);
   cam.setViewOffset(W, H, 0, -view.shift, W, H);
@@ -369,7 +551,7 @@ function placeCamera() {
     cam.setViewOffset(W, H, F.x - F.x / z + (rand() - 0.5) * sh, -view.shift + F.y - F.y / z + (rand() - 0.5) * sh, W / z, H / z);
   }
 }
-function resetView() { cs.sxT = SX0; cs.elT = EL_HOME; cs.fwT = FW0; cs.fx = 0; cs.fz = 0; }
+function resetView() { cs.sxT = SX0; cs.elT = EL_HOME; cs.fwT = FW0; cs.fx = 0; cs.fz = 0; cs.pxT = 0; cs.pzT = 0; }
 function layout() {
   view.W = window.innerWidth; view.H = window.innerHeight;
   renderer.setSize(view.W, view.H, false);
@@ -687,7 +869,7 @@ const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const byUid = (u) => world.discs.find((d) => d.uid === u && d.st !== GONE);
 const nameOf = (s) => (M.mode === 'online' ? (s === seat ? 'Du' : 'Gegner') : s === 0 ? 'Blau' : 'Rot');
 const mineDisc = () => G.phase === 'aim' && !!G.aimDisc && (!M || (M.phase === 'play' && G.aimDisc.owner === seat));
-const OVS = ['menu', 'lobby', 'pass', 'round', 'help'];
+const OVS = ['menu', 'lobby', 'pass', 'round', 'help', 'hist'];
 function openOv(id) { for (const o of OVS) $(o).classList.toggle('open', o === id); }
 const closeOv = () => openOv(null);
 const lockSliders = (on) => { $('mu').disabled = on; $('rest').disabled = on; };
@@ -717,16 +899,29 @@ function leaveMatch() {
   $('app').classList.remove('match'); $('count').hidden = false; $('kraft').hidden = false; $('score').hidden = true; $('turn').hidden = true; $('btnClear').hidden = false;
   applyPhysics(); lockSliders(false);
 }
+/* The score at a glance. What decides a round is one number per player: 20 for every disc in the hole plus the
+   worth of the discs lying on the board right now. That number is shown large, with its two parts beneath it, and
+   one line says who is ahead by how much. The match (rounds won count 2, drawn rounds 1) stands in the head line. */
+const lastTot = [-1, -1];
 function scoreHud() {
   if (!M) return;
-  const board = K.boardScore(world);
-  $('scRound').textContent = M.phase === 'matchEnd' ? 'Partie beendet' : 'Runde ' + M.round + ' von ' + ROUNDS;
+  const board = K.boardScore(world), tot = [0, 1].map((s) => board[s] + 20 * M.tw[s]);
+  $('scRound').textContent = M.phase === 'matchEnd' ? 'Ende' : 'Runde ' + M.round + '/' + ROUNDS;
+  $('scMatch0').textContent = M.pts[0]; $('scMatch1').textContent = M.pts[1];
   for (const s of [0, 1]) {
-    const r = $('scRow' + s), td = r.querySelectorAll('td');
-    r.querySelector('span').textContent = nameOf(s);
-    td[0].textContent = M.pts[s]; td[1].textContent = M.tw[s]; td[2].textContent = board[s]; td[3].textContent = M.left[s];
+    const r = $('scRow' + s), b = r.querySelector('b');
+    r.querySelector('.nm').textContent = nameOf(s);
+    r.querySelector('.left').textContent = M.phase === 'play' ? M.left[s] + (M.left[s] === 1 ? ' Stein' : ' Steine') : '';
+    r.querySelector('small').textContent = (M.tw[s] ? M.tw[s] + ' × 20 + ' : '') + 'Brett ' + board[s];
+    b.textContent = tot[s];
+    if (lastTot[s] >= 0 && lastTot[s] !== tot[s]) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
+    lastTot[s] = tot[s];
     r.classList.toggle('on', M.phase === 'play' && M.turn === s);
+    r.classList.toggle('ahead', tot[s] > tot[1 - s]);
   }
+  const d = tot[0] - tot[1], w = d > 0 ? 0 : 1, lead = $('scLead');
+  lead.textContent = d === 0 ? 'Gleichstand in dieser Runde' : nameOf(w) + (M.mode === 'online' && w === seat ? ' führst' : ' führt') + ' mit ' + Math.abs(d);
+  lead.className = d === 0 ? '' : 'c' + w;
   const t = $('turn'), mine = M.mode === 'local' || M.turn === seat;
   t.hidden = M.phase !== 'play';
   t.textContent = M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : mine ? 'Du bist dran' : net.opp ? 'Gegner ist dran' : 'Gegner nicht verbunden';
@@ -798,6 +993,7 @@ function finishRound() {
 }
 function showRound() {
   if (!M || M.phase === 'play' || !M.res) return;
+  histRound();
   const r = M.res, end = M.phase === 'matchEnd', w = r.add[0] === r.add[1] ? -1 : r.add[0] > r.add[1] ? 0 : 1;
   const verb = (s) => (M.mode === 'online' && s === seat ? 'gewinnst' : 'gewinnt');
   let title = 'Runde ' + M.round + ': ' + (w < 0 ? 'unentschieden' : nameOf(w) + ' ' + verb(w));
@@ -824,12 +1020,69 @@ function nextRound() {
   if (M.mode === 'online') net.publish();
   after(0.3, beginTurn);
 }
+/* ---------- past matches ----------
+   Every round that ends is noted on this phone; when the match ends it joins the list. The notes live in the browser's
+   own storage: nothing is sent anywhere, the other phone keeps its own list, and clearing the browser's data clears them. */
+const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
+const pair = (a, lo, hi) => Array.isArray(a) && a.length === 2 && int(a[0], lo, hi) && int(a[1], lo, hi);
+const HKEY = 'crokinole.history.v1', HMAX = 60;
+let hist = { live: null, list: [] };
+try { const h = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (h && Array.isArray(h.list)) hist = { live: h.live && typeof h.live === 'object' ? h.live : null, list: h.list.filter(okEntry).slice(0, HMAX) }; } catch (e) { /* storage unavailable: the list lasts until the page is closed */ }
+function okEntry(e) {
+  return e && typeof e === 'object' && Number.isFinite(e.t) && (e.mode === 'online' || e.mode === 'local') && int(e.me, -1, 1) && pair(e.pts, 0, 2 * ROUNDS) &&
+    Array.isArray(e.rounds) && e.rounds.length === ROUNDS && e.rounds.every((r) => r === null || (Array.isArray(r) && r.length === 4 && r.every((v) => int(v, 0, 800))));
+}
+function saveHist() { try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) { /* ignore */ } }
+function histRound() {                         // may be called again for the same round (a reload, a state that arrives twice): it notes each round once
+  const r = M.res, sig = [M.round, M.pts, r.tot, r.tw].join('|');
+  let L = hist.live;
+  if (!L || L.id !== M.id || !Array.isArray(L.rounds) || (L.done && L.sig !== sig)) L = hist.live = { id: M.id, done: false, rounds: [] };      // a new match, or a rematch
+  if (L.done) return;
+  L.rounds[M.round - 1] = [r.tot[0], r.tot[1], r.tw[0], r.tw[1]]; L.sig = sig;
+  if (M.phase === 'matchEnd') {
+    L.done = true;
+    const e = { t: Date.now(), mode: M.mode === 'online' ? 'online' : 'local', me: M.mode === 'online' ? seat : -1, pts: M.pts.slice(), rounds: Array.from({ length: ROUNDS }, (_, k) => L.rounds[k] || null) };
+    if (okEntry(e)) { hist.list.unshift(e); hist.list.length = Math.min(hist.list.length, HMAX); }
+  }
+  saveHist();
+}
+function showHist() {
+  const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  const box = $('histList'), on = hist.list.filter((e) => e.mode === 'online');
+  box.textContent = '';
+  const tally = [0, 0, 0];
+  for (const e of on) { const a = e.pts[e.me], b = e.pts[1 - e.me]; tally[a > b ? 0 : a < b ? 1 : 2]++; }
+  const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+  $('histSum').textContent = !hist.list.length ? 'Noch keine Partie zu Ende gespielt. Jede beendete Partie wird hier festgehalten, auf diesem Handy.'
+    : on.length ? 'Zwei Handys: ' + plural(tally[0], 'Sieg', 'Siege') + ' · ' + plural(tally[1], 'Niederlage', 'Niederlagen') + ' · ' + tally[2] + ' unentschieden'
+    : plural(hist.list.length, 'Partie', 'Partien') + ' an einem Handy';
+  for (const e of hist.list) {
+    const online = e.mode === 'online', a = online ? e.me : 0, b = 1 - a, pa = e.pts[a], pb = e.pts[b], d = new Date(e.t), two = (n) => String(n).padStart(2, '0');
+    const res = online ? (pa > pb ? 'Sieg' : pa < pb ? 'Niederlage' : 'Unentschieden') : pa > pb ? 'Blau gewinnt' : pa < pb ? 'Rot gewinnt' : 'Unentschieden';
+    const row = el('div', 'hEntry ' + (online ? (pa > pb ? 'win' : pa < pb ? 'loss' : 'draw') : 'draw'));
+    const top = el('div', 'hTop'); top.append(el('b', '', res + ' ' + pa + ' : ' + pb), el('span', '', two(d.getDate()) + '.' + two(d.getMonth() + 1) + '. ' + two(d.getHours()) + ':' + two(d.getMinutes())));
+    const rounds = el('div', 'hRounds');
+    let twA = 0, twB = 0;
+    e.rounds.forEach((r, k) => {
+      const c = el('span', r ? (r[a] > r[b] ? 'w' : r[a] < r[b] ? 'l' : '') : '');
+      c.append(el('i', '', 'R' + (k + 1)), el('b', '', r ? r[a] + ':' + r[b] : '–'));
+      if (r) { twA += r[2 + a]; twB += r[2 + b]; }
+      rounds.append(c);
+    });
+    row.append(top, el('div', 'hWho', (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · 20er ' + twA + ' : ' + twB), rounds);
+    box.append(row);
+  }
+  box.scrollTop = 0;
+  $('histClear').hidden = !hist.list.length; $('histClear').textContent = 'Verlauf löschen'; delete $('histClear').dataset.sure;
+  openOv('hist');
+}
+
 /* ---------- tutorial: four small tasks on the practice board ---------- */
 let T = null;
 const TUT = [
   { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
   { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
-  { title: 'Ausrichten', text: 'Tippe unten auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, zwei Finger lehnen dich vor.', poll: () => T.sawAim && T.moved && G.mode === 'flick', hint: () => (T.sawAim && T.moved ? 'Gut. Jetzt unten auf „Schnipsen“ tippen, dann kannst du wieder schnipsen.' : null) },
+  { title: 'Ausrichten', text: 'Tippe unten auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, zwei Finger lehnen dich vor oder verschieben den Blick.', poll: () => T.sawAim && T.moved && G.mode === 'flick', hint: () => (T.sawAim && T.moved ? 'Gut. Jetzt unten auf „Schnipsen“ tippen, dann kannst du wieder schnipsen.' : null) },
   { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Richte den Stein aus oder ziele etwas anders, und nochmal.',
     setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
 ];
@@ -894,8 +1147,6 @@ function packState() {
   return { id: M.id, v: M.v, t: Date.now(), seats: M.seats, round: M.round, first: M.first, starter: M.starter, turn: M.turn, left: M.left, tw: M.tw, pts: M.pts, phase: M.phase,
     phys: M.phys, sum: M.sum, res: M.res, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
 }
-const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b;
-const pair = (a, lo, hi) => Array.isArray(a) && a.length === 2 && int(a[0], lo, hi) && int(a[1], lo, hi);
 const uids = (a) => Array.isArray(a) && a.length <= 2 * DISCS && a.every((u) => int(u, 1, 999));
 function validState(s) {                      // what another phone sends is checked before it is believed
   if (!s || typeof s !== 'object' || typeof s.id !== 'string' || s.id.length > 16 || !int(s.v, 0, 1e6) || !Number.isFinite(s.t)) return false;
@@ -1224,6 +1475,26 @@ function strike() {
   launch(d, f.vx, f.vz, f.w + (rand() - 0.5) * 1.5);
 }
 function twoFingers() { const a = [...touches.values()]; return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; }
+/* Shift the view so that the board follows the fingers by (dx, dy) pixels. Measured at the spot being looked at:
+   how far that spot moves on the screen per centimetre along either axis of the board, then solved for the centimetres. */
+const PV = new THREE.Vector3();
+function panBy(dx, dy) {
+  if (!dx && !dy) return;
+  const [, , , tx, tz] = headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz, cs.px, cs.pz);
+  const at = (x, z) => { PV.set(x, 0, z).project(cam); return [(PV.x + 1) / 2 * view.W, (1 - PV.y) / 2 * view.H]; };
+  const o = at(tx, tz), a = at(tx + 1, tz), b = at(tx, tz + 1);
+  const ax = a[0] - o[0], ay = a[1] - o[1], bx = b[0] - o[0], by = b[1] - o[1], det = ax * by - bx * ay;
+  if (Math.abs(det) < 1e-3) return;
+  let mx = (dx * by - bx * dy) / det, mz = (ax * dy - dx * ay) / det;
+  const m = Math.hypot(mx, mz), cap = 9;                           // one finger report never throws the view far
+  if (m > cap) { mx *= cap / m; mz *= cap / m; }
+  let nx = cs.pxT - mx, nz = cs.pzT - mz;
+  /* The limit of the seat: the spot looked at stays on the board. */
+  const f = cs.fwT * cs.fwT * (3 - 2 * cs.fwT), bx0 = cs.sxT * 3 * (1 - f) + cs.fx * f, bz0 = cs.fz * f, r = Math.hypot(bx0 + nx, bz0 + nz);
+  const lim = panMax(f);
+  if (r > lim) { nx = (bx0 + nx) * lim / r - bx0; nz = (bz0 + nz) * lim / r - bz0; }
+  cs.pxT = nx; cs.pzT = nz;
+}
 function focusAt(x, y) {
   if (cs.fwT > 0.1) return;
   const b = toBoard(x, y, 0);
@@ -1237,7 +1508,7 @@ gl.addEventListener('pointerdown', (e) => {
   if (G.mode === 'aim' && touches.size === 2) {       // second finger: lean forward or back
     ptr.id = null; ptr.mode = null;
     const t = twoFingers();
-    pinch = { d0: Math.max(20, t.d), f0: cs.fwT };
+    pinch = { d0: Math.max(20, t.d), f0: cs.fwT, x: t.x, y: t.y };
     focusAt(t.x, t.y);
     return;
   }
@@ -1259,7 +1530,14 @@ gl.addEventListener('pointermove', (e) => {
   const tp = touches.get(e.pointerId);
   if (!tp) return;
   tp.x = e.clientX; tp.y = e.clientY;
-  if (pinch) { if (touches.size >= 2) cs.fwT = clamp(pinch.f0 + Math.log2(twoFingers().d / pinch.d0) * 0.85, 0, 1); return; }
+  if (pinch) {
+    if (touches.size >= 2) {
+      const t = twoFingers(), r = Math.log2(t.d / pinch.d0), slack = 0.14;      // two fingers held together never keep their distance exactly: small changes are not a lean
+      cs.fwT = clamp(pinch.f0 + Math.sign(r) * Math.max(0, Math.abs(r) - slack) * 0.85, 0, 1);       // fingers apart or together: lean in or sit back
+      panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;       // both fingers moved together: shift the view
+    }
+    return;
+  }
   if (e.pointerId !== ptr.id) return;
   ptr.moved = Math.max(ptr.moved, Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0));
   if (ptr.mode === 'stroke') {
@@ -1294,7 +1572,7 @@ gl.addEventListener('wheel', (e) => {                 // mouse wheel stands in f
   focusAt(e.clientX, e.clientY);
   cs.fwT = clamp(cs.fwT - e.deltaY * 0.0012, 0, 1);
 }, { passive: false });
-const HINTS = { flick: '<b>Schnipsen:</b> Finger neben den Stein setzen und schnell durch ihn hindurchwischen', aim: '<b>Ausrichten:</b> ziehen = umsehen · Stein anfassen = verschieben · zwei Finger = vorlehnen' };
+const HINTS = { flick: '<b>Schnipsen:</b> Finger neben den Stein setzen und schnell durch ihn hindurchwischen', aim: '<b>Ausrichten:</b> ziehen = umsehen · Stein anfassen = verschieben · zwei Finger = vorlehnen, Blick verschieben' };
 function setMode(m) {
   G.mode = m;
   $('modeFlick').setAttribute('aria-pressed', String(m === 'aim'));
@@ -1345,6 +1623,13 @@ click('mTut', startTutorial);
 click('tutSkip', () => tutEnd(false));
 click('mHelp', () => { $('helpProbe').hidden = !net.link; $('helpText').scrollTop = 0; openOv('help'); });
 click('helpBack', () => { openOv('menu'); lobbyUi(); });
+click('mHist', showHist);
+click('histBack', () => { openOv('menu'); lobbyUi(); });
+click('histClear', () => {                     // asks once more before it throws the list away
+  const b = $('histClear');
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Wirklich alles löschen?'; return; }
+  hist = { live: hist.live, list: [] }; saveHist(); showHist();
+});
 click('mLocal', startLocal);
 click('mOnline', () => net.enter());
 click('joinChip', () => net.enter());
@@ -1365,6 +1650,8 @@ const nudgeSens = (d) => { settings.sens = clamp(settings.sens + d, 50, 200); sh
 for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { settings[key] = +$(id).value; showSliders(); applyPhysics(); saveSettings(); });
 click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 25 }); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
+click('xmasBtn', () => { settings.xmas = !settings.xmas; applyXmas(); saveSettings(); });
+applyXmas();
 
 /* ---------- frame loop ---------- */
 const panOf = (x, z) => clamp((toScreen(x, 0, z).x / view.W - 0.5) * 1.3, -0.65, 0.65);
@@ -1389,6 +1676,9 @@ function drainEvents(dtSim) {
 function tick(dt) {
   const k = 1 - Math.exp(-dt * 12);
   cs.sx += (cs.sxT - cs.sx) * k; cs.el += (cs.elT - cs.el) * k; cs.fw += (cs.fwT - cs.fw) * k;
+  { const kp = 1 - Math.exp(-dt * 26), m = Math.hypot(cs.pxT, cs.pzT), lim = panMax(cs.fwT * cs.fwT * (3 - 2 * cs.fwT)) + 4;
+    if (m > lim) { cs.pxT *= lim / m; cs.pzT *= lim / m; }       // sitting back up brings a far look back with it
+    cs.px += (cs.pxT - cs.px) * kp; cs.pz += (cs.pzT - cs.pz) * kp; }      // the shift follows the fingers closely
   const now = performance.now();
   for (let i = timers.length - 1; i >= 0; i--) {
     const t = timers[i];
@@ -1416,8 +1706,8 @@ function tick(dt) {
   snd.ambient(dt);
   const fl = 0.86 + 0.1 * Math.sin(now / 90) + 0.07 * Math.sin(now / 37) + 0.05 * Math.sin(now / 13);
   candleLight.intensity = 900 * fl;
-  flameSprite.scale.set(5 * (0.9 + 0.15 * fl), 8.5 * fl, 1);
-  for (const b of bokeh) b.material.opacity = b.userData.o * (0.75 + 0.25 * Math.sin(now / 1000 * b.userData.f + b.userData.ph));
+  flameSprite.scale.set(5 * (0.9 + 0.15 * fl), 8.5 * fl, 1); haloSprite.material.opacity = 0.34 * fl;
+  if (xmas.visible) for (const g of twinkle) g.material.opacity = 0.62 + 0.3 * Math.sin(now / 1000 * g.userData.f + g.userData.ph);
   placeCamera();
   syncMeshes(dt);
   for (const l of labels) placeLabel(l);
@@ -1440,5 +1730,5 @@ function start() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
-if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T };
+if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });

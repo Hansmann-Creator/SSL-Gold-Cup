@@ -7,8 +7,11 @@
    - all contacts of the step are collected (disc on disc, disc on post, disc on ditch wall) and solved as a sequence of
      impulses with restitution and Coulomb friction, repeated until no pair is still closing in. That repetition is
      what carries a hit through a row of touching discs: the last one leaves, the ones in between stay, like coins.
-   - the 20 hole catches a disc only while its centre of mass is unsupported long enough to fall past the rim; nothing
-     pulls a disc towards the hole.
+   - the 20 hole: nothing pulls a disc towards it. While the middle of a disc is over the hole, the board no longer
+     carries its centre of mass and the disc tips over the rim it is leaving, its front sinking into the hole. It is
+     caught only if that front has sunk deeper than the rounding of its edge by the time it arrives at the far rim;
+     otherwise the far rim lifts it out again and it runs on, a little slower. A fast disc therefore skips the hole,
+     and the further beside the middle it passes, the slower it has to be.
    A general-purpose engine (Box2D) was tried first and rejected: it resolves touching discs as one lump, so a shot
    into two touching discs bounced back as if off a double-weight disc.
    Units: centimetres, grams, seconds. Plane coordinates are (x, z); player 0 sits at +z. */
@@ -26,7 +29,7 @@
     E_DD: 0.8, MU_DD: 0.14,                         // wood on wood
     E_PEG: 0.6, MU_PEG: 0.25,                       // sleeved posts
     E_WALL: 0.3, MU_WALL: 0.3,
-    RIM_DROP: 0.12,                                 // a disc is caught once its edge has fallen this far below the rim
+    EDGE: 0.1, RIM_DROP: 0.13,                      // the disc's lower edge is rounded by 1 mm; with the eased rim of the hole, a front that has sunk 1.3 mm no longer climbs out
     V_MAX: 520, PHI_MAX: Math.PI / 4, STEP: 1 / 720
   };
   C.DECEL = C.MU * GRAV;
@@ -35,10 +38,55 @@
     if (o.e > 0) C.E_DD = o.e;
     C.DECEL = C.MU * GRAV;
   }
-  // Centre of mass unsupported: 32 mm disc over a 35 mm hole, eased edges on both (1 mm and 0.5 mm)
-  C.R_CAP = Math.sqrt((C.R_HOLE + 0.05) * (C.R_HOLE + 0.05) - (C.R_DISC - 0.1) * (C.R_DISC - 0.1));
-  C.T_CAP = Math.sqrt(2 * C.RIM_DROP / GRAV);       // free fall over the rim drop
-  C.V_CAP = 2 * C.R_CAP / C.T_CAP;                  // fastest dead-centre disc that still drops
+  /* The hole. A 32 mm disc over a 35 mm hole lies on the board with its flat underside (R_FLAT). The part of it that
+     is carried ends at the straight line through the two points where its underside crosses the rim of the hole; the
+     centre of mass is beyond that line, unsupported, as soon as the middle of the disc is closer than R_CAP to the
+     middle of the hole. From then on the disc turns about that line under its own weight (tipStep): lever L between
+     line and centre of mass, moment of inertia of a short cylinder about a diameter plus m L^2. Closer than R_FREE
+     nothing carries it at all and it falls. Small angles throughout (a millimetre over 16), so no trigonometry: the
+     result is the same on every phone. */
+  C.R_FLAT = C.R_DISC - C.EDGE;
+  C.R_CAP = Math.sqrt(C.R_HOLE * C.R_HOLE - C.R_FLAT * C.R_FLAT);
+  C.R_FREE = C.R_HOLE - C.R_FLAT;
+  var I_TIP = C.R_DISC * C.R_DISC / 4 + C.H_DISC * C.H_DISC / 12;
+  /* One time step of tipping for a disc at (x, z) moving at (vx, vz). t = { tx, tz: the tilt, as a small vector that
+     points to the side that is sinking; ox, oz: its rate; y: how far the centre has sunk; vy }. The weight always
+     turns the disc towards the middle of the hole, so on a path beside the middle the tilt swings round as the disc
+     goes by. Returns how far the leading edge (the point of the rim furthest ahead in the direction of travel) has
+     sunk, and tells through t.front whether that point has arrived over the far rim. */
+  function tipStep(t, x, z, vx, vz, sp, h) {
+    var r2 = x * x + z * z, r = Math.sqrt(r2), L, a, nx, nz;
+    if (r <= C.R_FREE) t.vy += GRAV * h;                       // nothing carries it: it falls and keeps turning
+    else {
+      L = (C.R_CAP * C.R_CAP - r2) / (2 * r); a = GRAV * L / (I_TIP + L * L) * h; nx = -x / r; nz = -z / r;
+      t.ox += a * nx; t.oz += a * nz;
+      t.vy = L * (t.ox * nx + t.oz * nz); if (t.vy < 0) t.vy = 0;
+    }
+    t.tx += t.ox * h; t.tz += t.oz * h; t.y += t.vy * h;
+    if (sp < 1e-6) { t.front = false; return t.y + C.R_FLAT * Math.sqrt(t.tx * t.tx + t.tz * t.tz); }
+    var ux = vx / sp, uz = vz / sp, fx = x + C.R_DISC * ux, fz = z + C.R_DISC * uz, lead = t.tx * ux + t.tz * uz;
+    var sink = t.y + C.R_DISC * (lead > 0 ? lead : 0), fr = Math.sqrt(fx * fx + fz * fz);
+    t.front = fx * ux + fz * uz > 0 && fr >= C.R_HOLE;
+    /* The front crossed the far rim somewhere within this step: take the depth it had at the crossing, not at the end
+       of the step. Otherwise the answer would depend on where the steps happen to fall. */
+    if (t.front && t.pf >= 0 && t.pf < C.R_HOLE && fr > t.pf) sink = t.ps + (sink - t.ps) * (C.R_HOLE - t.pf) / (fr - t.pf);
+    t.pf = fr; t.ps = sink;
+    return sink;
+  }
+  /* Would a disc passing at speed v (taken as steady), its path missing the middle of the hole by b, drop in? */
+  function dropsIn(v, b, h) {
+    if (b >= C.R_CAP) return false;
+    var t = { tx: 0, tz: 0, ox: 0, oz: 0, y: 0, vy: 0, front: false, pf: -1, ps: 0 }, x = -Math.sqrt(C.R_CAP * C.R_CAP - b * b), i, sink;
+    for (i = 0; i < 100000; i++) {
+      sink = tipStep(t, x, b, v, 0, v, h);
+      if (t.front) return sink >= C.RIM_DROP;
+      if (sink >= C.H_DISC) return true;
+      x += v * h;
+      if (x > 0 && x * x + b * b >= C.R_CAP * C.R_CAP) return false;
+    }
+    return true;
+  }
+  C.V_CAP = (function () { var lo = 0, hi = 400, i, m; for (i = 0; i < 30; i++) { m = (lo + hi) / 2; if (dropsIn(m, 0, 1 / 720)) lo = m; else hi = m; } return lo; })();   // fastest disc through the middle that still drops
 
   var BOARD = 0, HOLE = 1, DITCH = 2, GONE = 3;
   var R = C.R_DISC, R2x = 2 * R, LW2 = C.LINE_W / 2;
@@ -55,7 +103,7 @@
   function makeWorld() { return { discs: [], ev: [], silent: false, shot: null, acc: 0, time: 0 }; }
   function makeDisc(owner, x, z) {
     return { id: nextId++, owner: owner, x: x, z: z, vx: 0, vz: 0, w: 0, a: 0, st: BOARD,
-      fall: 0, out: false, chain: false, isShot: false, left: false };
+      fall: 0, tip: null, out: false, chain: false, isShot: false, left: false };
   }
   function addDisc(w, owner, x, z) { var d = makeDisc(owner, x, z); w.discs.push(d); return d; }
 
@@ -92,7 +140,7 @@
     var opp = 0;
     for (var i = 0; i < w.discs.length; i++) {
       var d = w.discs[i];
-      d.chain = false; d.out = false; d.fall = 0; d.isShot = false; d.left = false;
+      d.chain = false; d.out = false; d.fall = 0; d.tip = null; d.isShot = false; d.left = false;
       if (d.st === BOARD && d.owner !== disc.owner && d !== disc) opp++;
     }
     disc.chain = true; disc.isShot = true;
@@ -240,20 +288,28 @@
       if (d.st !== BOARD) continue;
       r = Math.sqrt(d.x * d.x + d.z * d.z);
       sp = Math.sqrt(d.vx * d.vx + d.vz * d.vz);
-      if (r < C.R_CAP) {                                      // centre of mass over the hole: the disc is tipping in
-        d.fall += h;
-        if (d.fall >= C.T_CAP || sp < 3) {
-          d.st = HOLE; d.vx = d.vz = 0; d.w = 0; d.fall = 0;
+      if (r < C.R_CAP) {                                      // centre of mass over the hole
+        var caught = sp < 3;                                  // (nearly) lying there unsupported: it tips in
+        if (!caught && d.fall >= 0) {                         // d.fall: 0 = not yet tipping, > 0 = how far the front has sunk, < 0 = lifted out by the far rim
+          if (!d.tip) d.tip = { tx: 0, tz: 0, ox: 0, oz: 0, y: 0, vy: 0, front: false, pf: -1, ps: 0 };
+          var sink = tipStep(d.tip, d.x, d.z, d.vx, d.vz, sp, h);
+          d.fall = sink > 1e-9 ? sink : 1e-9;
+          if (d.tip.front) {
+            if (sink >= C.RIM_DROP) caught = true;            // the front is below the far rim: it strikes the wall of the hole and drops
+            else { var kk = 1 - 0.25 * sink / C.RIM_DROP;     // the far rim lifts it out again and takes some speed
+              d.vx *= kk; d.vz *= kk; d.tip = null;
+              if (sink > 0.1 * C.RIM_DROP && !w.silent) w.ev.push({ k: 'rim', t: w.time, v: sp, x: 0, z: 0 });
+              d.fall = -1; }
+          } else if (sink >= C.H_DISC) caught = true;
+        }
+        if (caught) {
+          d.st = HOLE; d.vx = d.vz = 0; d.w = 0; d.fall = 0; d.tip = null;
           var lim = C.R_HOLE - R - 0.02;
           if (r > lim) { d.x *= lim / r; d.z *= lim / r; }
           if (!w.silent) w.ev.push({ k: 'hole', t: w.time, v: sp, x: 0, z: 0, owner: d.owner });
           continue;
         }
-      } else if (d.fall > 0) {                                // skipped across: the far rim knocks some speed off
-        var kk = 1 - 0.25 * Math.min(1, d.fall / C.T_CAP);
-        d.vx *= kk; d.vz *= kk; d.fall = 0;
-        if (!w.silent) w.ev.push({ k: 'rim', t: w.time, v: sp, x: 0, z: 0 });
-      }
+      } else if (d.fall !== 0) { d.fall = 0; d.tip = null; }   // carried again
       if (r > C.R_SURF) {
         d.st = DITCH; d.out = true;
         if (!w.silent) w.ev.push({ k: 'ditch', t: w.time, v: sp, x: d.x, z: d.z, owner: d.owner });
@@ -352,7 +408,7 @@
   }
 
   root.CrokCore = {
-    C: C, PEGS: PEGS, BOARD: BOARD, HOLE: HOLE, DITCH: DITCH, GONE: GONE, engine: 'own',
+    C: C, PEGS: PEGS, BOARD: BOARD, HOLE: HOLE, DITCH: DITCH, GONE: GONE, engine: 'own', dropsIn: dropsIn,
     setParams: setParams, resolve: resolve, makeWorld: makeWorld, addDisc: addDisc, makeDisc: makeDisc, shotPos: shotPos,
     placementFree: placementFree, freePhi: freePhi, beginShot: beginShot,
     advance: advance, atRest: atRest, maxSpeed: maxSpeed,
