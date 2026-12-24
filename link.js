@@ -15,7 +15,11 @@
    connected, onConnection), so the game itself does not care which of the two carries its messages. */
 (function () {
   'use strict';
-  var RELAYS = window.__CROK_BROKERS || ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  /* The first two answer on the ordinary web port (443), which every network lets through; the others use ports of
+     their own, which some company and hotel networks block. */
+  var RELAYS = window.__CROK_BROKERS || ['wss://mqtt.eclipseprojects.io/mqtt', 'wss://public.cloud.shiftr.io', 'wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+  var LOGIN = { 'public.cloud.shiftr.io': ['public', 'public'] };      // that relay's open guest login, as its documentation gives it
+  function options(url, o) { var h = url.replace(/^wss?:\/\//, '').replace(/[:/].*$/, ''); if (LOGIN[h]) { o.username = LOGIN[h][0]; o.password = LOGIN[h][1]; } return o; }
   var BEAT = 2500, SILENT = 9000, GAP = 70;      // ms: repeat state; drop a silent phone; shortest pause between two sends
   function join(code, cid) {
     var topic = 'crokinole-zz/v1/' + code + '/', mine = {}, n = 0, peers = {}, onPeers = [], onConn = [], clients = [], lastSend = 0, timer = null, wasUp = false;
@@ -51,8 +55,8 @@
     RELAYS.forEach(function (url, i) {
       var c;
       try {
-        c = window.mqtt.connect(url, { clientId: 'crok_' + cid + '_' + i + '_' + Math.random().toString(36).slice(2, 8), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 9000,
-          will: { topic: topic + cid, payload: JSON.stringify({ c: cid, bye: 1 }), qos: 0, retain: false } });
+        c = window.mqtt.connect(url, options(url, { clientId: 'crok_' + cid + '_' + i + '_' + Math.random().toString(36).slice(2, 8), clean: true, keepalive: 20, reconnectPeriod: 2500, connectTimeout: 9000,
+          will: { topic: topic + cid, payload: JSON.stringify({ c: cid, bye: 1 }), qos: 0, retain: false } }));
       } catch (e) { return; }
       c.on('connect', function () { c.subscribe(topic + '+', { qos: 0 }); connChanged(); soon(); });
       c.on('close', connChanged); c.on('offline', connChanged); c.on('error', function () {});
@@ -78,5 +82,5 @@
       leave: function () { clearInterval(beat); bye(); clients.forEach(function (c) { c.end(true); }); }
     };
   }
-  window.CrokLink = { join: join, relays: RELAYS };
+  window.CrokLink = { join: join, relays: RELAYS, options: options };
 })();

@@ -30,13 +30,15 @@ li{margin:8px 0}
   window.CrokLink.relays.forEach(function (url, i) {
     var r = { host: url.replace(/^wss?:\/\//, '').replace(/[:/].*$/, ''), state: 'verbinde', times: [] }, t0 = performance.now(), topic = 'crokinole-zz/probe/' + cid + '/' + i, sent = 0;
     rows.push(r);
-    var c = window.mqtt.connect(url, { clientId: 'crokprobe_' + cid + '_' + i, connectTimeout: 10000, reconnectPeriod: 0 });
+    var c = window.mqtt.connect(url, window.CrokLink.options(url, { clientId: 'crokprobe_' + cid + '_' + i, connectTimeout: 10000, reconnectPeriod: 0 }));
     var ping = function () { sent = performance.now(); c.publish(topic, 'x'); };
     c.on('connect', function () { r.connect = Math.round(performance.now() - t0); r.state = 'verbunden'; c.subscribe(topic, function () { ping(); }); });
     c.on('message', function () { r.times.push(Math.round(performance.now() - sent)); if (r.times.length < 8) setTimeout(ping, 300); });
     c.on('error', function () { r.state = 'nicht erreichbar'; });
     c.on('close', function () { if (r.state !== 'verbunden') r.state = 'nicht erreichbar'; });
   });
+  var blocked = [];
+  document.addEventListener('securitypolicyviolation', function (e) { blocked.push(e.blockedURI); document.getElementById('room').textContent += ' · von der Seite selbst gesperrt: ' + e.blockedURI; });
   // the room as the game uses it
   var room = window.CrokLink.join(code, cid);
   room.presence({ on: false, probe: true });
