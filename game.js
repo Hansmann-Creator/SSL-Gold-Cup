@@ -1333,7 +1333,7 @@ const net = {
 let qrFor = '';
 function linkLobby() {
   const t = $('lobbyText'), url = location.href.split('#')[0] + '#spiel-' + net.code, up = !!net.room && net.room.connected();
-  $('linkBox').hidden = false;
+  $('linkBox').hidden = false; $('webHint').hidden = true;       // this is the web page: the code is right here
   $('lobbyHelp').textContent = 'Die andere Person scannt den Code mit der Handykamera oder öffnet den Link. Dann beginnt die Partie von selbst. Ein Konto braucht niemand.';
   if (qrFor !== url && window.qrcode) {
     qrFor = url;
