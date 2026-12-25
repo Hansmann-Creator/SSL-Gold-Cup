@@ -139,7 +139,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <small>An: Es zählt das Tempo, mit dem der Finger am Stein ankommt. Nah angesetzt = schwächer.</small>
   <button id="btnDefaults" type="button">Standardwerte</button>
 </div>
-<button id="bareBack" aria-label="Bedienelemente wieder einblenden" hidden><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+<button class="ib" id="bareBack" aria-label="Bedienelemente wieder einblenden" hidden><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="banner"></div>
 
@@ -149,10 +149,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #turn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 64px);padding:4px 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:14px;white-space:nowrap;pointer-events:none}
 #turn.me{border-color:var(--gold);color:var(--gold)}
 /* The bare table: every control and read-out gone, only the board. A short notice (an invalid shot, say) still
-   comes and goes; one faint button in the corner brings everything back. */
+   comes and goes; one button stays, the eye in the top right corner, and brings everything back. */
 #app.bare #top,#app.bare #hint,#app.bare #modes,#app.bare #turn,#app.bare #sensPanel,#app.bare #cue{display:none!important}
-#bareBack{position:absolute;right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:44px;height:44px;padding:10px;border-radius:50%;border:0;background:rgba(20,10,4,.35);color:var(--cream);opacity:.3;cursor:pointer}
-#bareBack svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* It sits exactly where the button that hid everything was, so the same spot switches back and forth. */
+#bareBack{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);opacity:.8}
 #app.match #cue{top:calc(env(safe-area-inset-top) + 124px)}
 #app.tutor #cue{display:none}
 #app.tutor #toast{top:calc(env(safe-area-inset-top) + 176px)}
@@ -281,7 +281,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <p>Sonst ist der Schuss ungültig: Dein Stein und alle eigenen, die er bewegt hat, kommen vom Brett.</p>
     <p>Ein Stein, der die äußere Linie berührt, ist raus.</p>
     <h3>Anzeige</h3>
-    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Auge:</b> blendet alles aus. Das blasse Auge unten rechts holt es zurück.</li></ul>
+    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
     <h3>Zu zweit</h3>
     <p><b>Zwei Handys:</b> auf der Webseite „Zu zweit · zwei Handys“ antippen, QR-Code oder Link weitergeben. Die Partie beginnt von selbst.<br><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen.</p>
     <p>Beendete Partien stehen unter „Verlauf“, nur auf diesem Handy.</p>
@@ -299,6 +299,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <div id="linkBox" hidden>
     <div id="linkQr"></div>
     <p class="mute" id="linkUrl"></p>
+    <p class="mute" id="linkStat"></p>
     <button class="big go" id="linkShare"><b>Link schicken</b></button>
   </div>
   <button class="big" id="lobbyBack"><b>Zurück</b></button>

@@ -1358,7 +1358,11 @@ function linkLobby() {
   }
   $('linkUrl').textContent = url.replace(/^https?:\/\//, '');
   const waited = performance.now() - net.since;
-  t.textContent = up ? (net.others.length ? 'Mitspieler gefunden, das Brett wird aufgebaut' : 'Warte auf die zweite Person') : waited > 12000 ? 'Keine Verbindung. Internet prüfen; es wird weiter versucht' : 'Verbinde';
+  t.textContent = up ? (net.others.length ? 'Mitspieler gefunden, das Brett wird aufgebaut' : 'Warte auf die zweite Person') : waited > 12000 ? 'Keine Verbindung. Es wird weiter versucht' : 'Verbinde';
+  /* Two phones meet through public relay services. How many of them this phone reaches says at a glance whether a
+     match can come about at all: with none, the other phone can scan the code but will never arrive here. */
+  const rs = net.room && net.room.relays ? net.room.relays() : [], n = rs.filter(Boolean).length;
+  $('linkStat').textContent = rs.length ? 'Vermittler erreichbar: ' + n + ' von ' + rs.length + (n || waited < 12000 ? '' : '. Ohne Vermittler finden sich die Handys nicht; anderes Netz versuchen (WLAN statt Mobilfunk oder umgekehrt).') : '';
   t.classList.add('wait');
 }
 function lobbyUi() {
