@@ -128,3 +128,5 @@ Gegen die Spitze dieses Zweigs (Commit `92f27add`, 15:20 Uhr) lief nur eine Star
 Skriptfehler und ohne fehlgeschlagene Dateien, das Menü steht. Der Klick auf „Zu zweit, zwei Handys“ kam im
 Testbrowser nicht durch (Playwright meldete nach 5 s „nicht klickbar“); ob das am Test oder an der Seite liegt,
 ist **nicht geklärt**. Auf echten Handys ist nichts davon geprüft.
+
+`modi.test.js` und `run28.js` prüfen die Spielmodi, ohne und mit Browser.

@@ -95,10 +95,10 @@ function pultBauen(quer, w, d, f) {
   pult.geometry.dispose(); pult.geometry = new THREE.BufferGeometry(); pult.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pult.geometry.computeVertexNormals();
 }
 /* Der angepinnte Zettel oben in der Leiste: derselbe Stand, auf das Nötigste gekürzt. */
-const pin = $('zPin'), siege = (n) => String(Math.floor(n)).replace(/^0$/, n % 1 ? '' : '0') + (n % 1 ? '½' : '');
+const pin = $('zPin');
 function pinne(z, u) {
-  pin.classList.toggle('ueben', !z);
-  pin.innerHTML = z ? [0, 1].map((s) => `<div class="i${s}${z.turn === s ? ' dran' : ''}"><b>${z.sp[z.r][s]}</b><i style="--n:${z.left[s]}"></i></div>`).join(`<div class="mitte"><span>${z.weg ? 'getrennt' : 'Runde ' + (z.r + 1) + '/' + S.ROUNDS}</span><span>${siege(z.pts[0] / 2)} : ${siege(z.pts[1] / 2)}</span></div>`)
+  pin.classList.toggle('ueben', !z); pin.disabled = !z;
+  pin.innerHTML = z ? [0, 1].map((s) => `<div class="i${s}${z.turn === s ? ' dran' : ''}"><b>${z.jetzt[s]}</b><i style="--n:${z.left[s]}"></i></div>`).join(`<div class="mitte"><span>${z.weg ? 'getrennt' : z.an.pin[0]}</span><span>${z.an.pin[1]}</span></div>`)
     : [['im Loch', u[0]], ['Schüsse', u[1]], ['Serie', u[2]]].map(([n, w], i) => `<div class="${i === 1 ? 'mitte' : ''}"><b>${w}</b><small>${n}</small></div>`).join('');
 }
 
@@ -137,30 +137,30 @@ function leer() {
   g.fillStyle = '#fff6e2'; g.fillRect(0, 0, B, H); g.drawImage(rauschen, 0, 0, B, H); g.restore();
   const s = B / 240; g.scale(s, s); return [240, H / s];
 }
-function stand() {                              // die Runden als Spalten; die laufende zeigt, was wäre, wenn sie jetzt endete
+function stand() {                              // was die laufende Runde ergäbe, wenn sie jetzt endete, und der Stand der Partie im jeweiligen Modus (modi.js)
   const M = S.M(); if (!M) return null;
-  const play = M.phase === 'play', L = S.hist().live, alt = L && L.id === M.id && Array.isArray(L.rounds) ? L.rounds : [], brett = S.K.boardScore(S.world());
-  const sp = []; for (let r = 0; r < S.ROUNDS; r++) sp.push(r === M.round - 1 ? (play || !M.res ? [0, 1].map((s) => brett[s] + 20 * M.tw[s]) : M.res.tot.slice()) : r < M.round - 1 ? (alt[r] ? alt[r].slice(0, 2) : '?') : null);
-  return { play, sp, r: M.round - 1, won: M.won.slice(0, 4), pts: M.pts.slice(), left: M.left.slice(), tw: M.tw.slice(), turn: play ? M.turn : -1, namen: [0, 1].map(S.nameOf), weg: M.mode === 'online' && !S.net.opp, on: M.mode === 'online', ich: S.seat() };
+  const play = M.phase === 'play', brett = S.K.boardScore(S.world());
+  return { play, jetzt: play || !M.res ? [0, 1].map((s) => brett[s] + 20 * M.tw[s]) : M.res.tot.slice(), an: S.Modi.anzeige(M), pts: M.pts.slice(), left: M.left.slice(), tw: M.tw.slice(), turn: play ? M.turn : -1, namen: [0, 1].map(S.nameOf), weg: M.mode === 'online' && !S.net.opp };
 }
 function marker(x0, x1, y, h) {                 // Textmarker: wer dran ist
   g.fillStyle = 'rgba(255,196,40,.62)'; g.beginPath(); g.moveTo(x0, y - h / 2 + 2); g.lineTo(x1 - 3, y - h / 2 - 1); g.lineTo(x1 + 1, y - h * 0.1); g.lineTo(x1 - 2, y + h / 2); g.lineTo(x0 + 2, y + h / 2 - 2); g.lineTo(x0 - 2, y + h * 0.1); g.closePath(); g.fill();
 }
-function striche(x, y, n, c) {                  // gewonnene Runden als Strichliste, eine geteilte als halber Strich
+function striche(x, y, n, c) {                  // gewonnene Spiele eines Matchs als Strichliste
   g.strokeStyle = c; g.lineWidth = 2.3; g.lineCap = 'round';
-  for (let i = 0; i < Math.ceil(n); i++) { const h = n - i < 1 ? 5 : 9; g.beginPath(); g.moveTo(x + i * 6.5 + 1.4, y - h + (h < 9 ? 4 : 0)); g.lineTo(x + i * 6.5, y + 8); g.stroke(); }
+  for (let i = 0; i < n; i++) { g.beginPath(); g.moveTo(x + i * 6.5 + 1.4, y - 9); g.lineTo(x + i * 6.5, y + 8); g.stroke(); }
 }
 function malePartie(z) {
-  const [W, Hh] = leer(), y = [47, 92], j = z.sp[z.r];
+  const [W, Hh] = leer(), y = [47, 92], j = z.jetzt, sp = z.an.spiele, platz = sp ? 70 : 82;
   if (z.weg) fett('Gegner nicht verbunden', 10, 14, 17, '#960d04');
-  else { fett('Runde ' + (z.r + 1) + ' von ' + S.ROUNDS, 10, 14, 17, INK, 'left', 0.4); T('Punkte', W - 12, 14, 15, INK, 'right'); }
+  else { fett(z.an.kopf, 10, 14, 17, INK, 'left', 0.4); T(z.an.spalte, 145, 14, 14, INK, 'center'); T('Punkte', W - 12, 14, 15, INK, 'right'); }
   linie(6, 25, W - 6, 24.5, 1.2); linie(6, 69.5, W - 6, 70, 0.9);
   for (const s of [0, 1]) {
     const Y = y[s];
     if (z.turn === s) marker(8, 164, Y - 7, 25);
     stein(20, Y - 7, 7, ton[s], ink[s]);
-    const br = Math.min(82, fett(z.namen[s], 33, Y - 6.5, passend(z.namen[s], 26, 82), ink[s]));
-    striche(33 + br + 11, Y - 7, z.pts[s] / 2, ink[s]);
+    const br = Math.min(platz, fett(z.namen[s], 33, Y - 6.5, passend(z.namen[s], 26, platz), ink[s]));
+    if (sp) striche(33 + br + 9, Y - 7, sp[s], ink[s]);
+    fett(String(z.pts[s]), 145, Y - 6.5, 25, ink[s], 'center');
     for (let i = 0; i < 8; i++) { g.strokeStyle = g.fillStyle = ink[s]; g.lineWidth = 0.9; g.globalAlpha = i < z.left[s] ? 1 : 0.45; g.beginPath(); g.arc(17 + i * 10.4, Y + 14, i < z.left[s] ? 3.7 : 3, 0, 6.2832); if (i < z.left[s]) g.fill(); else g.stroke(); } g.globalAlpha = 1;
     if (z.tw[s]) T(z.tw[s] + '× Loch', 105, Y + 14, 14.5, ink[s]);
     const n = String(j[s]); fett(n, 201, Y + 1.5, n.length > 2 ? 37 : 46, ink[s], 'center', 1.7);
@@ -193,7 +193,7 @@ if (D.fonts && D.fonts.load) D.fonts.load('20px "Patrick Hand"', 'Rü0').then(()
 function takt(dt) {
   if (n++ % 10 === 0) { const ck = css('--p0') + css('--p1'); if (ck !== cKey) { cKey = ck; farben(); key = ''; } }
   if (messen()) key = '';
-  const M = S.M(), z = stand(), menu = $('menu').classList.contains('open') || $('lobby').classList.contains('open') || $('help').classList.contains('open') || $('hist').classList.contains('open');
+  const M = S.M(), z = stand(), menu = $('menu').classList.contains('open') || $('lobby').classList.contains('open') || $('help').classList.contains('open') || $('hist').classList.contains('open') || $('info').classList.contains('open');
   const rund = $('round').classList.contains('open') && !!z && !z.play, bar = $('app').classList.contains('bare'), da = !bar && !rund && (M ? true : !menu);
   const rk = rund ? fuer : '';                   // auch neu, wenn das Handy dabei gedreht wird
   if (rk !== ende) {                          // Rundenende: aufstehen und von oben schauen; danach wieder hinsetzen

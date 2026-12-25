@@ -42,11 +42,12 @@ const COL = ['76,155,255', '255,100,85'], GOLD = '255,201,74';
 const SET_HEX = '255,201,74';
 
 /* ---------- settings and statistics (this device only) ---------- */
-const SKEY = 'crokinole.settings.v5';
-const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 0, run: false, xmas: true, set: 0, ver: 6 };   // mu and e in hundredths, off in per cent
+const SKEY = 'crokinole.settings.v5', Modi = window.CrokModi;
+const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 0, run: false, xmas: true, set: 0, modus: 'spiel', ver: 6 };   // mu and e in hundredths, off in per cent
 try {
   const st = JSON.parse(localStorage.getItem(SKEY) || '{}');
   Object.assign(settings, st);
+  if (!Modi.gibt(settings.modus)) settings.modus = 'spiel';
   /* Up to version 5 a stroke that passed a little beside the middle of the disc sent it off to the side. On a phone the
      disc is some 6 mm across and lies under the fingertip: nobody can steer by which side of it the finger passes, so
      that only made shots wander. It is off unless switched on by hand, also for those who had the old default stored. */
@@ -891,10 +892,10 @@ function practiceSettle() {
   after(delay, nextDisc);
 }
 function clearBoard() { if (M) return; wipeBoard(); after(0.15, nextDisc); }
-/* ---------- a match: 8 discs each per round, shots in turn, 4 rounds ----------
+/* ---------- a match: 8 discs each per round, shots in turn; what a round is worth and when it is over: modi.js ----------
    M is the running match (null while practising). Everything both players must agree on lives in it and in the list of
    discs on the board; packState() turns that into the one object the two phones exchange. */
-const ROUNDS = 4, DISCS = 8;
+const DISCS = 8;
 let M = null;
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const byUid = (u) => world.discs.find((d) => d.uid === u && d.st !== GONE);
@@ -908,7 +909,7 @@ function applySet(i) {                         // the discs on the table change 
   if (M) scoreHud();
 }
 const mineDisc = () => G.phase === 'aim' && !!G.aimDisc && (!M || (M.phase === 'play' && G.aimDisc.owner === seat));
-const OVS = ['menu', 'lobby', 'pass', 'round', 'help', 'hist'];
+const OVS = ['menu', 'lobby', 'pass', 'round', 'help', 'hist', 'info'];
 function openOv(id) { for (const o of OVS) $(o).classList.toggle('open', o === id); }
 const closeOv = () => openOv(null);
 const lockSliders = (on) => { $('mu').disabled = on; $('rest').disabled = on; };
@@ -922,7 +923,7 @@ function wipeBoard() {
   snd.slide(0);
 }
 function newMatch(mode, extra) {
-  M = Object.assign({ mode, id: Math.random().toString(36).slice(2, 10), v: 0, round: 1, first: 0, starter: 0, turn: 0, left: [DISCS, DISCS], tw: [0, 0], pts: [0, 0],
+  M = Object.assign({ mode, id: Math.random().toString(36).slice(2, 10), v: 0, modus: settings.modus, round: 1, nr: 1, games: [0, 0], first: 0, starter: 0, turn: 0, left: [DISCS, DISCS], tw: [0, 0], pts: [0, 0],
     phase: 'play', sum: null, res: null, seats: null, phys: [settings.mu, settings.e], waitT: 0, won: [], set: settings.set }, extra);
   return M;
 }
@@ -942,20 +943,13 @@ function leaveMatch() {
 }
 /* The score at a glance, in three lines. Per player: discs still to play, what is safe in the hole (green), and large
    the number that decides the round, hole and board together as if the round ended now. Below: who leads by how much.
-   Above: the round, and one point per round coloured by who won it. */
+   Above: the round and the score of the match. */
 const lastTot = [-1, -1];
-/* The match is counted in rounds won. Inside, a won round is 2 points and a drawn one 1 for each, so half the points
-   is the number of rounds, with a drawn round as a half. */
-const inRounds = (p) => (p % 2 ? (p > 1 ? (p - 1) / 2 : '') + '½' : String(p / 2));
 function scoreHud() {
   if (!M) return;
   const board = K.boardScore(world), tot = [0, 1].map((s) => board[s] + 20 * M.tw[s]), play = M.phase === 'play';
-  $('scRound').textContent = M.phase === 'matchEnd' ? 'Ende' : 'Runde ' + M.round + '/' + ROUNDS;
-  const pips = $('scPips'), done = play ? M.round - 1 : M.round;
-  pips.textContent = '';
-  if (M.won.length === done) for (let k = 0; k < ROUNDS; k++) { const i = document.createElement('i'); i.className = 'pip' + (k < done ? ' w' + M.won[k] : k === done && play ? ' now' : ''); pips.append(i); }
-  else pips.textContent = inRounds(M.pts[0]) + ' : ' + inRounds(M.pts[1]);      // joined a match whose earlier rounds this phone did not see
-  pips.setAttribute('aria-label', 'Gewonnene Runden: ' + nameOf(0) + ' ' + inRounds(M.pts[0]) + ', ' + nameOf(1) + ' ' + inRounds(M.pts[1]));
+  $('scRound').textContent = M.phase === 'matchEnd' ? 'Ende' : Modi.MODI[M.modus].name + ', ' + Modi.anzeige(M).kopf;
+  $('scPips').textContent = (M.modus === 'match' ? 'Spiele ' + M.games.join(' : ') + ', ' : '') + (M.modus === 'hundert' ? 'Stand ' : 'Zähler ') + M.pts.join(' : ');
   for (const s of [0, 1]) {
     const r = $('scRow' + s), b = r.querySelector('.tot'), safe = r.querySelector('.safe');
     r.querySelector('.nm').textContent = nameOf(s);
@@ -1029,36 +1023,42 @@ function conclude(sum, st) {
   world.discs.sort((a, b) => (a.uid || 0) - (b.uid || 0));
   M.left[sum.s] = Math.max(0, M.left[sum.s] - 1); M.turn = 1 - sum.s; M.sum = sum; M.v++;
   if (M.left[0] + M.left[1] === 0) finishRound();
-  if (st) Object.assign(M, { v: st.v, round: st.round, starter: st.starter, turn: st.turn, left: st.left.slice(), tw: st.tw.slice(), pts: st.pts.slice(), phase: st.phase, res: st.res });
+  if (st) Object.assign(M, { v: st.v, round: st.round, starter: st.starter, turn: st.turn, left: st.left.slice(), tw: st.tw.slice(), pts: st.pts.slice(), phase: st.phase, res: st.res }, modusOf(st));
   if (M.mode === 'online') net.publish();
   scoreHud();
   if (M.phase === 'play') after(delay, beginTurn); else after(delay + 0.5, showRound);
 }
 function finishRound() {
   const board = K.boardScore(world), tot = [board[0] + 20 * M.tw[0], board[1] + 20 * M.tw[1]];
-  const add = tot[0] > tot[1] ? [2, 0] : tot[1] > tot[0] ? [0, 2] : [1, 1];
-  M.pts[0] += add[0]; M.pts[1] += add[1];
   M.won[M.round - 1] = tot[0] > tot[1] ? 0 : tot[1] > tot[0] ? 1 : 2;      // who took this round (2 = drawn)
-  M.res = { board, tw: M.tw.slice(), tot, add };
-  M.phase = M.round >= ROUNDS ? 'matchEnd' : 'roundEnd';
+  const { add, gw, ende } = Modi.werte(M, tot);
+  M.res = { board, tw: M.tw.slice(), tot, add, gw };
+  M.phase = ende ? 'matchEnd' : 'roundEnd';
 }
 function showRound() {
   if (!M || M.phase === 'play' || !M.res) return;
   histRound();
-  const r = M.res, end = M.phase === 'matchEnd', w = r.add[0] === r.add[1] ? -1 : r.add[0] > r.add[1] ? 0 : 1;
+  const r = M.res, end = M.phase === 'matchEnd', w = r.add[0] === r.add[1] ? -1 : r.add[0] > r.add[1] ? 0 : 1, gw = r.gw >= 0 ? r.gw : -1;
   const verb = (s) => (M.mode === 'online' && s === seat ? 'gewinnst' : 'gewinnt');
   let title = 'Runde ' + M.round + ': ' + (w < 0 ? 'unentschieden' : nameOf(w) + ' ' + verb(w));
-  if (end) { const mw = M.pts[0] === M.pts[1] ? -1 : M.pts[0] > M.pts[1] ? 0 : 1; title = mw < 0 ? 'Partie unentschieden' : nameOf(mw) + ' ' + verb(mw) + ' die Partie'; }
+  if (gw >= 0) title = nameOf(gw) + ' ' + verb(gw) + ' das ' + Modi.spielNr(M) + '. Spiel';
+  if (end) { const mw = Modi.sieger(M); title = nameOf(mw) + ' ' + verb(mw) + (M.modus === 'match' ? ' das Match' : ' die Partie'); }
   $('roundTitle').textContent = title;
+  /* One column per round of this game, the one just played circled for its winner; of a long match only the latest. */
+  const L = hist.live && hist.live.id === M.id ? hist.live.rounds : [], vor = M.nr - M.round, bis = Math.max(M.round, M.modus === 'hundert' ? 1 : Modi.RUNDEN), ab = Math.max(1, bis - 4);
+  const zelle = (tag, text, cls) => { const c = document.createElement(tag); c.textContent = text; if (cls) c.className = cls; return c; };
+  { const kopf = $('roundTab').tHead.rows[0]; kopf.replaceChildren(zelle('th', 'Runde')); for (let k = ab; k <= bis; k++) kopf.append(zelle('th', k)); kopf.append(zelle('th', M.modus === 'hundert' ? 'Stand' : 'Zähler')); }
   for (const s of [0, 1]) {
-    const row = $('rdRow' + s), td = row.querySelectorAll('td'), L = hist.live && hist.live.id === M.id ? hist.live.rounds : [];
+    const row = $('rdRow' + s);
     row.querySelector('span').textContent = nameOf(s);
-    for (let k = 0; k < ROUNDS; k++) {           // one column per round, the one just played circled for its winner
-      const q = k === M.round - 1 ? r.tot : k < M.round ? L[k] : null;
-      td[k].textContent = q ? q[s] : '–'; td[k].className = !q ? 'nix' : q[s] > q[1 - s] ? (k === M.round - 1 ? 'won now' : 'won') : '';
+    while (row.cells.length > 1) row.deleteCell(-1);
+    for (let k = ab; k <= bis; k++) {
+      const q = k === M.round ? r.tot : k < M.round ? L[vor + k - 1] : null;
+      row.append(zelle('td', q ? q[s] : '–', !q ? 'nix' : q[s] > q[1 - s] ? (k === M.round ? 'won now' : 'won') : ''));
     }
-    td[ROUNDS].textContent = inRounds(M.pts[s]);
+    row.append(zelle('td', M.pts[s], 'sum'));
   }
+  $('roundWie').textContent = Modi.ergebnis(M, nameOf);
   { const calc = $('roundCalc'); calc.textContent = '';
     for (const s of [0, 1]) {
       const n = { 5: 0, 10: 0, 15: 0 }; let sum = 0;
@@ -1069,7 +1069,7 @@ function showRound() {
       b.textContent = nameOf(s) + ': ' + (parts.length ? parts.join(' + ') + ' = ' + r.tot[s] : '0');
       row.className = 'i' + s; row.append(b); calc.append(row);
     } }
-  $('roundGo').querySelector('b').textContent = end ? 'Revanche' : 'Nächste Runde';
+  $('roundGo').querySelector('b').textContent = Modi.knopf(M);
   $('roundMenu').hidden = !end;
   openOv('round'); scoreHud();
   if (end) { snd.twenty(3); confettiFrom(0, 0, 60); }
@@ -1077,8 +1077,8 @@ function showRound() {
 function nextRound() {
   if (!M || M.phase === 'play') return;
   wipeBoard();
-  if (M.phase === 'matchEnd') { M.first = 1 - M.first; Object.assign(M, { round: 1, starter: M.first, pts: [0, 0], won: [] }); }
-  else { M.round++; M.starter = 1 - M.starter; }
+  if (M.phase === 'matchEnd') { M.first = 1 - M.first; Object.assign(M, { round: 1, nr: 1, games: [0, 0], starter: M.first, pts: [0, 0], won: [] }); }
+  else Modi.weiter(M);
   Object.assign(M, { turn: M.starter, left: [DISCS, DISCS], tw: [0, 0], phase: 'play', sum: null, res: null, v: M.v + 1 });
   closeOv(); scoreHud();
   if (M.mode === 'online') net.publish();
@@ -1092,20 +1092,20 @@ const pair = (a, lo, hi) => Array.isArray(a) && a.length === 2 && int(a[0], lo, 
 const HKEY = 'crokinole.history.v1', HMAX = 60;
 let hist = { live: null, list: [] };
 try { const h = JSON.parse(localStorage.getItem(HKEY) || 'null'); if (h && Array.isArray(h.list)) hist = { live: h.live && typeof h.live === 'object' ? h.live : null, list: h.list.filter(okEntry).slice(0, HMAX) }; } catch (e) { /* storage unavailable: the list lasts until the page is closed */ }
-function okEntry(e) {
-  return e && typeof e === 'object' && Number.isFinite(e.t) && (e.mode === 'online' || e.mode === 'local') && int(e.me, -1, 1) && pair(e.pts, 0, 2 * ROUNDS) &&
-    Array.isArray(e.rounds) && e.rounds.length === ROUNDS && e.rounds.every((r) => r === null || (Array.isArray(r) && r.length === 4 && r.every((v) => int(v, 0, 800))));
+function okEntry(e) {                          // entries from before there were modes carry none: four rounds, counted the same way
+  return e && typeof e === 'object' && Number.isFinite(e.t) && (e.mode === 'online' || e.mode === 'local') && int(e.me, -1, 1) && pair(e.pts, 0, 999) && (e.modus === undefined || Modi.gibt(e.modus)) &&
+    Array.isArray(e.rounds) && e.rounds.length >= 1 && e.rounds.length <= 99 && e.rounds.every((r) => r === null || (Array.isArray(r) && (r.length === 4 || r.length === 5) && r.every((v) => int(v, 0, 800))));
 }
 function saveHist() { try { localStorage.setItem(HKEY, JSON.stringify(hist)); } catch (e) { /* ignore */ } }
 function histRound() {                         // may be called again for the same round (a reload, a state that arrives twice): it notes each round once
-  const r = M.res, sig = [M.round, M.pts, r.tot, r.tw].join('|');
+  const r = M.res, sig = [M.nr, M.pts, r.tot, r.tw].join('|');
   let L = hist.live;
   if (!L || L.id !== M.id || !Array.isArray(L.rounds) || (L.done && L.sig !== sig)) L = hist.live = { id: M.id, done: false, rounds: [] };      // a new match, or a rematch
   if (L.done) return;
-  L.rounds[M.round - 1] = [r.tot[0], r.tot[1], r.tw[0], r.tw[1]]; L.sig = sig;
+  L.rounds[M.nr - 1] = [r.tot[0], r.tot[1], r.tw[0], r.tw[1], Modi.spielNr(M)]; L.sig = sig;
   if (M.phase === 'matchEnd') {
     L.done = true;
-    const e = { t: Date.now(), mode: M.mode === 'online' ? 'online' : 'local', me: M.mode === 'online' ? seat : -1, pts: M.pts.slice(), rounds: Array.from({ length: ROUNDS }, (_, k) => L.rounds[k] || null) };
+    const e = { t: Date.now(), mode: M.mode === 'online' ? 'online' : 'local', me: M.mode === 'online' ? seat : -1, modus: M.modus, pts: Modi.endstand(M), rounds: Array.from({ length: M.nr }, (_, k) => L.rounds[k] || null) };
     if (okEntry(e)) { hist.list.unshift(e); hist.list.length = Math.min(hist.list.length, HMAX); }
   }
   saveHist();
@@ -1124,16 +1124,19 @@ function showHist() {
     const online = e.mode === 'online', a = online ? e.me : 0, b = 1 - a, pa = e.pts[a], pb = e.pts[b], d = new Date(e.t), two = (n) => String(n).padStart(2, '0');
     const res = online ? (pa > pb ? 'Sieg' : pa < pb ? 'Niederlage' : 'Unentschieden') : pa > pb ? 'Blau gewinnt' : pa < pb ? 'Rot gewinnt' : 'Unentschieden';
     const row = el('div', 'hEntry ' + (online ? (pa > pb ? 'win' : pa < pb ? 'loss' : 'draw') : 'draw'));
-    const top = el('div', 'hTop'); top.append(el('b', '', res + ' ' + inRounds(pa) + ' : ' + inRounds(pb)), el('span', '', two(d.getDate()) + '.' + two(d.getMonth() + 1) + '. ' + two(d.getHours()) + ':' + two(d.getMinutes())));
+    const top = el('div', 'hTop'); top.append(el('b', '', res + ' ' + pa + ' : ' + pb), el('span', '', two(d.getDate()) + '.' + two(d.getMonth() + 1) + '. ' + two(d.getHours()) + ':' + two(d.getMinutes())));
     const rounds = el('div', 'hRounds');
     let twA = 0, twB = 0;
+    let sp = 0, inSp = 0;
     e.rounds.forEach((r, k) => {
+      if (e.modus === 'match' && r && r[4] !== sp) { sp = r[4]; inSp = 0; }
+      inSp++;
       const c = el('span', r ? (r[a] > r[b] ? 'w' : r[a] < r[b] ? 'l' : '') : '');
-      c.append(el('i', '', 'R' + (k + 1)), el('b', '', r ? r[a] + ':' + r[b] : '–'));
+      c.append(el('i', '', e.modus === 'match' ? (sp || 1) + '. Sp. R' + inSp : 'R' + (k + 1)), el('b', '', r ? r[a] + ':' + r[b] : '–'));
       if (r) { twA += r[2 + a]; twB += r[2 + b]; }
       rounds.append(c);
     });
-    const who = el('div', 'hWho', 'Runden ' + (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · '); who.append(el('i', 'ic-hole'), ' ' + twA + ' : ' + twB);
+    const who = el('div', 'hWho', Modi.MODI[e.modus || 'spiel'].name + ' · ' + (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · '); who.append(el('i', 'ic-hole'), ' ' + twA + ' : ' + twB);
     row.append(top, who, rounds);
     box.append(row);
   }
@@ -1198,7 +1201,7 @@ function startSolo() { net.fresh = false; leaveMatch(); wipeBoard(); closeOv(); 
 function startLocal() {
   net.fresh = false; leaveMatch(); wipeBoard(); resetView();
   newMatch('local'); seat = 0; enterMatch();
-  toast('Blau beginnt. Acht Steine je Runde, vier Runden.', 3);
+  toast(nameOf(0) + ' beginnt. ' + Modi.MODI[M.modus].kurz, 4);
   after(0.3, beginTurn);
 }
 
@@ -1211,27 +1214,29 @@ function startLocal() {
 const SAVE = 'crokinole.match.v1';
 function packState() {
   return { id: M.id, v: M.v, t: Date.now(), seats: M.seats, round: M.round, first: M.first, starter: M.starter, turn: M.turn, left: M.left, tw: M.tw, pts: M.pts, phase: M.phase,
-    phys: M.phys, sum: M.sum, res: M.res, won: M.won, set: M.set, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
+    modus: M.modus, nr: M.nr, games: M.games, phys: M.phys, sum: M.sum, res: M.res, won: M.won, set: M.set, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
 }
+const modusOf = (s) => ({ modus: s.modus || 'spiel', nr: s.nr || s.round, games: s.games ? s.games.slice() : [0, 0] });      // a page from before there were modes sends none of these
 const uids = (a) => Array.isArray(a) && a.length <= 2 * DISCS && a.every((u) => int(u, 1, 999));
 function validState(s) {                      // what another phone sends is checked before it is believed
   if (!s || typeof s !== 'object' || typeof s.id !== 'string' || s.id.length > 16 || !int(s.v, 0, 1e6) || !Number.isFinite(s.t)) return false;
   if (!Array.isArray(s.seats) || s.seats.length !== 2 || !s.seats.every((c) => typeof c === 'string' && c.length <= 24)) return false;
-  if (!int(s.round, 1, ROUNDS) || !int(s.first, 0, 1) || !int(s.starter, 0, 1) || !int(s.turn, 0, 1) || !pair(s.left, 0, DISCS) || !pair(s.tw, 0, 2 * DISCS) || !pair(s.pts, 0, 2 * ROUNDS)) return false;
+  if (!int(s.round, 1, 60) || !int(s.first, 0, 1) || !int(s.starter, 0, 1) || !int(s.turn, 0, 1) || !pair(s.left, 0, DISCS) || !pair(s.tw, 0, 2 * DISCS) || !pair(s.pts, 0, 400)) return false;
+  if ((s.modus !== undefined && !Modi.gibt(s.modus)) || (s.nr !== undefined && !int(s.nr, 1, 200)) || (s.games !== undefined && !pair(s.games, 0, Modi.SPIELE))) return false;
   if (!['play', 'roundEnd', 'matchEnd'].includes(s.phase) || !pair(s.phys, 5, 95)) return false;
   if (!Array.isArray(s.discs) || s.discs.length > 2 * DISCS) return false;
   for (const d of s.discs) if (!Array.isArray(d) || d.length !== 4 || !int(d[0], 1, 999) || !int(d[1], 0, 1) || !Number.isFinite(d[2]) || !Number.isFinite(d[3]) || Math.hypot(d[2], d[3]) > C.R_SURF) return false;
   if (s.sum !== null && !(typeof s.sum === 'object' && int(s.sum.v, 0, 1e6) && int(s.sum.s, 0, 1) && typeof s.sum.valid === 'boolean' && uids(s.sum.scored) && uids(s.sum.foul) && uids(s.sum.line))) return false;
-  if (s.res !== null && !(typeof s.res === 'object' && pair(s.res.board, 0, 400) && pair(s.res.tw, 0, 2 * DISCS) && pair(s.res.tot, 0, 800) && pair(s.res.add, 0, 2))) return false;
+  if (s.res !== null && !(typeof s.res === 'object' && pair(s.res.board, 0, 400) && pair(s.res.tw, 0, 2 * DISCS) && pair(s.res.tot, 0, 800) && pair(s.res.add, 0, 400) && (s.res.gw === undefined || int(s.res.gw, -1, 1)))) return false;
   if (s.phase !== 'play' && s.res === null) return false;
   if (s.set !== undefined && !int(s.set, 0, SETS.length - 1)) return false;
-  if (s.won !== undefined && !(Array.isArray(s.won) && s.won.length <= ROUNDS && s.won.every((v) => int(v, 0, 2)))) return false;
+  if (s.won !== undefined && !(Array.isArray(s.won) && s.won.length <= 60 && s.won.every((v) => int(v, 0, 2)))) return false;
   return true;
 }
 function loadState(st) {
   wipeBoard();
   M = { mode: 'online', id: st.id, v: st.v, round: st.round, first: st.first, starter: st.starter, turn: st.turn, left: st.left.slice(), tw: st.tw.slice(), pts: st.pts.slice(),
-    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0, won: Array.isArray(st.won) ? st.won.slice() : [], set: st.set || 0 };
+    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0, won: Array.isArray(st.won) ? st.won.slice() : [], set: st.set || 0, ...modusOf(st) };
   seat = Math.max(0, M.seats.indexOf(net.cid));
   for (const [u, o, x, z] of st.discs) { const d = K.addDisc(world, o, x, z); d.uid = u; addMesh(d); }
   net.pending = null;
@@ -1239,8 +1244,9 @@ function loadState(st) {
   net.publish();
   if (M.phase === 'play') after(0.3, beginTurn); else showRound();
 }
+const modusSatz = () => 'Modus „' + Modi.MODI[M.modus].name + '“: ' + Modi.MODI[M.modus].kurz;
 const net = {
-  room: null, status: 'off', on: false, cid: '', peers: [], others: [], opp: null, oppAim: 0, pending: null, pendT: 0, since: 0, acc: 0, dev: 0, holt: null, fresh: true, waiting: false, link: false, code: '', invited: false,
+  room: null, status: 'off', on: false, cid: '', peers: [], others: [], opp: null, oppAim: 0, pending: null, pendT: 0, since: 0, acc: 0, dev: 0, holt: null, fresh: true, waiting: false, link: false, code: '', invited: false, gast: false,
   async connect() {
     if (this.status !== 'off') return;
     this.status = 'connecting';
@@ -1251,7 +1257,7 @@ const net = {
     else if (window.CrokLink) {                // outside Claude: the two phones meet under the room code in the link
       this.link = true;
       const m = /^#spiel-([a-z0-9]{6,12})$/.exec(location.hash);
-      if (m) { this.code = m[1]; this.invited = true; }
+      if (m) { this.code = m[1]; this.invited = true; try { this.host = sessionStorage.getItem('crokinole.host') === this.code; } catch (e) { /* no storage */ } }
       if (!this.code) { this.status = 'off'; lobbyUi(); return; }       // no room yet: it is made when "two phones" is chosen
       room = window.CrokLink.join(this.code, this.cid);
     }
@@ -1261,16 +1267,19 @@ const net = {
     room.onPeers((ch) => { this.peers = ch.peers; this.process(); }, dead);
     room.onConnection(() => lobbyUi(), () => {});
     if (this.on) this.announce();
-    if (this.invited && this.fresh && $('menu').classList.contains('open')) this.enter();      // opened from an invitation link: straight to the board
+    if (this.invited && this.fresh && $('menu').classList.contains('open')) this.enter(!this.host);      // opened from an invitation link: straight to the board
     lobbyUi();
   },
   set(patch) { if (this.room) this.room.presence(patch).catch(() => {}); },
-  announce() { this.set({ on: true, cid: this.cid, fig: settings.fig || 'frida', st: M && M.mode === 'online' ? packState() : null, shot: null, aim: 0 }); },
-  enter() {                                   // "two phones" chosen in the menu, or someone is waiting and this phone joins
-    this.fresh = false; $('joinChip').hidden = true;
+  announce() { this.set({ on: true, cid: this.cid, fig: settings.fig || 'frida', modus: settings.modus, gast: this.gast, st: M && M.mode === 'online' ? packState() : null, shot: null, aim: 0 }); },
+  /* "two phones" chosen in the menu, or someone is waiting and this phone joins. Whoever joins is the guest (gast): the
+     match is played in the mode the other one has chosen. */
+  enter(gast) {
+    this.fresh = false; this.gast = !!gast; $('joinChip').hidden = true;
     if (window.CrokLink && !(window.claude && window.claude.use) && !this.code) {      // outside Claude: open a room and put its code into the address
       this.code = Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
       try { history.replaceState(null, '', location.href.split('#')[0] + '#spiel-' + this.code); } catch (e) { location.hash = 'spiel-' + this.code; }
+      try { sessionStorage.setItem('crokinole.host', this.code); } catch (e) { /* no storage */ }
       this.connect();
     }
     leaveMatch(); wipeBoard(); resetView();
@@ -1297,7 +1306,7 @@ const net = {
     const here = new Set(on.map((p) => p.presence.cid));
     this.waiting = on.some((p) => { const s = validState(p.presence.st) ? p.presence.st : null; return !s || s.seats.includes(this.cid) || s.seats.some((c) => !here.has(c)); });
     const menu = $('menu').classList.contains('open');
-    if (this.waiting && this.fresh && menu) { this.enter(); toast('Mitspieler gefunden.', 2.4); return; }
+    if (this.waiting && this.fresh && menu) { this.enter(true); toast('Mitspieler gefunden.', 2.4); return; }
     $('joinChip').hidden = !(this.waiting && !menu && !$('lobby').classList.contains('open') && !$('round').classList.contains('open') && !$('pass').classList.contains('open'));
     lobbyUi();
   },
@@ -1311,21 +1320,22 @@ const net = {
       for (const p of others) { const s = stOf(p); if (s && s.seats.includes(this.cid) && (!best || s.v > best.v)) best = s; }
       const mine = this.saved();
       if (mine && ((best && best.id === mine.id && mine.v > best.v) || (!best && others.some((p) => p.presence.cid === mine.seats[1 - mine.seats.indexOf(this.cid)])))) best = mine;
-      if (best) { loadState(best); toast('Verbunden. Du spielst ' + (seat === 0 ? 'Blau' : 'Rot') + '.', 3.2); return; }
+      if (best) { loadState(best); toast('Verbunden. Du spielst ' + (seat === 0 ? 'Blau' : 'Rot') + '. ' + modusSatz(), 4.5); return; }
       const here = new Set(others.map((p) => p.presence.cid));
       if (performance.now() - this.since > 2500) {          // a match with an empty chair: sit down in it
         for (const p of others) {
           const s = stOf(p);
           if (!s) continue;
           const empty = s.seats.findIndex((c) => !here.has(c));
-          if (empty >= 0 && here.has(s.seats[1 - empty])) { const t = JSON.parse(JSON.stringify(s)); t.seats[empty] = this.cid; t.v++; loadState(t); toast('Verbunden. Du spielst ' + (seat === 0 ? 'Blau' : 'Rot') + '.', 3.2); return; }
+          if (empty >= 0 && here.has(s.seats[1 - empty])) { const t = JSON.parse(JSON.stringify(s)); t.seats[empty] = this.cid; t.v++; loadState(t); toast('Verbunden. Du spielst ' + (seat === 0 ? 'Blau' : 'Rot') + '. ' + modusSatz(), 4.5); return; }
         }
       }
       const free = others.filter((p) => !stOf(p)).map((p) => p.presence.cid).sort();
       if (free.length && this.cid < free[0]) {              // two people waiting: the one with the smaller name sets up the board
-        newMatch('online', { seats: [this.cid, free[0]] });
+        const o = others.find((p) => p.presence.cid === free[0]).presence, sein = Modi.gibt(o.modus) ? o.modus : 'spiel';
+        newMatch('online', { seats: [this.cid, free[0]], modus: o.modus === undefined || (this.gast && !o.gast) ? sein : settings.modus });
         seat = 0; enterMatch(); this.publish();
-        toast('Verbunden. Du spielst Blau und beginnst.', 3.2);
+        toast('Verbunden. Du spielst Blau und beginnst. ' + modusSatz(), 4.5);
         after(0.4, beginTurn);
         return;
       }
@@ -1417,6 +1427,7 @@ function lobbyUi() {
   $('mOnline').classList.toggle('pulse', net.waiting);
   sub.textContent = net.waiting ? 'Mitspieler wartet schon: tippen, und es geht los' : net.link ? 'zwei Handys, per Link oder QR-Code' : net.status === 'none' ? 'In dieser Ansicht nicht verfügbar' : net.status === 'connecting' ? 'Verbindung wird aufgebaut …' : n ? (n === 1 ? 'Eine weitere Person hat die Seite gerade offen' : n + ' weitere Personen haben die Seite offen') : 'Live gegeneinander, jeder an seinem Gerät';
   if (!$('lobby').classList.contains('open')) return;
+  $('lobbyModus').textContent = net.gast ? '' : 'Modus „' + Modi.MODI[settings.modus].name + '“. ' + Modi.MODI[settings.modus].kurz;
   if (net.link) return linkLobby();
   const t = $('lobbyText'), help = $('lobbyHelp');
   let msg, wait = true;
@@ -1747,7 +1758,7 @@ click('tutSkip', () => tutEnd(false));
 click('mHelp', () => { $('helpProbe').hidden = !net.link; $('helpText').scrollTop = 0; openOv('help'); });
 click('helpBack', () => { openOv('menu'); lobbyUi(); });
 click('mHist', showHist);
-for (const [id, fn] of [['menu', () => { net.fresh = false; if (M && M.phase !== 'play') showRound(); else closeOv(); }], ['help', () => { openOv('menu'); lobbyUi(); }], ['hist', () => { openOv('menu'); lobbyUi(); }], ['pass', () => $('passGo').click()]])
+for (const [id, fn] of [['menu', () => { net.fresh = false; if (M && M.phase !== 'play') showRound(); else closeOv(); }], ['help', () => { openOv('menu'); lobbyUi(); }], ['hist', () => { openOv('menu'); lobbyUi(); }], ['info', () => infoZu()], ['pass', () => $('passGo').click()]])
   $(id).addEventListener('click', (e) => { if (e.target === $(id)) { snd.resume(); fn(); } });
 click('histBack', () => { openOv('menu'); lobbyUi(); });
 click('histClear', () => {                     // asks once more before it throws the list away
@@ -1756,8 +1767,27 @@ click('histClear', () => {                     // asks once more before it throw
   hist = { live: hist.live, list: [] }; saveHist(); showHist();
 });
 click('mLocal', startLocal);
-click('mOnline', () => net.enter());
-click('joinChip', () => net.enter());
+click('mOnline', () => net.enter(net.waiting || (net.invited && !net.host)));
+click('joinChip', () => net.enter(true));
+/* The mode: chosen in the menu for the next match, explained behind the small i there and on the score at the top. */
+function showModus() {
+  for (const b of $('mModus').querySelectorAll('[data-m]')) b.setAttribute('aria-pressed', String(b.dataset.m === settings.modus));
+  $('mModusKurz').textContent = Modi.MODI[settings.modus].kurz;
+}
+for (const b of $('mModus').querySelectorAll('[data-m]')) b.addEventListener('click', () => { snd.resume(); snd.ui(); settings.modus = b.dataset.m; saveSettings(); showModus(); });
+showModus();
+let infoVon = null;                            // where the explanation was opened from: 'menu', or null on the board
+function showInfo(von) {
+  const m = von || !M ? settings.modus : M.modus, dl = $('infoRegeln');
+  infoVon = von;
+  $('infoTitel').textContent = 'Modus „' + Modi.MODI[m].name + '“';
+  dl.replaceChildren(...Modi.MODI[m].regeln.flatMap(([t, d]) => { const a = document.createElement('dt'), b = document.createElement('dd'); a.textContent = t; b.textContent = d; return [a, b]; }));
+  openOv('info');
+}
+const infoZu = () => { if (infoVon) { openOv('menu'); lobbyUi(); } else closeOv(); };
+click('mInfo', () => showInfo('menu'));
+click('zPin', () => { if (M && M.phase === 'play') showInfo(null); });
+click('infoZu', infoZu);
 click('linkShare', () => {
   const url = location.href.split('#')[0] + '#spiel-' + net.code, data = { title: 'Crokinole', text: 'Spiel eine Runde Crokinole mit mir:', url };
   const copy = () => { const p = navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(url) : Promise.reject(); p.then(() => toast('Link kopiert. Jetzt in eine Nachricht einfügen.', 3), () => toast('Link bitte von Hand kopieren (steht unter dem Code).', 4)); };
@@ -1899,7 +1929,7 @@ if (hot && hot.ready) hot.ready(start); else start();
 
 window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; },
   sg, C, settings, saveSettings, farben: () => SETS[curSet < 0 ? 0 : curSet].hud, replay: () => replay,
-  K, ROUNDS, net, toScreen, resetView, nameOf, seat: () => seat, hist: () => hist,
+  K, Modi, net, toScreen, resetView, nameOf, seat: () => seat, hist: () => hist,
   kopf: () => headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz, cs.px, cs.pz), heimKopf: () => headPose(SX0, EL_HOME, FW0, 0, 0),
   heim: (c) => { c.copy(cam, false); const p = headPose(SX0, EL_HOME, FW0, 0, 0); c.position.set(p[0], p[1], p[2]); c.lookAt(p[3], 0, p[4]); c.setViewOffset(view.W, view.H, 0, -view.shift, view.W, view.H); c.updateMatrixWorld(true); } };      // for the figure opposite
 if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
