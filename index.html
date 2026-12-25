@@ -139,8 +139,6 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <button class="ib" id="btnEmo" aria-label="Dem Gegner ein Gesicht zeigen" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 10h.01M15 10h.01"/></svg></button>
   </div>
 </div>
-<div id="zBlatt" aria-hidden="true" hidden></div>
-<div id="zKlein" aria-hidden="true" hidden></div>
 <div id="emoBar" hidden></div>
 <i id="emoIn" aria-hidden="true"></i><i id="emoOut" aria-hidden="true"></i>
 <div id="sensPanel" hidden>
@@ -289,8 +287,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <style>
 /* ---------- Zählzettel: alles, was man liest, steht auf Papier; alles, was man drückt, ist Ahorn oder Handschrift ----------
    Die Karten übernehmen ihre alten Regeln und bekommen hier nur Papier, Tinte und Handschrift als Farben untergeschoben. */
-:root{--hand:"Patrick Hand","Comic Sans MS",cursive;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--i0:#0b3590;--i1:#960d04;--papier:linear-gradient(100deg,#fffaf0,#f3e8cd);--ocker:#d8901c}
-.card,#sensPanel,#tut,#emoBar,#toast,#cue,#rpTag,#zKlein{--display:var(--hand);--cream:#3a2c22;--mute:#5b4736;--line:rgba(58,44,34,.4);--gold:#8a4b06;
+:root{--hand:"Patrick Hand","Comic Sans MS",cursive;--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--i0:#0b3590;--i1:#960d04;--papier:linear-gradient(100deg,#fffaf0,#f3e8cd);--ocker:#d8901c}
+.card,#sensPanel,#tut,#emoBar,#toast,#cue,#rpTag{--display:var(--hand);--cream:#3a2c22;--mute:#5b4736;--line:rgba(58,44,34,.4);--gold:#8a4b06;
   background:var(--papier);color:var(--cream);border:0;border-radius:3px;box-shadow:0 1px 0 #cdb98f,0 10px 20px rgba(40,18,4,.5);font-family:var(--hand);font-weight:400;font-synthesis:none}
 .i0{color:var(--i0)}.i1{color:var(--i1)}
 .nurVorlesen{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -321,10 +319,6 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 .ib svg{stroke:#4a230c}
 .ib[aria-pressed=true] svg{stroke:#a3231a}
 .ib:active{box-shadow:0 1px 2px rgba(20,8,2,.5)}
-#zKlein{position:absolute;left:calc(env(safe-area-inset-left) + 14px);bottom:calc(var(--sb) + 16px);display:flex;gap:7px;align-items:baseline;padding:4px 12px 3px;font-size:16px;white-space:nowrap;transform:rotate(-1.5deg);pointer-events:none}
-#zKlein b{font-size:23px;line-height:1;font-weight:400}
-#zBlatt{position:absolute;left:calc(env(safe-area-inset-left) + 12px);bottom:calc(var(--sb) + 12px);transform:rotate(-1.2deg);pointer-events:none;filter:drop-shadow(0 5px 8px rgba(30,12,2,.5))}
-#zBlatt canvas{display:block;width:100%;height:auto}
 #zMarken{position:absolute;inset:0;overflow:hidden;pointer-events:none}
 #zMarken b{position:absolute;left:0;top:0;min-width:26px;padding:1px 5px 0;text-align:center;font:400 19px/1.2 var(--hand);background:var(--papier);border-radius:2px;box-shadow:0 2px 5px rgba(30,12,2,.55)}
 #emoOut{top:calc(var(--st) + 114px)}
@@ -341,11 +335,17 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #toast{font-size:18px;line-height:1.2}
 #cue,#rpTag,#app.match #cue,#app.match #rpTag{top:calc(var(--st) + 60px)}
 #rpChip,#joinChip,#app.match #rpChip{top:calc(var(--st) + 62px)}
-#app.tutor #toast{top:calc(var(--st) + 226px)}
 #toast,#app.match #toast{top:calc(var(--st) + 112px)}
 #tut{top:calc(var(--st) + 64px);padding:10px 14px 4px;transform:rotate(-.6deg)}
 #tutStep{font-size:20px;color:var(--i0);font-weight:400}#tutText{font-size:18px;line-height:1.22;font-weight:400}#tutSkip{font-size:16px;min-height:40px}
-#app:has(.ov.open) #tools,#app:has(.ov.open) #zBlatt,#app.bare #zBlatt,#app:has(.ov.open) #zKlein,#app:has(.ov.open) #tut,#app:has(.ov.open) #cue{visibility:hidden}
+#app:has(.ov.open) #tools,#app:has(.ov.open) #tut,#app:has(.ov.open) #cue{visibility:hidden}
+/* Hinweise erscheinen auf der vorderen Zarge, nicht vor dem Gesicht gegenüber */
+@media (orientation:portrait){
+  #toast,#app.match #toast,#app.tutor #toast{top:auto;bottom:calc(var(--sb) + min(34vw,143px) + 44px);transform:translate(-50%,8px)}#toast.show{transform:translate(-50%,0)}
+  #cue,#app.match #cue{top:auto;bottom:calc(var(--sb) + min(34vw,143px) + 44px)}
+  #app:has(#cue.show) #toast{bottom:calc(var(--sb) + min(34vw,143px) + 98px)}
+}
+@media (orientation:portrait) and (max-height:760px){#toast,#app.match #toast,#app:has(#cue.show) #toast{top:calc(var(--st) + 60px);bottom:auto}}
 /* Karten */
 .ov{place-items:safe center;background:linear-gradient(rgba(20,8,2,.25),rgba(20,8,2,.55));padding:calc(var(--st) + 12px) 16px calc(var(--sb) + 14px)}
 .card{width:min(372px,100%);padding:16px 20px 20px;transform:rotate(-.7deg)}
@@ -361,32 +361,41 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 @keyframes pulse{50%{box-shadow:0 5px 12px rgba(20,8,2,.55),0 0 0 6px rgba(216,144,28,.4)}}
 .mGo.pulse{animation:none}.mGo.pulse .kringel{animation:kreis 1.2s ease-in-out infinite}
 @keyframes kreis{50%{opacity:.35}}
-/* Startmenü */
-.mWrap{width:min(372px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
-.mWrap h1{margin:0;line-height:0}.mWrap h1 img{width:min(300px,30vh);height:auto;filter:drop-shadow(0 8px 14px rgba(20,8,2,.55))}
-.card.menu{padding:10px 20px 8px;background:var(--papier)}
+/* Startmenü: oben das Logo, dahinter sitzt die gewählte Figur am Tisch, unten ein ruhiges Blatt mit den zwei Entscheidungen
+   und darunter die Knöpfe. Welche Figur und welche Steine gewählt sind, steht als Name in der Zeile darüber. */
+#menu{place-items:stretch center;padding-top:calc(var(--st) + 10px);background:linear-gradient(rgba(20,8,2,.42),rgba(20,8,2,0) 24%,rgba(20,8,2,0) 38%,rgba(20,8,2,.72) 72%)}
+.mWrap{width:min(372px,100%);display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px}
+.mWrap h1{margin:0;line-height:0}.mWrap h1 img{width:min(150px,18vh);height:auto;filter:drop-shadow(0 6px 12px rgba(20,8,2,.6))}
+.mUnten{width:100%}
+.card.menu{width:100%;padding:12px 14px 12px;transform:none;background:var(--papier)}
 .card.menu button{font-family:var(--hand);color:var(--cream);cursor:pointer}
-.mGo{display:block;width:100%;min-height:74px;padding:4px 0 2px;border:0;background:none}
-.mGo b{position:relative;display:inline-block;padding:6px 34px 7px;font-size:28px;line-height:1.1;color:var(--i0)}.mGo small{display:block;font-size:16px;line-height:1.15;color:var(--mute)}
-.kringel{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.kringel path{fill:none;stroke:var(--ocker);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round;transform:translate(2px,1px) scale(1.12,.98)}
-.mGo[disabled]{cursor:default}.mGo[disabled] b,.mGo[disabled] small{opacity:.5}
-.card.menu #menuNote{margin:6px 0 4px;font-size:16px;line-height:1.15}
-.mZeile{display:block;width:100%;min-height:52px;padding:5px 4px;border:0;border-top:1.5px solid var(--line);background:none}
-.mZeile b{display:block;font-size:23px;line-height:1.1}.mZeile small{display:block;font-size:15.5px;line-height:1.1;color:var(--mute)}
-#mResume b{color:var(--i0)}
-.mZwei{display:flex}.mZwei .mZeile+.mZeile{border-left:1.5px solid var(--line)}
-.mWahl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1.5px solid var(--line)}
-.card.menu .lbl{flex:0 0 50px;margin:0;text-align:left;font-size:18px;letter-spacing:0;text-transform:none;color:var(--cream)}
-#mSets{flex:1;grid-template-columns:repeat(5,1fr);gap:2px}
-#mSets button,#mFigur button{border:2px solid transparent;border-radius:22px 18px 24px 17px;background:none;font:400 15px/1.05 var(--hand)}
-#mSets button{padding:3px 0 4px;min-height:50px}#mSets img{display:block;width:44px;height:32px;margin:0 auto}
-#mSets button[aria-pressed=true],#mFigur button[aria-pressed=true]{border-color:var(--ocker);background:none}
-#mFigur{flex:1;display:flex;flex-wrap:wrap;gap:2px}
-#mFigur button{flex:0 0 calc(25% - 2px);min-width:0;flex-direction:column;justify-content:center;display:flex;align-items:center;gap:1px;min-height:50px;padding:2px 0;font-size:14px}
-#mFigur img{width:44px;height:44px;border-radius:50%;object-fit:cover}
-.links{margin-top:0;gap:0;border-top:1.5px solid var(--line)}.links button{min-height:46px;font-size:19px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
-.links button+button{border-left:0}
+.card.menu .lbl{margin:0 0 5px;text-align:center;font-size:18px;line-height:1.1;letter-spacing:0;text-transform:none;color:var(--mute)}
+.card.menu .lbl b{font-size:21px;color:var(--i0)}
+#mSteinZeile{margin-top:9px;padding-top:9px;border-top:1.5px solid rgba(58,44,34,.18)}
+#mFigur{display:grid;grid-template-columns:repeat(4,58px);justify-content:center;gap:7px 16px}
+#mFigur:not(:has(button:nth-child(5):not([hidden]))){grid-template-columns:repeat(auto-fit,58px)}
+#mFigur button{position:relative;width:58px;height:58px;padding:0;border:0;border-radius:50%;background:none;font-size:0}
+#mFigur img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;box-shadow:0 2px 5px rgba(60,30,8,.45)}
+#mFigur button:not([aria-pressed=true]) img{filter:saturate(.8) brightness(.94)}
+#mFigur button[aria-pressed=true]::after,#mSets button[aria-pressed=true]::after{content:"";position:absolute;inset:-5px;border:3px solid var(--ocker);border-radius:48% 52% 50% 47%/52% 47% 53% 49%;transform:rotate(-8deg);pointer-events:none}
+#mSets{display:grid;grid-template-columns:repeat(5,1fr);gap:0}
+#mSets button{position:relative;padding:4px 0;border:0;background:none;font-size:0}
+#mSets img{display:block;width:52px;height:38px;margin:0 auto}
+#mSets button[aria-pressed=true]{background:none}#mSets button[aria-pressed=true]::after{inset:-2px 3px}
+#menu .big.go{margin-top:11px;min-height:60px;padding:6px 16px}#menu .big.go b{font-size:20px}
+#menu .big.go small{margin:0;font:600 13px/1.15 "Fredoka",system-ui,sans-serif;color:#6b3f10}
+#menu .big[disabled]{opacity:1;filter:saturate(.35) brightness(.8)}
+#mResume{box-shadow:0 0 0 3px var(--ocker),0 5px 12px rgba(20,8,2,.55)}
+.mZwei{display:flex;gap:10px}#menu .mZwei .big.go{flex:1;min-width:0;min-height:54px;padding:5px 10px;background-size:calc(100% + 12px) calc(100% + 12px)}#menu .mZwei .big.go b{font-size:18px}
+#menu .links{margin-top:6px;gap:0}#menu .links button{min-height:44px;font:400 20px var(--hand);color:#fff3dc;text-shadow:0 1px 4px rgba(20,8,2,.9);text-decoration:none}
+#menu .links button+button{border-left:1.5px solid rgba(255,243,220,.3);border-radius:0}
+@media (max-height:760px) and (orientation:portrait){
+  .mWrap h1{align-self:start}.mWrap h1 img{width:100px}
+  #mFigur{grid-template-columns:repeat(4,50px);gap:5px 18px}#mFigur:not(:has(button:nth-child(5):not([hidden]))){grid-template-columns:repeat(auto-fit,50px)}#mFigur button{width:50px;height:50px}
+  .card.menu{padding:9px 12px}#mSteinZeile{margin-top:7px;padding-top:6px}#mSets img{width:44px;height:32px}
+  #menu .big.go{margin-top:8px;min-height:54px}#menu .mZwei .big.go{min-height:48px}#menu .links{margin-top:3px}
+}
+@media (max-height:600px) and (orientation:portrait){.mWrap h1{display:none}.mWrap{justify-content:end}}
 /* Rundenende: oben liegt das ausgezählte Brett offen */
 #round{place-items:end center;background:linear-gradient(transparent 45%,rgba(20,8,2,.5))}
 #round .card{padding:10px 18px 14px;transform:rotate(.8deg)}
@@ -411,13 +420,27 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 .hTop span,.hWho{font-size:15.5px}.hRounds span{background:none;border-radius:0;border-bottom:2px solid transparent}.hRounds span.w{border-bottom-color:var(--ocker)}
 .hRounds i{font-size:14px}.hRounds b{font-size:19px;font-weight:400}#histClear{font-size:16.5px;min-height:44px}
 .card .ic-hole{border-color:#5d7d2e;background:rgba(58,44,34,.55)}
-@media (orientation:landscape) and (max-height:560px){
-  .mWrap{flex-direction:row;width:min(760px,100%);gap:24px;justify-content:center}.mWrap h1 img{width:min(280px,34vw)}.mWrap .card{flex:0 1 380px}
+/* Quer gehalten: Blätter wandern zur Seite, damit Brett und Figur in der Mitte frei bleiben */
+@media (orientation:landscape) and (max-height:600px){
+  .ov{padding:8px calc(var(--sr) + 14px) calc(var(--sb) + 8px) calc(var(--sl) + 14px)}
+  #menu{background:linear-gradient(90deg,rgba(20,8,2,.35),rgba(20,8,2,0) 30%,rgba(20,8,2,.7) 62%);place-items:stretch}
+  .mWrap{width:100%;flex-direction:row;align-items:center;gap:12px}
+  .mWrap h1{align-self:start}.mWrap h1 img{width:min(150px,20vw)}
+  .mUnten{width:min(440px,54vw)}
+  #mFigur,#mFigur:not(:has(button:nth-child(5):not([hidden]))){grid-template-columns:repeat(auto-fit,40px);gap:4px 9px}#mFigur button{width:40px;height:40px}
+  .card.menu{padding:7px 12px}.card.menu .lbl{margin-bottom:4px;font-size:16px}.card.menu .lbl b{font-size:18px}
+  #mSteinZeile{margin-top:6px;padding-top:5px}#mSets button{padding:2px 0}#mSets img{width:42px;height:31px}
+  #menu .big.go{margin-top:7px;min-height:48px}#menu .mZwei .big.go{min-height:44px}#menu .big.go b,#menu .mZwei .big.go b{font-size:17px}#menu .big.go small{font-size:12px}
+  #menu .links{margin-top:2px}#menu .links button{font-size:18px}
   #round{place-items:center end;background:linear-gradient(90deg,transparent 45%,rgba(20,8,2,.5))}#round .card{width:min(350px,46vw)}
-  #helpText,#histList{max-height:calc(100vh - 190px)}
-  #tut{right:auto;width:min(340px,42vw)}
+  #helpText,#histList{max-height:calc(100vh - 170px)}#help .card,#hist .card{width:min(620px,100%)}
+  #lobby .card:has(#linkBox:not([hidden])){width:min(640px,100%)}
+  #linkBox:not([hidden]){display:grid;grid-template-columns:150px 1fr;column-gap:16px;align-items:center}#linkBox #linkQr{grid-row:1/4;width:150px;margin:0}
+  #tut{right:auto;width:min(320px,36vw)}
+  #toast,#app.match #toast,#app.tutor #toast{top:auto;bottom:calc(var(--sb) + 14px);left:auto;right:calc(var(--sr) + 14px);max-width:44vw;transform:translateY(8px)}#toast.show{transform:none}
+  #cue,#app.match #cue{left:calc(var(--sl) + 14px);transform:translate(0,-10px) rotate(-1.2deg)}#cue.show{transform:rotate(-1.2deg)}
+  #sensPanel{max-height:calc(100% - 72px)}
 }
-@media (max-height:720px) and (orientation:portrait){.mWrap h1 img{width:min(220px,27vh)}.mGo{min-height:64px}}
 </style>
 <div id="cue" aria-hidden="true"><svg viewBox="0 0 132 40" width="132" height="40"><path class="tb" d="M4 33h124"/><g class="ln"><path d="M70 16h12M66 24h18"/></g><circle class="dk" cx="56" cy="22" r="9"/><g class="fg"><rect x="8" y="14" width="36" height="15" rx="7.5"/><path d="M33 17.5h7v6h-7z" class="nail"/></g></svg><span id="cueText"></span></div>
 <button id="rpChip" hidden></button>
@@ -429,15 +452,16 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 
 <div id="menu" class="ov open"><div class="mWrap">
   <h1><img src="ui/logo.webp" alt="Crokinole" width="760" height="467"></h1>
+  <div class="mUnten">
   <div class="card menu">
-  <button class="mGo" id="mOnline"><b>Zu zweit, zwei Handys<svg class="kringel" viewBox="0 0 116 41" preserveAspectRatio="none" aria-hidden="true"><path d="M12 9C34 -2 84 -1 96 14C104 30 70 41 40 39C10 38 -4 26 5 14C12 5 40 0 70 3"/></svg></b><small id="mOnlineSub">Live gegeneinander, jeder an seinem Gerät</small></button>
-  <p class="mute" id="menuNote">Schnipsen wie am echten Brett.</p>
-  <button class="mZeile" id="mResume" hidden><b>Zurück zur Partie</b></button>
-  <div class="mZwei"><button class="mZeile" id="mLocal"><b>Ein Handy</b><small>zu zweit, abwechselnd</small></button><button class="mZeile" id="mSolo"><b>Üben</b><small>allein, ohne Ende</small></button></div>
-  <div class="mWahl" id="mFigurZeile"><p class="lbl" id="lblFigur">Ich bin</p>
+    <div id="mFigurZeile"><p class="lbl" id="lblFigur">Deine Figur <b id="nFigur"></b></p>
     <div id="mFigur" role="group" aria-labelledby="lblFigur"><button type="button" data-w="frida" aria-pressed="true"><img src="frida.jpg" alt="">Frida</button><button type="button" data-w="oskar" aria-pressed="false"><img src="oskar.jpg" alt="">Oskar</button><button type="button" data-w="santa" aria-pressed="false"><img src="santa.jpg" alt="">Weihnachtsmann</button><button type="button" data-w="fuchs" aria-pressed="false"><img src="fuchs.jpg" alt="">Fips</button><button type="button" data-w="baer" aria-pressed="false"><img src="baer.jpg" alt="">Bruno</button><button type="button" data-w="hase" aria-pressed="false"><img src="hase.jpg" alt="">Hanni</button><button type="button" data-w="katze" aria-pressed="false"><img src="katze.jpg" alt="">Minka</button><button type="button" data-w="rentier" aria-pressed="false"><img src="rentier.jpg" alt="">Rudi</button></div></div>
-  <div class="mWahl"><p class="lbl" id="lblSteine">Steine</p>
+    <div id="mSteinZeile"><p class="lbl" id="lblSteine">Deine Steine <b id="nSteine"></b></p>
     <div id="mSets" role="group" aria-labelledby="lblSteine"></div></div>
+  </div>
+  <button class="big go" id="mResume" hidden><b>Zurück zur Partie</b></button>
+  <button class="big go" id="mOnline"><b>Zu zweit, zwei Handys</b><small id="mOnlineSub">Live gegeneinander</small></button>
+  <div class="mZwei"><button class="big go" id="mLocal"><b>Ein Handy</b><small>abwechselnd</small></button><button class="big go" id="mSolo"><b>Üben</b><small>allein</small></button></div>
   <div class="links"><button id="mTut">Tutorial</button><button id="mHelp">Regeln</button><button id="mHist">Verlauf</button></div>
   </div>
 </div></div>
@@ -464,7 +488,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <p>Sonst ist der Schuss ungültig: Dein Stein und alle eigenen, die er bewegt hat, kommen vom Brett.</p>
     <p>Ein Stein, der die äußere Linie berührt, ist raus.</p>
     <h3>Anzeige</h3>
-    <ul class="legend"><li><b>Zählzettel:</b> liegt unten auf dem Tisch und rutscht zur Seite, wenn dein Stein dort liegt.</li><li><b>Spalten 1 bis 4:</b> die Runden. Die große Zahl ist der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Kringel:</b> wer gerade vorn liegt. <b>Unterstrichen:</b> wer eine Runde gewonnen hat.</li><li><b>Punkte unter dem Namen:</b> Steine, die noch zu spielen sind. <b>Pfeil:</b> wer dran ist.</li><li><b>Im Loch:</b> Steine im 20er-Loch, je 20 Punkte, sicher.</li><li><b>Doppelpfeil:</b> den letzten Schuss noch einmal ansehen, in halbem Tempo. Auf zwei Handys muss der andere innerhalb von 10 Sekunden zustimmen.</li><li><b>Gesicht</b> (auf zwei Handys): dem anderen eines von sechs Gesichtern zeigen. Wer nicht dran ist, kann außerdem aufs Brett tippen; der andere sieht den Tipp.</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
+    <ul class="legend"><li><b>Zählzettel:</b> liegt vorn auf dem Tisch, kommt mit, wenn du dich umsiehst, und rutscht zur Seite, wenn dein Stein dort liegt.</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Kringel:</b> wer gerade vorn liegt. <b>Gelb markiert:</b> wer dran ist.</li><li><b>Striche neben dem Namen:</b> gewonnene Runden, ein kurzer Strich ist eine halbe.</li><li><b>Punkte unter dem Namen:</b> Steine, die noch zu spielen sind.</li><li><b>Loch:</b> Steine im 20er-Loch, je 20 Punkte, sicher.</li><li><b>Doppelpfeil:</b> den letzten Schuss noch einmal ansehen, in halbem Tempo. Auf zwei Handys muss der andere innerhalb von 10 Sekunden zustimmen.</li><li><b>Gesicht</b> (auf zwei Handys): dem anderen eines von sechs Gesichtern zeigen. Wer nicht dran ist, kann außerdem aufs Brett tippen; der andere sieht den Tipp.</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
     <h3>Zu zweit</h3>
     <p><b>Zwei Handys:</b> auf der Webseite „Zu zweit · zwei Handys“ antippen, QR-Code oder Link weitergeben. Die Partie beginnt von selbst.<br><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen.</p>
     <p>Beendete Partien stehen unter „Verlauf“, nur auf diesem Handy.</p>

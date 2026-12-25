@@ -458,7 +458,8 @@ function fitView() {
       if (Y > tyMax) tyMax = Y;
     }
   }
-  const bandTop = portrait ? 70 : 12, bandBot = H - view.flick, bandH = Math.max(120, bandBot - bandTop);
+  const bandTop = portrait ? 70 : H < 600 ? H * 0.31 : 12,      // on a phone held sideways the board leaves room above it for the player opposite
+     bandBot = H - view.flick, bandH = Math.max(120, bandBot - bandTop);
   view.T = Math.max(tx / (0.985 * W / H), (tyMax - tyMin) * H / (2 * bandH));
   view.shift = bandBot - (H / 2 - (tyMin / view.T) * H / 2);
   cam.fov = 2 * Math.atan(view.T) * 180 / Math.PI;
@@ -471,11 +472,12 @@ function placeCamera() {
   setPose(...headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz, cs.px, cs.pz));
   const m = cam.matrixWorld.elements;
   cs.rx = m[0]; cs.rz = m[2]; cs.sq = clamp(m[9], 0.12, 1);
-  cam.setViewOffset(W, H, 0, -view.shift, W, H);
+  const seit = view.seit || 0;                  // the picture moved aside while a sheet covers the right half (zettel.js)
+  cam.setViewOffset(W, H, seit, -view.shift, W, H);
   const z = cs.zoom;
   if (z > 1.002 || cs.shake > 0.01) {
     const F = toScreen(0, 0, 0), sh = cs.shake * 9;
-    cam.setViewOffset(W, H, F.x - F.x / z + (rand() - 0.5) * sh, -view.shift + F.y - F.y / z + (rand() - 0.5) * sh, W / z, H / z);
+    cam.setViewOffset(W, H, seit + F.x - F.x / z + (rand() - 0.5) * sh, -view.shift + F.y - F.y / z + (rand() - 0.5) * sh, W / z, H / z);
   }
 }
 function resetView() { cs.sxT = SX0; cs.elT = EL_HOME; cs.fwT = FW0; cs.fx = 0; cs.fz = 0; cs.pxT = 0; cs.pzT = 0; }
@@ -483,11 +485,15 @@ function layout() {
   view.W = window.innerWidth; view.H = window.innerHeight;
   renderer.setSize(view.W, view.H, false);
   fx.width = Math.round(view.W * DPR); fx.height = Math.round(view.H * DPR);
-  view.flick = view.H >= view.W ? clamp(view.H * 0.24, 150, 260) : clamp(view.H * 0.18, 56, 140);
+  view.flick = view.H >= view.W ? clamp(view.H * 0.24 - Math.max(0, 760 - view.H) * 0.28, 116, 260) : clamp(view.H * 0.18, 56, 140);
   fitView();
   placeCamera();
 }
-window.addEventListener('resize', layout);
+/* Turning the phone: some browsers report the new size late, so it is looked at again a little later. A finger that was
+   down belongs to the old picture and is let go. */
+function turned() { if (window.innerWidth === view.W && window.innerHeight === view.H) return; ptr.id = null; ptr.mode = null; ptr.pass = null; pinch = null; touches.clear(); layout(); }
+window.addEventListener('resize', turned);
+window.addEventListener('orientationchange', () => { for (const t of [60, 250, 600]) setTimeout(turned, t); });
 document.addEventListener('fullscreenchange', () => { layout(); setFullIcon(); });
 document.addEventListener('webkitfullscreenchange', () => { layout(); setFullIcon(); });
 
