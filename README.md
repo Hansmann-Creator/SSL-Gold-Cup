@@ -16,3 +16,10 @@ Jede Änderung kommt zuerst hierher und danach mit denselben Dateien in Claude, 
 - `zettel.js` Zählzettel auf dem Tisch, Werte am Rundenende · `ui/`, `frida.jpg`, `oskar.jpg` Bilder der Oberfläche
 - `figuren.js` die Figuren Frida und Oskar · `sitz.js` ihr Platz am Brett, Hand am Stein, Reaktionen, Auswahl im Menü
 - `link.js`, `mqtt.min.js`, `qrcode.js`, `verbindung.html` Verbindung und QR-Code auf der Webseite
+
+## Werkstatt
+
+Der Ordner `werkstatt/` gehört nicht zum Spiel und kommt nicht mit in Claude: Tests und Hilfsprogramme aus dem
+früheren Chat (zwei Seiten gegeneinander, lokaler Vermittler, Physik und Regeln) und in `werkstatt/README.md` die
+Übergabe mit dem, was nicht im Code steht, darunter das ungelöste Problem beim Start zu zweit über die Webseite.
+Jener Chat ist stillgelegt; gearbeitet wird nur noch im Projekt.
