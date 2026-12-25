@@ -37,7 +37,6 @@ function strikeSpeed(px) {                    // speed of the blow (cm/s) for a 
   return raw <= knee ? raw : knee + 80 * Math.tanh((raw - knee) / 80);
 }
 const COL = ['76,155,255', '255,100,85'], GOLD = '255,201,74';
-const vMid = () => { const lo = Math.sqrt(2 * C.DECEL * (C.R_LINE - C.R_CAP)); return [lo, Math.sqrt(lo * lo + C.V_CAP * C.V_CAP)]; };   // speeds that reach the hole and still drop in
 const SET_HEX = '255,201,74';
 
 /* ---------- settings and statistics (this device only) ---------- */
@@ -329,27 +328,29 @@ const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { 
   haloSprite.position.set(cx, TABLE_Y + 10.2, cz); haloSprite.scale.setScalar(46);
   scene.add(flameSprite, haloSprite);
   // mug: glazed stoneware
-  const mx = 33, mz = -58, glaze = phys({ color: 0x1d5647, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+  const mx = 58, mz = -38, glaze = phys({ color: 0x1d5647, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
   const mug = add(new THREE.LatheGeometry([[0, 0], [3.7, 0], [4.05, 0.4], [4.3, 8.6], [4.15, 9], [3.9, 8.6], [3.65, 0.8], [0, 0.8]].map((p) => new THREE.Vector2(p[0], p[1])), 36), glaze, TABLE_Y, true); mug.position.x = mx; mug.position.z = mz;
   const tea = add(flat(new THREE.CircleGeometry(3.85, 32)), phys({ color: 0x3a1806, roughness: 0.12, clearcoat: 1 }), TABLE_Y + 7.4, false); tea.position.x = mx; tea.position.z = mz;
   const handle = add(new THREE.TorusGeometry(2.5, 0.62, 10, 22, Math.PI * 1.15), glaze, TABLE_Y + 4.7, true); handle.position.x = mx + 4.1; handle.position.z = mz; handle.rotation.z = -Math.PI * 0.575;
 })();
 
-/* ---------- Christmas on the table: fir twigs behind the board with baubles and a string of small lights, cinnamon
-   stars by the mug, a red candle. Everything lies outside the rail, so nothing is in the way of a disc or a finger.
-   Can be switched off in the settings. ---------- */
-const xmas = new THREE.Group(), twinkle = [];
+/* ---------- Christmas on the table: a wreath of fir twigs laid round the board, open towards the player, with
+   baubles spaced along its inner edge and a string of small lights wound through it; four red candles as on an Advent
+   wreath, two behind the board and one at either side; cinnamon stars left and right. Everything lies outside the
+   rail, so nothing is in the way of a disc or a finger. Can be switched off in the settings. ---------- */
+const xmas = new THREE.Group(), twinkle = [], flames = [];
 (function buildXmas() {
-  const rnd = K.mulberry(2412), Y = TABLE_Y;
-  const onArc = (a, R) => [R * Math.sin(a), -R * Math.cos(a)];           // a = 0 is straight behind the board, seen from the near seat
-  // fir twigs: a stem each, needles to both sides and along the top, all needles of all twigs drawn as one mesh
-  const twigs = [];
-  for (let i = 0; i < 11; i++) {
-    const a = -0.46 + i * 0.093 + (rnd() - 0.5) * 0.03, [x, z] = onArc(a, 55.5 + (i % 2) * 3 + rnd() * 1.2);      // far enough behind the board to be seen over the rail from the seat
-    const dir = a + Math.PI / 2 + (i % 2 ? 0.45 : -0.4) + (rnd() - 0.5) * 0.3;      // roughly along the arc, alternately leaning in and out
-    twigs.push({ x, z, dx: Math.cos(dir) * (i % 3 === 0 ? -1 : 1), dz: Math.sin(dir) * (i % 3 === 0 ? -1 : 1), len: 14 + rnd() * 6, lift: 1.1 + rnd() * 2.2 });
+  const rnd = K.mulberry(2412), Y = TABLE_Y, OPEN = 2.2;                // the wreath runs from -OPEN to +OPEN (radians; 0 = straight behind the board)
+  const onArc = (a, R) => [R * Math.sin(a), -R * Math.cos(a)];
+  const blob = (x, z, w, d, rot = 0) => { const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.03, z); sh.scale.set(w, 1, d); sh.rotation.y = rot; xmas.add(sh); };
+  // fir twigs: a stem each, needles to both sides and along the top; all needles of all twigs are one mesh
+  const twigs = [], NT = 30;
+  for (let i = 0; i < NT; i++) {
+    const a = -OPEN + i * 2 * OPEN / (NT - 1) + (rnd() - 0.5) * 0.03, [x, z] = onArc(a, 55 + (i % 2) * 3.2 + rnd() * 1.2);     // far enough out to show over the rail from the seat
+    const along = a + (i % 2 ? 0.42 : -0.38) + (rnd() - 0.5) * 0.25, flip = i % 3 === 0 ? -1 : 1;      // roughly along the ring, alternately leaning in and out
+    twigs.push({ x, z, dx: Math.cos(along) * flip, dz: Math.sin(along) * flip, len: 14 + rnd() * 6, lift: 1.1 + rnd() * 2.2 });
   }
-  const perTwig = 170, needles = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 1, 4, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), twigs.length * perTwig);
+  const perTwig = 140, needles = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 1, 4, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), twigs.length * perTwig);
   const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a3320, roughness: 0.8 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), col = new THREE.Color();
   let n = 0;
   for (const t of twigs) {
@@ -361,54 +362,66 @@ const xmas = new THREE.Group(), twinkle = [];
       const sx = -t.dz, sz = t.dx, lat = side === 0 ? 1 : side === 1 ? -1 : (rnd() - 0.5) * 0.7, fwd = 0.55 + rnd() * 0.35, up = side === 2 ? 0.75 + rnd() * 0.4 : 0.12 + rnd() * 0.32;
       D.set(t.dx * fwd + sx * lat, up, t.dz * fwd + sz * lat).normalize();
       P.set(ax + t.dx * t.len * u, Y + t.lift + 1.6 * u, az + t.dz * t.len * u);
-      Q.setFromUnitVectors(UPV, D); S.set(1.25, (2.2 + rnd() * 1.1) * tip, 1.25);
+      Q.setFromUnitVectors(UPV, D); S.set(1.3, (2.3 + rnd() * 1.1) * tip, 1.3);
       needles.setMatrixAt(n, M4.compose(P, Q, S));
       needles.setColorAt(n, col.setHSL(0.36 + rnd() * 0.05, 0.42 + rnd() * 0.2, 0.13 + rnd() * 0.13 + (side === 2 ? 0.04 : 0)));
       n++;
     }
-    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(t.x, Y + 0.03, t.z); sh.scale.set(t.len * 1.25, 1, 9); sh.rotation.y = -Math.atan2(t.dz, t.dx); xmas.add(sh);
+    blob(t.x, t.z, t.len * 1.25, 9, -Math.atan2(t.dz, t.dx));
   }
-  needles.instanceMatrix.needsUpdate = true; needles.instanceColor.needsUpdate = true; needles.castShadow = true; needles.receiveShadow = true;
+  needles.instanceMatrix.needsUpdate = true; needles.instanceColor.needsUpdate = true; needles.receiveShadow = true;
   xmas.add(needles);
-  // baubles: glass balls with a brass cap
+  // baubles: glass balls with a brass cap, red and gold in turn along the inner edge, a few more outside
   const capMat = new THREE.MeshStandardMaterial({ color: 0xe2bd62, metalness: 0.9, roughness: 0.3, envMapIntensity: 2.4 });
   const ball = (a, R, r, mat) => {
-    const [x, z] = onArc(a, R), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 18), mat), cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.24, r * 0.26, 12), capMat), ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 14), capMat);
+    const [x, z] = onArc(a, R), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat), cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.24, r * 0.26, 12), capMat), ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 14), capMat);
     cap.position.y = r * 1.05; ring.position.y = r * 1.26; b.castShadow = true; g.add(b, cap, ring);
     g.position.set(x, Y + r, z); g.rotation.set((rnd() - 0.5) * 0.9, rnd() * 6, (rnd() - 0.5) * 0.9); xmas.add(g);
-    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.04, z); sh.scale.set(r * 3, 1, r * 3); xmas.add(sh);
+    blob(x, z, r * 3, r * 3);
   };
   const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.6 });
   const red = glass(0xb3121c), gold = new THREE.MeshPhysicalMaterial({ color: 0xd9a63a, roughness: 0.22, metalness: 0.95, clearcoat: 0.6, envMapIntensity: 2.2 });
-  ball(-0.36, 51.5, 3.3, red); ball(-0.17, 52.2, 2.6, gold); ball(0.02, 51.6, 3.6, red); ball(0.2, 52.4, 2.7, gold); ball(0.37, 51.6, 3.2, red); ball(-0.27, 61.5, 2.8, gold); ball(0.11, 62, 3.0, red); ball(0.3, 61, 2.4, gold);
+  const NB = 13;
+  for (let i = 0; i < NB; i++) { const a = -2.02 + i * 4.04 / (NB - 1); ball(a, 51.3 + (i % 2) * 0.8, i % 2 ? 2.5 + rnd() * 0.3 : 3.2 + rnd() * 0.4, i % 2 ? gold : red); }
+  for (const [a, r, m] of [[-0.22, 2.8, gold], [0.22, 2.8, gold], [-1.38, 2.9, red], [1.38, 2.9, red]]) ball(a, 62.2, r, m);
   // a string of small lights wound through the twigs
-  const pts = [];
-  for (let i = 0; i <= 14; i++) { const a = -0.49 + i * 0.07, [x, z] = onArc(a, 56.5 + (i % 2 ? 3 : -2.6)); pts.push(new THREE.Vector3(x, Y + 3.4 + (i % 2 ? 1.6 : 0.2) + rnd() * 0.6, z)); }
-  const curve = new THREE.CatmullRomCurve3(pts), wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 120, 0.07, 5), new THREE.MeshStandardMaterial({ color: 0x16301c, roughness: 0.7 }));
+  const pts = [], NP = 42;
+  for (let i = 0; i < NP; i++) { const a = -OPEN - 0.04 + i * (2 * OPEN + 0.08) / (NP - 1), [x, z] = onArc(a, 56.5 + (i % 2 ? 3 : -2.6)); pts.push(new THREE.Vector3(x, Y + 3.4 + (i % 2 ? 1.6 : 0.2) + rnd() * 0.6, z)); }
+  const curve = new THREE.CatmullRomCurve3(pts), wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 320, 0.07, 5), new THREE.MeshStandardMaterial({ color: 0x16301c, roughness: 0.7 }));
   xmas.add(wire);
-  const bulbGeo = new THREE.SphereGeometry(0.42, 10, 8), bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false });
-  for (let i = 0; i < 22; i++) {
-    const p = curve.getPoint((i + 0.5) / 22), b = new THREE.Mesh(bulbGeo, bulbMat), g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb45a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.8 }));
+  const bulbGeo = new THREE.SphereGeometry(0.42, 10, 8), bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false }), NL = 56;
+  for (let i = 0; i < NL; i++) {
+    const p = curve.getPoint((i + 0.5) / NL), b = new THREE.Mesh(bulbGeo, bulbMat), g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb45a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.8 }));
     b.position.copy(p).y += 0.35; g.position.copy(b.position); g.scale.setScalar(8);
     g.userData = { f: 0.5 + rnd() * 1.1, ph: rnd() * 6.283 };
     xmas.add(b, g); twinkle.push(g);
   }
-  // cinnamon stars by the mug: brown underneath, white glaze on top
+  // three more candles: with the one that always stands there, four round the board
+  const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg);
+  const dishGeo = lathe([[0, 0], [4.6, 0], [5.2, 0.5], [5.4, 1.1], [5.0, 1.1], [4.4, 0.5], [0, 0.45]], 28), waxGeo = lathe([[0, 0], [2.3, 0], [2.3, 7.2], [2.05, 7.6], [1.2, 7.35], [0, 7.2]], 24);
+  const waxRed = new THREE.MeshStandardMaterial({ color: 0xa3161c, roughness: 0.55, emissive: 0x5a0a08, emissiveIntensity: 0.6 });
+  for (const [x, z] of [[31, -57], [-62, 10], [62, 10]]) {
+    const dish = new THREE.Mesh(dishGeo, capMat), wax = new THREE.Mesh(waxGeo, waxRed); dish.position.set(x, Y, z); wax.position.set(x, Y + 0.45, z); dish.castShadow = wax.castShadow = true; dish.receiveShadow = true;
+    const fl = new THREE.Sprite(flameSprite.material), halo = new THREE.Sprite(haloSprite.material);
+    fl.position.set(x, Y + 10.6, z); halo.position.set(x, Y + 10.2, z); halo.scale.setScalar(46);
+    xmas.add(dish, wax, fl, halo); flames.push(fl); blob(x, z, 15, 15);
+  }
+  // cinnamon stars, a few to the left and to the right: brown underneath, white glaze on top
   const star = new THREE.Shape();
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 1.25 : 2.7, x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) star.lineTo(x, y); else star.moveTo(x, y); }
   star.closePath();
   const starGeo = new THREE.ExtrudeGeometry(star, { depth: 0.55, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.14, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2);
   const starMats = [new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.42 }), new THREE.MeshStandardMaterial({ color: 0x7a4a24, roughness: 0.85 })];
-  for (const [x, z, rot, y, tilt] of [[41, -50, 0.3, 0, 0], [46.2, -52.6, 1.1, 0, 0], [43.4, -51.6, 2.0, 0.62, 0.16]]) {
-    const c = new THREE.Mesh(starGeo, starMats); c.position.set(x, Y + 0.14 + y, z); c.rotation.set(tilt, rot, 0); c.castShadow = true; c.receiveShadow = true; xmas.add(c);
-    const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.035, z); sh.scale.set(7, 1, 7); xmas.add(sh);
+  for (const side of [-1, 1]) for (const [x, z, rot, y, tilt] of [[46, -50, 0.3, 0, 0], [51.4, -47.2, 1.1, 0, 0], [48.5, -48.4, 2.0, 0.62, 0.16]]) {
+    const c = new THREE.Mesh(starGeo, starMats); c.position.set(side * x, Y + 0.14 + y, z); c.rotation.set(tilt, rot * side, 0); c.castShadow = true; c.receiveShadow = true; xmas.add(c);
+    blob(side * x, z, 7, 7);
   }
   scene.add(xmas);
 })();
 function applyXmas() {
   xmas.visible = !!settings.xmas;
   if (waxMat) { waxMat.color.set(settings.xmas ? 0xa3161c : 0xf7e8c6); waxMat.emissive.set(settings.xmas ? 0x5a0a08 : 0x8a4a14); }
-  const b = $('xmasBtn'); if (b) { b.textContent = 'Weihnachtsdeko: ' + (settings.xmas ? 'an' : 'aus'); b.setAttribute('aria-pressed', String(!!settings.xmas)); }
+  const b = $('xmasBtn'); if (b) b.setAttribute('aria-pressed', String(!!settings.xmas));
 }
 
 /* ---------- discs: turned and stained wood, the face slightly dished inside a raised rim ---------- */
@@ -890,11 +903,11 @@ function wipeBoard() {
 }
 function newMatch(mode, extra) {
   M = Object.assign({ mode, id: Math.random().toString(36).slice(2, 10), v: 0, round: 1, first: 0, starter: 0, turn: 0, left: [DISCS, DISCS], tw: [0, 0], pts: [0, 0],
-    phase: 'play', sum: null, res: null, seats: null, phys: [settings.mu, settings.e], waitT: 0 }, extra);
+    phase: 'play', sum: null, res: null, seats: null, phys: [settings.mu, settings.e], waitT: 0, won: [] }, extra);
   return M;
 }
 function enterMatch() {
-  $('app').classList.add('match'); $('count').hidden = true; $('kraft').hidden = true; $('score').hidden = false; $('btnClear').hidden = true;
+  $('app').classList.add('match'); $('count').hidden = true; $('score').hidden = false; $('btnClear').parentNode.hidden = true;
   closeOv();
   K.setParams({ mu: M.phys[0] / 100, e: M.phys[1] / 100 }); lockSliders(M.mode === 'online');
   scoreHud();
@@ -903,44 +916,45 @@ function leaveMatch() {
   tutEnd(false);
   if (M && M.mode === 'online') net.leave();
   M = null; seat = 0;
-  $('app').classList.remove('match'); $('count').hidden = false; $('kraft').hidden = false; $('score').hidden = true; $('turn').hidden = true; $('btnClear').hidden = false;
+  $('app').classList.remove('match'); $('count').hidden = false; $('score').hidden = true; $('turn').hidden = true; $('btnClear').parentNode.hidden = false;
   applyPhysics(); lockSliders(false);
 }
-/* The score at a glance. What decides a round is one number per player: 20 for every disc in the hole plus the
-   worth of the discs lying on the board right now. That number is shown large, with its two parts beneath it, and
-   one line says who is ahead by how much. The match (rounds won count 2, drawn rounds 1) stands in the head line. */
+/* The score at a glance, in three lines. Per player: discs still to play, what is safe in the hole (green), and large
+   the number that decides the round, hole and board together as if the round ended now. Below: who leads by how much.
+   Above: the round, and one point per round coloured by who won it. */
 const lastTot = [-1, -1];
 /* The match is counted in rounds won. Inside, a won round is 2 points and a drawn one 1 for each, so half the points
    is the number of rounds, with a drawn round as a half. */
 const inRounds = (p) => (p % 2 ? (p > 1 ? (p - 1) / 2 : '') + '½' : String(p / 2));
 function scoreHud() {
   if (!M) return;
-  const board = K.boardScore(world), tot = [0, 1].map((s) => board[s] + 20 * M.tw[s]);
+  const board = K.boardScore(world), tot = [0, 1].map((s) => board[s] + 20 * M.tw[s]), play = M.phase === 'play';
   $('scRound').textContent = M.phase === 'matchEnd' ? 'Ende' : 'Runde ' + M.round + '/' + ROUNDS;
-  $('scLeft').style.visibility = M.phase === 'play' ? '' : 'hidden';
-  $('scMatch0').textContent = inRounds(M.pts[0]); $('scMatch1').textContent = inRounds(M.pts[1]);
+  const pips = $('scPips'), done = play ? M.round - 1 : M.round;
+  pips.textContent = '';
+  if (M.won.length === done) for (let k = 0; k < ROUNDS; k++) { const i = document.createElement('i'); i.className = 'pip' + (k < done ? ' w' + M.won[k] : k === done && play ? ' now' : ''); pips.append(i); }
+  else pips.textContent = inRounds(M.pts[0]) + ' : ' + inRounds(M.pts[1]);      // joined a match whose earlier rounds this phone did not see
+  pips.setAttribute('aria-label', 'Gewonnene Runden: ' + nameOf(0) + ' ' + inRounds(M.pts[0]) + ', ' + nameOf(1) + ' ' + inRounds(M.pts[1]));
   for (const s of [0, 1]) {
-    const r = $('scRow' + s), b = r.querySelector('b');
+    const r = $('scRow' + s), b = r.querySelector('.tot'), safe = r.querySelector('.safe');
     r.querySelector('.nm').textContent = nameOf(s);
-    const sm = r.querySelector('.brk');
-    $('scLeft' + s).textContent = M.left[s];                     // discs still to be played
-    /* What is in the hole is safe; what lies on the board can still be shot off. The two are told apart. */
-    sm.textContent = '';
-    if (M.tw[s]) { const safe = document.createElement('em'); safe.textContent = 20 * M.tw[s] + ' sicher'; sm.append(safe, ' + '); }
-    sm.append('Brett ' + board[s]);
+    $('scLeft' + s).textContent = M.left[s]; r.querySelector('.lf').style.visibility = play ? '' : 'hidden';
+    safe.querySelector('b').textContent = 20 * M.tw[s]; safe.style.visibility = M.tw[s] ? '' : 'hidden';
     b.textContent = tot[s]; b.classList.toggle('long', tot[s] >= 100);
     if (lastTot[s] >= 0 && lastTot[s] !== tot[s]) { b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); }
     lastTot[s] = tot[s];
-    r.classList.toggle('on', M.phase === 'play' && M.turn === s);
+    r.classList.toggle('on', play && M.turn === s);
     r.classList.toggle('ahead', tot[s] > tot[1 - s]);
   }
-  const d = tot[0] - tot[1], w = d > 0 ? 0 : 1, lead = $('scLead');
-  lead.textContent = d === 0 ? 'Gleichstand in dieser Runde' : nameOf(w) + (M.mode === 'online' && w === seat ? ' führst' : ' führt') + ' mit ' + Math.abs(d);
-  lead.className = d === 0 ? '' : 'c' + w;
+  const d = tot[0] - tot[1], w = d > 0 ? 0 : 1, lead = $('scLead'), gone = M.mode === 'online' && !net.opp;
+  lead.textContent = gone ? 'Gegner nicht verbunden' : d === 0 ? 'Gleichstand' : nameOf(w) + (M.mode === 'online' && w === seat ? ' führst' : ' führt') + ' mit ' + Math.abs(d);
+  lead.className = gone ? 'warn' : '';
+  /* Whose turn: the marked row says it, and the cue at the start of an own turn. A line of its own only while waiting
+     for the other phone. */
   const t = $('turn'), mine = M.mode === 'local' || M.turn === seat;
-  t.hidden = M.phase !== 'play';
-  t.textContent = M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : mine ? 'Du bist dran' : net.opp ? 'Gegner ist dran' : 'Gegner nicht verbunden';
-  t.classList.toggle('me', mine);
+  t.hidden = !play || mine;
+  t.textContent = net.opp ? 'Gegner ist dran' : 'Gegner nicht verbunden';
+  t.classList.toggle('me', false);
 }
 function beginTurn() {
   if (!M || M.phase !== 'play' || G.phase === 'moving' || G.aimDisc) return;
@@ -1003,6 +1017,7 @@ function finishRound() {
   const board = K.boardScore(world), tot = [board[0] + 20 * M.tw[0], board[1] + 20 * M.tw[1]];
   const add = tot[0] > tot[1] ? [2, 0] : tot[1] > tot[0] ? [0, 2] : [1, 1];
   M.pts[0] += add[0]; M.pts[1] += add[1];
+  M.won[M.round - 1] = tot[0] > tot[1] ? 0 : tot[1] > tot[0] ? 1 : 2;      // who took this round (2 = drawn)
   M.res = { board, tw: M.tw.slice(), tot, add };
   M.phase = M.round >= ROUNDS ? 'matchEnd' : 'roundEnd';
 }
@@ -1028,7 +1043,7 @@ function showRound() {
 function nextRound() {
   if (!M || M.phase === 'play') return;
   wipeBoard();
-  if (M.phase === 'matchEnd') { M.first = 1 - M.first; Object.assign(M, { round: 1, starter: M.first, pts: [0, 0] }); }
+  if (M.phase === 'matchEnd') { M.first = 1 - M.first; Object.assign(M, { round: 1, starter: M.first, pts: [0, 0], won: [] }); }
   else { M.round++; M.starter = 1 - M.starter; }
   Object.assign(M, { turn: M.starter, left: [DISCS, DISCS], tw: [0, 0], phase: 'play', sum: null, res: null, v: M.v + 1 });
   closeOv(); scoreHud();
@@ -1084,7 +1099,8 @@ function showHist() {
       if (r) { twA += r[2 + a]; twB += r[2 + b]; }
       rounds.append(c);
     });
-    row.append(top, el('div', 'hWho', 'Runden ' + (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · 20er ' + twA + ' : ' + twB), rounds);
+    const who = el('div', 'hWho', 'Runden ' + (online ? 'Du : Gegner · zwei Handys' : 'Blau : Rot · ein Handy') + ' · '); who.append(el('i', 'ic-hole'), ' ' + twA + ' : ' + twB);
+    row.append(top, who, rounds);
     box.append(row);
   }
   box.scrollTop = 0;
@@ -1111,13 +1127,13 @@ function startTutorial() {
   startSolo();
   T = { step: 0, tries: 0, setup: null, sawAim: false, moved: false, phi0: 0 };
   G.cued = true;
-  $('tut').hidden = false; $('kraft').hidden = true;
+  $('tut').hidden = false; $('app').classList.add('tutor');
   tutShow();
 }
 function tutEnd(done) {
   if (!T) return;
   T = null;
-  $('tut').hidden = true; $('kraft').hidden = !!M;
+  $('tut').hidden = true; $('app').classList.remove('tutor');
   if (done) { banner('Geschafft!'); snd.twenty(2); toast('Die Regeln und alles Weitere stehen im Menü unter „Hilfe“.', 4.5); }
 }
 function tutNext() {
@@ -1160,7 +1176,7 @@ function startLocal() {
 const SAVE = 'crokinole.match.v1';
 function packState() {
   return { id: M.id, v: M.v, t: Date.now(), seats: M.seats, round: M.round, first: M.first, starter: M.starter, turn: M.turn, left: M.left, tw: M.tw, pts: M.pts, phase: M.phase,
-    phys: M.phys, sum: M.sum, res: M.res, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
+    phys: M.phys, sum: M.sum, res: M.res, won: M.won, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
 }
 const uids = (a) => Array.isArray(a) && a.length <= 2 * DISCS && a.every((u) => int(u, 1, 999));
 function validState(s) {                      // what another phone sends is checked before it is believed
@@ -1173,12 +1189,13 @@ function validState(s) {                      // what another phone sends is che
   if (s.sum !== null && !(typeof s.sum === 'object' && int(s.sum.v, 0, 1e6) && int(s.sum.s, 0, 1) && typeof s.sum.valid === 'boolean' && uids(s.sum.scored) && uids(s.sum.foul) && uids(s.sum.line))) return false;
   if (s.res !== null && !(typeof s.res === 'object' && pair(s.res.board, 0, 400) && pair(s.res.tw, 0, 2 * DISCS) && pair(s.res.tot, 0, 800) && pair(s.res.add, 0, 2))) return false;
   if (s.phase !== 'play' && s.res === null) return false;
+  if (s.won !== undefined && !(Array.isArray(s.won) && s.won.length <= ROUNDS && s.won.every((v) => int(v, 0, 2)))) return false;
   return true;
 }
 function loadState(st) {
   wipeBoard();
   M = { mode: 'online', id: st.id, v: st.v, round: st.round, first: st.first, starter: st.starter, turn: st.turn, left: st.left.slice(), tw: st.tw.slice(), pts: st.pts.slice(),
-    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0 };
+    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0, won: Array.isArray(st.won) ? st.won.slice() : [] };
   seat = Math.max(0, M.seats.indexOf(net.cid));
   for (const [u, o, x, z] of st.discs) { const d = K.addDisc(world, o, x, z); d.uid = u; addMesh(d); }
   net.pending = null;
@@ -1371,7 +1388,7 @@ const MIN_FINGER = 10;      // cm/s on the glass: slower than this is a push, no
 const PEAK_WAIT = 70;       // ms: how long after passing the disc a finger that is still speeding up is given to reach its top speed
 const ptr = { id: null, mode: null, s: [], off: 0, sx: 0, sy: 0, lx: 0, ly: 0, x0: 0, y0: 0, t0: 0, moved: 0, pass: null };
 const touches = new Map();
-let pinch = null, lastTap = 0, gaugeTimer = 0;
+let pinch = null, lastTap = 0;
 
 /* The disc on the screen. core: the disc itself, a finger put down there is lying on it. hit: how close a stroke has to
    pass to strike it; wider than the disc, because a fingertip is. */
@@ -1419,18 +1436,6 @@ function segDist(ax, ay, bx, by, px, py) {
   const dx = bx - ax, dy = by - ay, l2 = dx * dx + dy * dy;
   const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
   return Math.hypot(ax + dx * t - px, ay + dy * t - py);
-}
-const GAUGE_MAX = 250;      // cm/s at the right end of the strength display; harder shots simply sit at the end
-const gPos = (v) => clamp(v / GAUGE_MAX, 0, 1) * 100;
-const ms = (v) => (v / 100).toFixed(2).replace('.', ',');
-function showGauge(speed, finger) {
-  $('gaugeText').textContent = 'Finger ' + ms(finger) + ' · Stein ' + ms(speed) + ' m/s';
-  const [lo, hi] = vMid();
-  $('gaugeZone').style.left = gPos(lo) + '%'; $('gaugeZone').style.width = (gPos(hi) - gPos(lo)) + '%';
-  $('gaugeMark').style.left = gPos(speed) + '%';
-  $('gauge').classList.add('show');
-  clearTimeout(gaugeTimer);
-  gaugeTimer = setTimeout(() => $('gauge').classList.remove('show'), 2600);
 }
 function voidStroke(why) {                    // the attempt does not count; lift the finger and try again
   const d = G.aimDisc;
@@ -1491,7 +1496,6 @@ function strike() {
   if (!f || f.inward <= 0.1) { ptr.mode = 'dead'; return; }
   if (f.finger < MIN_FINGER) return voidStroke('Zu zaghaft');
   ptr.mode = 'done';
-  showGauge(f.speed, f.finger);
   launch(d, f.vx, f.vz, f.w + (rand() - 0.5) * 1.5);
 }
 function twoFingers() { const a = [...touches.values()]; return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; }
@@ -1522,6 +1526,7 @@ function focusAt(x, y) {
 }
 gl.addEventListener('pointerdown', (e) => {
   snd.resume();
+  if (!$('sensPanel').hidden) { $('sensPanel').hidden = true; return; }       // a tap on the board closes the settings and does nothing else
   if (e.isPrimary) { touches.clear(); pinch = null; }        // a first finger means no other is down, whatever was left over
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { gl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -1592,12 +1597,13 @@ gl.addEventListener('wheel', (e) => {                 // mouse wheel stands in f
   focusAt(e.clientX, e.clientY);
   cs.fwT = clamp(cs.fwT - e.deltaY * 0.0012, 0, 1);
 }, { passive: false });
-const HINTS = { flick: '<b>Schnipsen:</b> Finger neben den Stein setzen und schnell durch ihn hindurchwischen', aim: '<b>Ausrichten:</b> ziehen = umsehen · Stein anfassen = verschieben · zwei Finger = vorlehnen, Blick verschieben' };
+const HINTS = { flick: '<b>Schnipsen:</b> Finger neben den Stein setzen und schnell durch ihn hindurchwischen', aim: 'Stein anfassen = verschieben · ziehen = umsehen · zwei Finger = vorlehnen, Blick verschieben' };
 function setMode(m) {
   G.mode = m;
   $('modeFlick').setAttribute('aria-pressed', String(m === 'aim'));
   $('modeFlick').textContent = m === 'aim' ? 'Schnipsen' : 'Ausrichten';        // the button names where it leads
-  $('hint').innerHTML = HINTS[m];
+  $('hint').innerHTML = m === 'aim' ? HINTS.aim : '';
+  $('btnView').hidden = m !== 'aim';
   ptr.id = null; ptr.mode = null; pinch = null;
 }
 
@@ -1634,8 +1640,6 @@ function toggleFull() {
 click('btnFull', toggleFull);
 click('btnSound', () => { settings.sound = !settings.sound; saveSettings(); snd.setOn(settings.sound); setSoundIcon(); if (settings.sound) snd.ui(); });
 click('btnClear', () => { G.tw = 0; G.shots = 0; G.streak = 0; hud(); clearBoard(); });
-click('kMinus', () => nudgeSens(-5));
-click('kPlus', () => nudgeSens(5));
 click('btnMenu', () => { net.fresh = false; $('joinChip').hidden = true; $('mResume').hidden = !M; $('sensPanel').hidden = true; openOv('menu'); lobbyUi(); });
 click('mResume', () => { if (M && M.phase !== 'play') showRound(); else closeOv(); });
 click('mSolo', startSolo);
@@ -1644,6 +1648,8 @@ click('tutSkip', () => tutEnd(false));
 click('mHelp', () => { $('helpProbe').hidden = !net.link; $('helpText').scrollTop = 0; openOv('help'); });
 click('helpBack', () => { openOv('menu'); lobbyUi(); });
 click('mHist', showHist);
+for (const [id, fn] of [['menu', () => { net.fresh = false; if (M && M.phase !== 'play') showRound(); else closeOv(); }], ['help', () => { openOv('menu'); lobbyUi(); }], ['hist', () => { openOv('menu'); lobbyUi(); }], ['pass', () => $('passGo').click()]])
+  $(id).addEventListener('click', (e) => { if (e.target === $(id)) { snd.resume(); fn(); } });
 click('histBack', () => { openOv('menu'); lobbyUi(); });
 click('histClear', () => {                     // asks once more before it throws the list away
   const b = $('histClear');
@@ -1665,11 +1671,13 @@ click('roundMenu', () => { leaveMatch(); wipeBoard(); $('mResume').hidden = true
 click('btnView', resetView);
 click('modeFlick', () => setMode(G.mode === 'flick' ? 'aim' : 'flick'));      // flicking is the normal state; looking around and sliding the disc is switched on here
 const SLIDERS = [['sens', 'sens', (v) => v + ' %'], ['mu', 'mu', (v) => (v / 100).toFixed(2).replace('.', ',')], ['rest', 'e', (v) => v + ' %'], ['off', 'off', (v) => v + ' %']];
-function showSliders() { for (const [id, key, fmt] of SLIDERS) { $(id).value = settings[key]; $(id + 'Out').textContent = fmt(settings[key]); } $('kVal').textContent = 'Kraft ' + settings.sens + ' %'; }
-const nudgeSens = (d) => { settings.sens = clamp(settings.sens + d, 50, 200); showSliders(); saveSettings(); };
+function showSliders() { for (const [id, key, fmt] of SLIDERS) { $(id).value = settings[key]; $(id + 'Out').textContent = fmt(settings[key]); } }
 for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { settings[key] = +$(id).value; showSliders(); applyPhysics(); saveSettings(); });
 click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 0, run: false }); applyRun(); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
+function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
+click('btnBare', () => setBare(true));
+click('bareBack', () => setBare(false));
 click('xmasBtn', () => { settings.xmas = !settings.xmas; applyXmas(); saveSettings(); });
 function applyRun() { const b = $('runBtn'); b.textContent = 'Anlauf zählt: ' + (settings.run ? 'an' : 'aus'); b.setAttribute('aria-pressed', String(!!settings.run)); }
 click('runBtn', () => { settings.run = !settings.run; applyRun(); saveSettings(); });
@@ -1691,7 +1699,7 @@ function drainEvents(dtSim) {
     else if (e.k === 'wall') { if (e.v >= 8) knocks.push({ name: 'wall', v: e.v * 0.8, at, pan: panOf(e.x, e.z), key: 'w' + e.a, tune: tuneOf(e.a) }); }
     else if (e.k === 'ditch') { snd.ditch(e.v, at, panOf(e.x, e.z)); dustAt(e.x, e.z); pop('Raus!', 'sad', e.x * 0.94, e.z * 0.94); }
     else if (e.k === 'hole') { snd.hole(at); buzz(22); }
-    else if (e.k === 'rim') { snd.rim(at); pop('Zu schnell!', 'sad', 0, -3); }
+    else if (e.k === 'rim') snd.rim(at);          // skipped across the hole: the knock on the far rim says it
   }
   world.ev.length = 0;
   snd.knocks(knocks);
@@ -1730,6 +1738,7 @@ function tick(dt) {
   const fl = 0.86 + 0.1 * Math.sin(now / 90) + 0.07 * Math.sin(now / 37) + 0.05 * Math.sin(now / 13);
   candleLight.intensity = 900 * fl;
   flameSprite.scale.set(5 * (0.9 + 0.15 * fl), 8.5 * fl, 1); haloSprite.material.opacity = 0.34 * fl;
+  for (const f of flames) f.scale.copy(flameSprite.scale);
   if (xmas.visible) for (const g of twinkle) g.material.opacity = 0.62 + 0.3 * Math.sin(now / 1000 * g.userData.f + g.userData.ph);
   placeCamera();
   syncMeshes(dt);

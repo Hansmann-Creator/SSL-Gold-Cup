@@ -30,7 +30,6 @@ button,input{font:inherit;color:inherit}
 
 <style>
 #app{position:fixed;inset:0;overflow:hidden}
-#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 85% 75% at 50% 56%,rgba(0,0,0,0) 52%,rgba(8,3,0,.5) 100%)}
 #app>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #fx,#labels,#vig{pointer-events:none}
 #vig{position:absolute;inset:0;background:radial-gradient(ellipse 85% 70% at 50% 52%,transparent 55%,rgba(10,4,1,.62) 100%)}
@@ -42,104 +41,123 @@ button,input{font:inherit;color:inherit}
 </style>
 <canvas id="gl" aria-label="Crokinole-Brett"></canvas>
 <div id="vig"></div>
-<div id="vig"></div>
 <canvas id="fx"></canvas>
 <div id="labels"></div>
 
 <style>
 #top{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;
   padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 10px) 0 calc(env(safe-area-inset-left) + 10px)}
-#count{display:flex;gap:14px;padding:8px 14px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:13px;color:var(--mute);letter-spacing:.03em}
-#count b{display:block;font:700 22px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums;margin-top:2px}
-#count div:first-child b{color:var(--gold)}
-#tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;max-width:150px;pointer-events:auto}
-#score{flex:1;min-width:0;max-width:250px;padding:7px 8px 7px 10px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--mute)}
-#scHead{display:flex;justify-content:space-between;gap:4px;font-size:10.5px;white-space:nowrap;margin-bottom:2px}
-#scLeft b{color:var(--cream);font-weight:700;font-variant-numeric:tabular-nums}
-#scLeft .dot{width:8px;height:8px;margin:0 2px 0 3px;vertical-align:0}
-#scMatch{margin-top:3px;font-size:10.5px;white-space:nowrap}
-#scMatch b{color:var(--cream);font-weight:700;font-variant-numeric:tabular-nums}
-#scMatch .dot{width:8px;height:8px;margin:0 2px 0 3px;vertical-align:0}
-.scRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:2px;padding:1px 0 3px 6px;border-left:3px solid transparent;border-radius:3px;margin-left:-6px}
+/* Two signs used everywhere: a disc stands for playing discs, a ring for the 20 hole (and what lies in it). */
+.ic-disc,.ic-hole{display:inline-block;width:.92em;height:.92em;border-radius:50%;vertical-align:-.1em;box-sizing:border-box}
+.ic-disc{background:currentColor;box-shadow:inset 0 0 0 .13em currentColor,inset 0 0 0 .25em rgba(0,0,0,.5)}
+.ic-hole{border:.17em solid #a9dc8f;background:rgba(0,0,0,.6)}
+#count{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:12.5px;color:var(--mute);white-space:nowrap}
+#count b{margin-left:5px;font:700 18px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums}
+#count span:first-child b{color:#a9dc8f}
+#tools{display:flex;gap:6px;pointer-events:auto}
+#score{flex:1;min-width:0;max-width:214px;padding:6px 10px 6px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--mute)}
+#scHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;white-space:nowrap;margin-bottom:1px}
+#scPips{display:flex;align-items:center;gap:4px;color:var(--cream);font-weight:700}
+.pip{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,243,220,.3);box-sizing:border-box}
+.pip.w0{background:#4c9bff;border-color:#4c9bff}.pip.w1{background:#ff6455;border-color:#ff6455}
+.pip.w2{background:linear-gradient(90deg,#4c9bff 50%,#ff6455 50%);border:0}
+.pip.now{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(255,201,74,.35)}
+.scRow{display:flex;align-items:center;gap:6px;height:27px;padding-left:6px;margin-left:-8px;border-left:3px solid transparent;border-radius:3px;white-space:nowrap}
 .scRow.on{border-left-color:var(--gold)}
-.scRow .nm{color:var(--cream);font-size:15px;font-weight:600;min-width:0;white-space:nowrap}
-.scRow small{grid-column:2 / 4;min-width:0;font-size:11px;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
-.scRow small em{font-style:normal;font-weight:700;color:#a9dc8f}
-.scRow>b{font:700 24px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums;min-width:34px;text-align:right;opacity:.75}
-.scRow>b.long{font-size:20px}
-.scRow.ahead>b{color:var(--gold);opacity:1}
-.scRow>b.bump{animation:scBump .7s ease-out}
+.scRow .dot{margin-right:0}
+.scRow .nm{color:var(--cream);font-size:15px;font-weight:600}
+.scRow .lf,.scRow .safe{font-size:12px;font-variant-numeric:tabular-nums}
+.scRow .lf b,.scRow .safe b{margin-left:3px;font-weight:700}
+.scRow .lf{color:var(--cream);opacity:.8}
+.scRow .safe{margin-left:auto;color:#a9dc8f}
+.scRow .tot{min-width:34px;text-align:right;font:700 23px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums;opacity:.75}
+.scRow .tot.long{font-size:19px}
+.scRow.ahead .tot{color:var(--gold);opacity:1}
+.scRow .tot.bump{animation:scBump .7s ease-out}
 @keyframes scBump{0%{transform:scale(1.5)}100%{transform:scale(1)}}
-#scLead{margin-top:4px;padding-top:4px;border-top:1px solid var(--line);font-size:13.5px;font-weight:600;color:var(--cream);white-space:nowrap}
-#scLead.c0,#scLead.c1{background:none}
-#scLead.c0::before,#scLead.c1::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
-#scLead.c0::before{background:#4c9bff}#scLead.c1::before{background:#ff6455}
+#scLead{margin-top:2px;padding-top:3px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--cream);white-space:nowrap}
+#scLead.warn{color:#ffb38a}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:1px}
 .c0{background:#4c9bff}.c1{background:#ff6455}
-.ib{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-.ib svg{width:21px;height:21px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+.ib svg{width:20px;height:20px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib:active{transform:translateY(2px);box-shadow:none}
-#sensPanel{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 116px);width:250px;max-height:calc(100% - 250px);overflow-y:auto;padding:10px 14px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--line)}
+.ib[aria-pressed=true]{border-color:var(--gold)}
+.ib[aria-pressed=true] svg{stroke:var(--gold)}
+#sensPanel{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 58px);width:252px;max-height:calc(100% - 150px);overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 14px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--line)}
 #sensPanel label{display:flex;justify-content:space-between;font-size:15px}
 #sensPanel output{color:var(--gold);font-variant-numeric:tabular-nums}
-#sensPanel small{display:block;font-size:12px;color:var(--mute);line-height:1.25;margin-bottom:8px}
+#sensPanel small{display:block;font-size:11.5px;color:var(--mute);line-height:1.25;margin-bottom:7px}
+#sensPanel .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+#sensPanel .quick small{margin:4px 0 0;font-size:10.5px}
+#sensPanel .quick span[hidden]{display:none}
 #sensPanel input{width:100%}
-#sensPanel button{width:100%;min-height:40px;margin:2px 0 4px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--cream);font:600 15px var(--display);cursor:pointer}
+#sensPanel>button{width:100%;min-height:38px;margin:2px 0 4px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--cream);font:600 14.5px var(--display);cursor:pointer}
+#sensPanel>button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+#sensPanel .ib{margin:0 auto}
 input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:pan-x}
-#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 184px);transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);text-align:center;padding:9px 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}
+#toast{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 116px);transform:translate(-50%,-8px);width:max-content;max-width:calc(100% - 32px);text-align:center;padding:9px 16px;border-radius:14px;background:var(--panel);border:2px solid var(--line);opacity:0;pointer-events:none;transition:opacity .2s,transform .25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #banner{position:absolute;left:0;right:0;top:30%;text-align:center;font:700 58px/1 var(--display);color:var(--gold);-webkit-text-stroke:2px #5a2e05;text-shadow:0 4px 0 #5a2e05,0 10px 26px rgba(0,0,0,.6);opacity:0;pointer-events:none;padding:0 12px}
 #banner.show{animation:banner var(--bd,1.5s) cubic-bezier(.2,1.5,.4,1) both}
 @keyframes banner{0%{opacity:0;transform:scale(.3) rotate(-6deg)}14%{opacity:1;transform:scale(1.12) rotate(1deg)}22%{transform:scale(1) rotate(0)}80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.15)}}
 </style>
 <div id="top">
-  <div id="count"><div>20er<b id="nTw">0</b></div><div>Schüsse<b id="nShots">0</b></div><div>Serie<b id="nStreak">0</b></div></div>
+  <div id="count"><span title="Steine im 20er-Loch"><i class="ic-hole"></i><b id="nTw">0</b></span><span title="Gespielte Steine"><i class="ic-disc"></i><b id="nShots">0</b></span><span>Serie<b id="nStreak">0</b></span></div>
   <div id="score" hidden>
-    <div id="scHead"><span id="scRound"></span><span id="scLeft">Steine übrig <i class="dot c0"></i><b id="scLeft0"></b> <i class="dot c1"></i><b id="scLeft1"></b></span></div>
-    <div class="scRow" id="scRow0"><i class="dot c0"></i><span class="nm"></span><b></b><small class="brk"></small></div>
-    <div class="scRow" id="scRow1"><i class="dot c1"></i><span class="nm"></span><b></b><small class="brk"></small></div>
+    <div id="scHead"><span id="scRound"></span><span id="scPips"></span></div>
+    <div class="scRow" id="scRow0"><i class="dot c0"></i><span class="nm"></span><span class="lf" title="Steine, die noch zu spielen sind"><i class="ic-disc"></i><b id="scLeft0"></b></span><span class="safe" title="Punkte im Loch, sicher"><i class="ic-hole"></i><b></b></span><b class="tot"></b></div>
+    <div class="scRow" id="scRow1"><i class="dot c1"></i><span class="nm"></span><span class="lf" title="Steine, die noch zu spielen sind"><i class="ic-disc"></i><b id="scLeft1"></b></span><span class="safe" title="Punkte im Loch, sicher"><i class="ic-hole"></i><b></b></span><b class="tot"></b></div>
     <div id="scLead"></div>
-    <div id="scMatch">Gewonnene Runden <i class="dot c0"></i><b id="scMatch0">0</b> <i class="dot c1"></i><b id="scMatch1">0</b></div>
   </div>
   <div id="tools">
     <button class="ib" id="btnMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-    <button class="ib" id="btnClear" aria-label="Brett leeren und Zähler zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button>
-    <button class="ib" id="btnView" aria-label="Blick zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
-    <button class="ib" id="btnSens" aria-label="Schnipskraft, Brett und Stoß einstellen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <button class="ib" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path id="icoSound" d="M4 10v4h3l5 4V6L7 10H4z"/></svg></button>
-    <button class="ib" id="btnFull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="icoFull" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <button class="ib" id="btnSens" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <button class="ib" id="btnBare" aria-label="Alle Bedienelemente ausblenden"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20L20 4"/></svg></button>
   </div>
 </div>
 <div id="sensPanel" hidden>
-  <label for="sens"><span>Schnipskraft</span><output id="sensOut" for="sens">100 %</output></label>
+  <div class="quick">
+    <span><button class="ib" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path id="icoSound" d="M4 10v4h3l5 4V6L7 10H4z"/></svg></button><small>Ton</small></span>
+    <span><button class="ib" id="btnFull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="icoFull" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><small>Vollbild</small></span>
+    <span><button class="ib" id="xmasBtn" aria-label="Weihnachtsdeko an oder aus" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.2 5.6.2-4.4 3.5 1.5 5.4-4.6-3.1-4.6 3.1 1.5-5.4-4.4-3.5 5.6-.2z"/></svg></button><small>Deko</small></span>
+    <span><button class="ib" id="btnClear" aria-label="Brett leeren und Zähler zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><small>Brett leeren</small></span>
+  </div>
+  <label for="sens"><span>Kraft</span><output id="sensOut" for="sens">100 %</output></label>
   <input type="range" id="sens" min="50" max="200" step="5" value="100">
-  <small>Wie viel Tempo der Stein aus deinem Fingertempo bekommt (100 % = das Doppelte). Beim Üben auch oben links mit − und +.</small>
+  <small>Wie weit ein Wisch den Stein trägt.</small>
   <label for="mu"><span>Brett</span><output id="muOut" for="mu"></output></label>
   <input type="range" id="mu" min="5" max="22" step="1" value="10">
-  <small>Links schnell (frisch gewachst), rechts stumpf. Angezeigt: Reibwert.</small>
+  <small>Links glatt, rechts stumpf.</small>
   <label for="rest"><span>Abprall</span><output id="restOut" for="rest"></output></label>
   <input type="range" id="rest" min="60" max="95" step="1" value="80">
-  <small>Wie viel Schwung beim Stoß Stein auf Stein erhalten bleibt.</small>
+  <small>Wie viel Schwung beim Stoß bleibt.</small>
   <label for="off"><span>Treffpunkt</span><output id="offOut" for="off"></output></label>
   <input type="range" id="off" min="0" max="100" step="5" value="0">
-  <small>Wie stark ein seitlich getroffener Stein zur Seite weggeht. Bei 0 % läuft er genau in Wischrichtung.</small>
+  <small>Über 0 %: knapp neben der Mitte gewischt, geht der Stein schräg weg.</small>
   <button id="runBtn" type="button" aria-pressed="false">Anlauf zählt: aus</button>
-  <small>Aus: Es zählt das höchste Tempo des Wischs. An: Es zählt das Tempo, mit dem der Finger am Stein ankommt, wie am echten Brett. Nah am Stein angesetzt wird der Schuss dann schwächer.</small>
+  <small>An: Es zählt das Tempo, mit dem der Finger am Stein ankommt. Nah angesetzt = schwächer.</small>
   <button id="btnDefaults" type="button">Standardwerte</button>
-  <button id="xmasBtn" type="button" aria-pressed="true">Weihnachtsdeko: an</button>
 </div>
+<button id="bareBack" aria-label="Bedienelemente wieder einblenden" hidden><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="banner"></div>
 
 <style>
-#hint{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 78px);text-align:center;font-size:14px;line-height:1.35;color:var(--cream);text-shadow:0 2px 6px #000;pointer-events:none;text-wrap:balance}
+#hint{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 64px);text-align:center;font-size:13px;line-height:1.3;color:var(--cream);text-shadow:0 2px 6px #000;pointer-events:none;text-wrap:balance}
 #hint b{color:var(--gold);font-weight:600}
-#turn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 126px);padding:6px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:16px;white-space:nowrap;pointer-events:none}
+#turn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 64px);padding:4px 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:14px;white-space:nowrap;pointer-events:none}
 #turn.me{border-color:var(--gold);color:var(--gold)}
-#app.match #gauge{bottom:calc(env(safe-area-inset-bottom) + 170px)}
-#app.match #cue{top:calc(env(safe-area-inset-top) + 176px)}
-#app.match #toast{top:calc(env(safe-area-inset-top) + 236px)}
-#cue{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 124px);transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 17px var(--display);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
+/* The bare table: every control and read-out gone, only the board. A short notice (an invalid shot, say) still
+   comes and goes; one faint button in the corner brings everything back. */
+#app.bare #top,#app.bare #hint,#app.bare #modes,#app.bare #turn,#app.bare #sensPanel,#app.bare #cue{display:none!important}
+#bareBack{position:absolute;right:calc(env(safe-area-inset-right) + 10px);bottom:calc(env(safe-area-inset-bottom) + 10px);width:44px;height:44px;padding:10px;border-radius:50%;border:0;background:rgba(20,10,4,.35);color:var(--cream);opacity:.3;cursor:pointer}
+#bareBack svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#app.match #cue{top:calc(env(safe-area-inset-top) + 124px)}
+#app.tutor #cue{display:none}
+#app.tutor #toast{top:calc(env(safe-area-inset-top) + 176px)}
+#app.match #toast{top:calc(env(safe-area-inset-top) + 180px)}
+#cue{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 17px var(--display);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #cue.show{opacity:1;transform:translate(-50%,0)}
 #cue .tb{stroke:rgba(255,243,220,.35);stroke-width:2;stroke-linecap:round;fill:none}
 #cue .dk{fill:var(--cue,#4c9bff);stroke:rgba(0,0,0,.35);stroke-width:1.5}
@@ -153,13 +171,9 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 @keyframes cueD{0%,40%{transform:translateX(0);opacity:1}78%{transform:translateX(62px);opacity:1}90%{transform:translateX(68px);opacity:0}100%{transform:translateX(0);opacity:0}}
 @keyframes cueL{0%,42%{opacity:0}52%{opacity:.9}80%{opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cue.show .fg,#cue.show .dk,#cue.show .ln{animation:none}}
-#joinChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 124px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c}
+#joinChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c}
 .big.pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 3px 0 #a8650c,0 0 0 6px rgba(255,201,74,.35)}}
-#kraft{position:absolute;left:calc(env(safe-area-inset-left) + 10px);top:calc(env(safe-area-inset-top) + 76px);display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:var(--panel);border:2px solid var(--line)}
-#kraft button{width:44px;height:36px;border:0;border-radius:999px;background:rgba(255,243,220,.1);color:var(--cream);font:700 22px/1 var(--display);cursor:pointer}
-#kraft button:active{background:rgba(255,243,220,.25)}
-#kraft span{min-width:92px;text-align:center;font-size:14px;color:var(--cream);font-variant-numeric:tabular-nums}
 .ov{position:absolute;inset:0;display:none;place-items:center;padding:20px;background:rgba(14,7,3,.78);overflow-y:auto}
 .ov.open{display:grid}
 .card{width:min(360px,100%);padding:18px 18px 16px;border-radius:22px;background:#2a170c;border:2px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:center}
@@ -189,6 +203,10 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #helpText{max-height:56vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:left;margin:0 -6px 4px;padding:0 6px}
 #helpText h3{margin:12px 0 2px;font:700 16px var(--display);color:var(--gold)}
 #helpText p{margin:4px 0 8px;font-size:14.5px;line-height:1.42}
+#helpText ul{margin:2px 0 8px;padding-left:18px;font-size:14.5px;line-height:1.42;color:var(--cream)}
+#helpText ul.legend{list-style:none;padding-left:0}
+#helpText ul.legend li{margin-bottom:3px}
+#helpText .ic-disc{color:var(--cream)}
 #helpText a{color:var(--gold)}
 #webHint{font-size:14.5px;line-height:1.4;margin:10px 0 4px}
 #webHint a{color:var(--gold);font-weight:700}
@@ -208,36 +226,27 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 .hRounds b{font-size:14px;color:var(--cream);font-variant-numeric:tabular-nums}
 #histClear{margin-top:10px;padding:8px 12px;min-height:40px;background:none;border:0;color:var(--mute);font-size:13.5px;text-decoration:underline;cursor:pointer}
 .ov,.card{touch-action:pan-y}
-#tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 112px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
+#tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 58px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
 #tutStep{font:700 15px var(--display);color:var(--gold)}
 #tutText{margin:3px 0 6px;font-size:14.5px;line-height:1.38;font-weight:500;color:var(--cream)}
 #tutSkip{border:0;background:transparent;color:var(--mute);font:600 13px var(--display);padding:6px 0;cursor:pointer;text-decoration:underline}
 .wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-#gauge{position:absolute;left:50%;width:min(300px,calc(100% - 40px));transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 122px);pointer-events:none;opacity:0;transition:opacity .25s}
-#gauge.show{opacity:1}
-#gaugeBar{position:relative;height:12px;border-radius:8px;background:rgba(0,0,0,.55);border:2px solid var(--line)}
-#gaugeZone{position:absolute;top:0;bottom:0;border-radius:6px;background:rgba(255,201,74,.55)}
-#gaugeMark{position:absolute;top:-6px;width:6px;height:20px;margin-left:-3px;border-radius:3px;background:var(--cream);box-shadow:0 0 0 2px #3a1c08;transition:left .25s cubic-bezier(.2,1.4,.4,1)}
-#gauge small{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:4px;text-shadow:0 1px 3px #000}
-#gauge small b{color:var(--gold);font-weight:600}
-#modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:0;padding:4px;border-radius:20px;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.3)}
-#modes button{min-width:190px;min-height:46px;padding:8px 16px;border:0;border-radius:15px;background:transparent;color:var(--mute);font:600 17px var(--display);cursor:pointer}
-#modes button{color:var(--cream)}
-#modes button[aria-pressed=true]{background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font-weight:700;box-shadow:0 3px 0 #a8650c}
+#modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:8px}
+#modeFlick{min-width:148px;height:42px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--cream);font:600 16px var(--display);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#modeFlick[aria-pressed=true]{background:linear-gradient(#ffdf7a,#ffb62e);border-color:#a8650c;color:#4a2606;font-weight:700;box-shadow:0 3px 0 #a8650c}
 #ovErr{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:rgba(14,7,3,.9);text-align:center}
 #ovErr.open{display:grid}
 </style>
-<div id="kraft"><button id="kMinus" aria-label="Schnipskraft verringern">−</button><span id="kVal">Kraft 100 %</span><button id="kPlus" aria-label="Schnipskraft erhöhen">+</button></div>
 <div id="cue" aria-hidden="true"><svg viewBox="0 0 132 40" width="132" height="40"><path class="tb" d="M4 33h124"/><g class="ln"><path d="M70 16h12M66 24h18"/></g><circle class="dk" cx="56" cy="22" r="9"/><g class="fg"><rect x="8" y="14" width="36" height="15" rx="7.5"/><path d="M33 17.5h7v6h-7z" class="nail"/></g></svg><span id="cueText"></span></div>
 <button id="joinChip" hidden>Mitspieler wartet · Mitspielen</button>
 <div id="tut" hidden><b id="tutStep"></b><p id="tutText"></p><button id="tutSkip">Tutorial beenden</button></div>
 <div id="turn" hidden></div>
 <div id="hint"></div>
 <div id="modes" role="group" aria-label="Was der Finger tut">
+  <button class="ib" id="btnView" aria-label="Blick zurücksetzen" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
   <button id="modeFlick" aria-pressed="false">Ausrichten</button>
 </div>
-<div id="gauge" aria-hidden="true"><div id="gaugeBar"><div id="gaugeZone"></div><div id="gaugeMark"></div></div><small><span>sanft</span><b id="gaugeText">Tempo zur Mitte</b><span>hart</span></small></div>
 <div id="menu" class="ov open"><div class="card">
   <h1>Crokinole</h1>
   <p class="mute" id="menuNote">Schnipsen wie am echten Brett.</p>
@@ -258,24 +267,26 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <h2>Hilfe</h2>
   <div id="helpText">
     <h3>Schnipsen</h3>
-    <p>Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch. Je schneller der Finger, desto weiter läuft der Stein, etwa im gleichen Maß: anderthalbmal so schnell gewischt läuft er gut anderthalbmal so weit. Der Stein läuft dorthin, wohin der Finger wischt; ob der Finger genau über die Mitte des Steins geht oder knapp daneben, macht keinen Unterschied.</p>
-    <p>Ein Finger, der auf dem Stein liegt, kann ihn nicht schnipsen. Ein langsames Schieben zählt nicht („Zu zaghaft“).</p>
+    <p>Finger neben den Stein setzen, schnell durch ihn hindurchwischen. Schneller wischen = weiter. Der Stein läuft in Wischrichtung.</p>
+    <p>Zählt nicht: Finger auf dem Stein, langsames Schieben.</p>
     <h3>Ausrichten</h3>
-    <p>Tippe unten auf „Ausrichten“. Dann kannst du den Stein anfassen und auf deiner Linie verschieben, daneben ziehen, um dich umzusehen. Mit zwei Fingern: auseinanderziehen lehnt dich vor, zusammenschieben zurück; beide Finger gemeinsam verschieben rückt den Blick nach links, rechts, vorn oder hinten, so weit das Brett reicht. Doppeltippen setzt den Blick zurück. Mit „Schnipsen“ geht es zurück.</p>
-    <h3>Ziel</h3>
-    <p>Steine so spielen, dass sie am Ende der Runde möglichst weit innen liegen. Die Felder zählen von außen nach innen 5, 10 und 15 Punkte, das Loch in der Mitte 20.</p>
+    <p>Unten „Ausrichten“ antippen, danach wieder „Schnipsen“.</p>
+    <ul><li>Stein anfassen: auf der Linie verschieben</li><li>Daneben ziehen: umsehen</li><li>Zwei Finger auseinander: vorlehnen</li><li>Zwei Finger gemeinsam: Blick verschieben</li><li>Doppeltipp oder Pfeil-Knopf: Blick zurück</li></ul>
+    <h3>Punkte</h3>
+    <p>Felder von außen nach innen: 5, 10, 15. Loch: 20. Auf einer Linie zählt das niedrigere Feld.</p>
+    <p>Am Rundenende zählt Brett plus Loch. Mehr Punkte gewinnt die Runde, Gleichstand gibt jedem eine halbe. Vier Runden, das Anspiel wechselt.</p>
     <h3>Regeln</h3>
-    <p>Jeder hat pro Runde 8 Steine, es wird abwechselnd geschnipst.</p>
-    <p><b>Liegt ein gegnerischer Stein auf dem Brett,</b> muss dein Schuss einen treffen, direkt oder über einen eigenen Stein. <b>Liegt keiner,</b> muss dein Stein im 15er-Feld liegen bleiben oder dessen Linie berühren.</p>
-    <p>Gelingt das nicht, ist der Schuss ungültig: Dein Stein und alle eigenen Steine, die er bewegt hat, kommen vom Brett.</p>
-    <p>Ein Stein im Loch zählt 20 für seinen Besitzer und wird herausgenommen. Ein Stein, der die äußere Linie berührt, ist raus. Liegt ein Stein auf einer Linie zwischen zwei Feldern, zählt das niedrigere.</p>
-    <h3>Wertung</h3>
-    <p>Am Rundenende zählt jeder seine Steine auf dem Brett (5, 10 oder 15 je nach Feld) plus 20 für jeden Stein im Loch. Wer mehr hat, gewinnt die Runde; bei Gleichstand bekommt jeder eine halbe. Gespielt werden 4 Runden, das Anspiel wechselt. Wer am Ende mehr Runden hat, gewinnt die Partie.</p><p>Oben links steht während der Runde für jeden die große Zahl: 20er und Brett schon zusammengezählt, so als wäre die Runde jetzt vorbei. In der kleinen Zeile darunter ist grün, was schon sicher ist (die 20er); was auf dem Brett liegt, kann noch weggeschossen werden. Ganz oben steht, wie viele Steine jeder noch zu spielen hat. Unten steht, wer mit wie viel führt, und die letzte Zeile zählt die gewonnenen Runden.</p><p>Jede zu Ende gespielte Partie steht danach im Menü unter „Verlauf“, mit dem Ergebnis jeder Runde. Der Verlauf liegt nur auf diesem Handy, in diesem Browser.</p>
+    <p>8 Steine je Runde, abwechselnd.</p>
+    <p><b>Gegner auf dem Brett:</b> Du musst einen seiner Steine treffen, direkt oder über einen eigenen.<br><b>Kein Gegner auf dem Brett:</b> Dein Stein muss im 15er-Feld liegen bleiben oder dessen Linie berühren.</p>
+    <p>Sonst ist der Schuss ungültig: Dein Stein und alle eigenen, die er bewegt hat, kommen vom Brett.</p>
+    <p>Ein Stein, der die äußere Linie berührt, ist raus.</p>
+    <h3>Anzeige</h3>
+    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Auge:</b> blendet alles aus. Das blasse Auge unten rechts holt es zurück.</li></ul>
     <h3>Zu zweit</h3>
-    <p><b>Zwei Handys:</b> Einer tippt auf „Zu zweit · zwei Handys“ und gibt den Code oder Link weiter. Sobald die andere Person ihn öffnet, beginnt die Partie. Jeder sieht live, was der andere tut.</p>
-    <p><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen; das Brett dreht sich zur anderen Seite.</p>
+    <p><b>Zwei Handys:</b> auf der Webseite „Zu zweit · zwei Handys“ antippen, QR-Code oder Link weitergeben. Die Partie beginnt von selbst.<br><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen.</p>
+    <p>Beendete Partien stehen unter „Verlauf“, nur auf diesem Handy.</p>
     <h3>Wenn etwas hakt</h3>
-    <p>Zu schwach oder zu stark? Beim Üben stellst du oben links die Kraft ein. Kein Ton? Lautsprecher-Knopf oben rechts und Stummschalter am Handy prüfen. Steht „Gegner nicht verbunden“ da, wartet das Spiel; nach dem Wiederöffnen der Seite geht die Partie weiter.</p>
+    <p><b>Zu schwach, zu stark:</b> Regler-Knopf oben rechts, „Kraft“.<br><b>Kein Ton:</b> Regler-Knopf, „Ton“. Stummschalter am Handy prüfen.<br><b>„Gegner nicht verbunden“:</b> Das Spiel wartet. Seite wieder öffnen, die Partie geht weiter.</p>
     <p id="helpProbe" hidden><a href="verbindung.html">Verbindungstest öffnen</a></p>
   </div>
   <button class="big go" id="helpBack"><b>Zurück</b></button>
@@ -299,7 +310,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 </div></div>
 <div id="round" class="ov"><div class="card">
   <h2 id="roundTitle"></h2>
-  <table id="roundTab"><thead><tr><th></th><th>20er</th><th>Brett</th><th>Summe</th><th>Runde</th></tr></thead><tbody>
+  <table id="roundTab"><thead><tr><th></th><th><i class="ic-hole"></i></th><th>Brett</th><th>Summe</th><th>Runde</th></tr></thead><tbody>
     <tr id="rdRow0"><th><i class="dot c0"></i><span></span></th><td></td><td></td><td class="sum"></td><td class="add"></td></tr>
     <tr id="rdRow1"><th><i class="dot c1"></i><span></span></th><td></td><td></td><td class="sum"></td><td class="add"></td></tr>
   </tbody></table>
