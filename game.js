@@ -41,7 +41,7 @@ const SET_HEX = '255,201,74';
 
 /* ---------- settings and statistics (this device only) ---------- */
 const SKEY = 'crokinole.settings.v5';
-const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 0, run: false, xmas: true, ver: 6 };   // mu and e in hundredths, off in per cent
+const settings = { sound: true, sens: 100, mu: 10, e: 80, off: 0, run: false, xmas: true, set: 0, ver: 6 };   // mu and e in hundredths, off in per cent
 try {
   const st = JSON.parse(localStorage.getItem(SKEY) || '{}');
   Object.assign(settings, st);
@@ -56,7 +56,7 @@ function saveSettings() { try { localStorage.setItem(SKEY, JSON.stringify(settin
 
 /* ---------- renderer ---------- */
 const gl = $('gl'), fx = $('fx'), fxc = fx.getContext('2d');
-const DPR = Math.min(window.devicePixelRatio || 1, 2);
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
 let renderer = null;
 try {
   renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' });
@@ -67,17 +67,21 @@ try {
 renderer.setPixelRatio(DPR);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+/* Almost everything on the table stands still almost all the time. The shadows are drawn again only for a few frames
+   after something moved; redrawing them is close to half the work of a frame. */
+renderer.shadowMap.autoUpdate = false;
+let shadowFrames = 30;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x170c06, 210, 560);
+scene.fog = new THREE.Fog(0x4a2f1e, 260, 760);
 const cam = new THREE.PerspectiveCamera(50, 1, 4, 1200);
 
 /* Light: a warm lamp from the left throws long, soft shadows across the board and lets the grain and the edges show;
    a weak light from the player's side keeps the faces of the discs readable; the candle adds its flicker. */
-scene.add(new THREE.HemisphereLight(0xffe2bd, 0x2a180c, 0.5));
-const lamp = new THREE.SpotLight(0xffd9a6, 4.3, 0, 0.66, 0.85, 0);
+scene.add(new THREE.HemisphereLight(0xffe9cf, 0x5a3a24, 0.85));
+const lamp = new THREE.SpotLight(0xffdcb0, 4.4, 0, 0.72, 0.9, 0);
 lamp.position.set(-62, 124, 30);
 lamp.target.position.set(2, 0, -4);
 lamp.castShadow = true;
@@ -85,7 +89,7 @@ lamp.shadow.mapSize.set(2048, 2048);
 lamp.shadow.camera.near = 60; lamp.shadow.camera.far = 320;
 lamp.shadow.bias = -0.0004; lamp.shadow.normalBias = 0.06; lamp.shadow.radius = 4;
 scene.add(lamp, lamp.target);
-const fill = new THREE.DirectionalLight(0xffc79a, 0.55);
+const fill = new THREE.DirectionalLight(0xffd2aa, 0.7);
 fill.position.set(30, 50, 120);
 scene.add(fill);
 const candleLight = new THREE.PointLight(0xff9034, 900, 300, 2);
@@ -185,6 +189,8 @@ const boardTex = (() => {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(46,24,8,.62)';
   ctx.font = '700 ' + (2.1 * pp).toFixed(0) + 'px Georgia, "Times New Roman", serif';
   for (const [t, r] of [['5', (C.R_10 + C.R_LINE) / 2], ['10', (C.R_15 + C.R_10) / 2], ['15', 6.1]]) for (const s of [-1, 1]) ctx.fillText(t, m + s * r * pp, m);
+  ctx.font = '700 ' + (1.5 * pp).toFixed(0) + 'px Georgia, "Times New Roman", serif';
+  for (const s of [-1, 1]) ctx.fillText('20', m, m + s * 3.9 * pp);          // above and below the hole
   for (const p of K.PEGS) {                                      // each post stands in a soft shadow of its own
     const px = m + p.x * pp, pz = m + p.z * pp;
     g = ctx.createRadialGradient(px, pz, C.R_PEG * pp * 0.8, px, pz, C.R_PEG * pp * 3.2);
@@ -202,16 +208,15 @@ const boardBump = (() => {            // the grain can be felt under the lacquer
   ctx.putImageData(im, 0, 0);
   return texOf(c, { data: true });
 })();
-const DISC_STAIN = [['#1c50b4', '#3277e0'], ['#b02a20', '#de4a3a']];
-const discTex = [0, 1].map((o) => {
-  const S = 256, c = paintWood(woodField(S, S, 40 + o, { along: 2, across: 30, rings: 11, warp: 0.7, warpF: 2, wobble: 0.6, ringMix: 0.35, pore: 0.3 }), S, S, DISC_STAIN[o][0], DISC_STAIN[o][1]);
+const discFace = (dark, light, seed, stone) => {
+  const S = 256, c = paintWood(woodField(S, S, seed, stone ? { along: 4, across: 6, rings: 2.5, warp: 3, warpF: 3, wobble: 1.8, ringMix: 0.8, pore: 0.08 } : { along: 2, across: 30, rings: 11, warp: 0.7, warpF: 2, wobble: 0.6, ringMix: 0.35, pore: 0.3 }), S, S, dark, light, stone || 1);
   const ctx = c.getContext('2d'), g = ctx.createRadialGradient(S / 2, S / 2, S * 0.3, S / 2, S / 2, S * 0.5);
   g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.72, 'rgba(0,0,0,.08)'); g.addColorStop(1, 'rgba(0,0,0,.36)');
   ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
   ctx.strokeStyle = 'rgba(0,0,0,.2)'; ctx.lineWidth = 2;                          // the fine groove the lathe left inside the rim
   ctx.beginPath(); ctx.arc(S / 2, S / 2, S * 0.5 * (C.R_DISC - 0.47) / C.R_DISC, 0, 6.2832); ctx.stroke();
   return texOf(c);
-});
+};
 const railTex = texOf(paintWood(woodField(1024, 128, 23, { along: 5, across: 9, rings: 3.5, warp: 0.8, warpF: 3, wobble: 0.9, ringMix: 0.5, pore: 0.2 }), 1024, 128, '#3f1a0c', '#8f4a28', 1.25), { repeat: [6, 1], mirror: true });
 const ditchTex = (() => {
   const S = 512, c = paintWood(woodField(S, S, 11, { along: 3, across: 40, rings: 12, warp: 1, warpF: 2, wobble: 0.7, ringMix: 0.45, pore: 0.2 }), S, S, '#1c0f08', '#4a2a17');
@@ -228,16 +233,41 @@ const plyTex = (() => {               // the edge of the playing surface shows i
   ['#e2bd82', '#b98a50', '#e6c48c', '#a87a44', '#dcb67c', '#b08048', '#e2bd82'].forEach((col, i, a) => { ctx.fillStyle = col; ctx.fillRect(0, i * 64 / a.length, 8, 64 / a.length + 1); });
   return texOf(c, { repeat: [1, 1] });
 })();
-const tableTex = (() => {
-  const S = 1024, f = woodField(S, S, 9, { along: 2.5, across: 46, rings: 15, warp: 1.3, warpF: 2.4, wobble: 0.8, ringMix: 0.5, pore: 0.22 });
-  const c = paintWood(f, S, S, '#2a140a', '#6d3f22', 1.1), ctx = c.getContext('2d'), rnd = K.mulberry(5), n = 8, ph = S / n;
-  for (let i = 0; i < n; i++) {
-    ctx.fillStyle = rnd() < 0.5 ? '#1a0b04' : '#8a5630'; ctx.globalAlpha = 0.06 + rnd() * 0.16; ctx.fillRect(0, i * ph, S, ph);
-    ctx.globalAlpha = 0.75; ctx.fillStyle = '#0d0502'; ctx.fillRect(0, i * ph, S, 2.5);
-    ctx.globalAlpha = 0.14; ctx.fillStyle = '#c08a58'; ctx.fillRect(0, i * ph + 3, S, 1.5);
+const tableTex = (() => {              // the tablecloth: cream linen, its weave just visible, small gold stars printed on it
+  const S = 512, c = canvasOf(S, S), ctx = c.getContext('2d'), rnd = K.mulberry(5), n = noise2(31), im = ctx.createImageData(S, S), p = im.data;
+  for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j += 4) {
+    const weave = ((x & 1) ? -3 : 0) + ((y & 1) ? -3 : 0), m = (n(x / 37, y / 37) - 0.5) * 14 + (n(x / 3, y / 90) - 0.5) * 9 + (n(x / 80, y / 2.5) - 0.5) * 7;
+    p[j] = 216 + weave + m; p[j + 1] = 204 + weave + m; p[j + 2] = 184 + weave + m * 0.9; p[j + 3] = 255;
   }
-  ctx.globalAlpha = 1;
-  return texOf(c, { repeat: [11, 11] });
+  ctx.putImageData(im, 0, 0);
+  const star = (x, y, r, rot) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5, q = i % 2 ? r * 0.42 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); };
+  for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) {       // a regular scatter, so the pattern repeats without a seam showing
+    const x = (i + 0.5 + (k % 2) * 0.5) * S / 5 % S, y = (k + 0.5) * S / 5;
+    ctx.fillStyle = (i + k) % 3 ? 'rgba(186,146,62,.62)' : 'rgba(168,40,36,.5)'; star(x, y, (i + k) % 3 ? 9 : 6, rnd() * 6);
+  }
+  return texOf(c, { repeat: [16, 16] });
+})();
+/* A Christmas tree standing in the room behind the table: painted once, shown as a picture that always faces the
+   player. It is far away and the player's head barely moves, so the flatness never shows. */
+const treeTex = (() => {
+  const W = 384, H = 512, c = canvasOf(W, H), ctx = c.getContext('2d'), rnd = K.mulberry(1224);
+  ctx.fillStyle = '#3a2413'; ctx.fillRect(W / 2 - 12, H - 60, 24, 60);
+  for (let t = 0; t < 7; t++) {                                  // tiers of branches, each a ragged fan, lighter towards the top
+    const y0 = 50 + t * 58, y1 = y0 + 108, half = 44 + t * 21, g = ctx.createLinearGradient(0, y0, 0, y1);
+    g.addColorStop(0, 'rgb(' + (38 - t * 2) + ',' + (104 - t * 5) + ',' + (58 - t * 3) + ')'); g.addColorStop(1, '#0d2a17');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W / 2, y0);
+    for (let k = 0; k <= 14; k++) { const u = k / 14, x = W / 2 + half - 2 * half * u; ctx.lineTo(x + (rnd() - 0.5) * 8, y1 + (k % 2 ? -16 : 0) + (rnd() - 0.5) * 6 - Math.sin(u * Math.PI) * -10); }
+    ctx.closePath(); ctx.fill();
+  }
+  const glow = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(0.35, 'rgba(' + col + ',' + a * 0.4 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
+  for (let i = 0; i < 46; i++) {                                 // baubles and candles of light, more of them where the tree is wide
+    const v = Math.pow(rnd(), 0.75), y = 78 + v * 380, half = 12 + v * 150, x = W / 2 + (rnd() * 2 - 1) * half;
+    if (i % 3 === 0) { ctx.fillStyle = i % 2 ? '#c8202a' : '#d9a63a'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x - 2, y - 2.2, 1.8, 0, 6.2832); ctx.fill(); }
+    else { glow(x, y, 15, '255,206,120', 0.9); ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.2832); ctx.fill(); }
+  }
+  glow(W / 2, 44, 46, '255,224,140', 0.95);
+  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 7 : 17; ctx.lineTo(W / 2 + Math.cos(a) * q, 44 + Math.sin(a) * q); } ctx.closePath(); ctx.fill();
+  return texOf(c);
 })();
 function spriteTex(draw) { const c = canvasOf(128, 128); draw(c.getContext('2d')); return texOf(c); }
 const glowTex = spriteTex((ctx) => {
@@ -263,7 +293,7 @@ const shadowTex = spriteTex((ctx) => {
      Across: 0.25 is straight ahead of the first seat, 0.75 behind it. Down: 0 is straight up, 0.5 the horizon. */
   const W = 1024, H = 512, c = canvasOf(W, H), ctx = c.getContext('2d');
   let g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#ffe7c0'); g.addColorStop(0.07, '#c98f55'); g.addColorStop(0.2, '#4a2e1b'); g.addColorStop(0.42, '#231409'); g.addColorStop(0.5, '#170c06'); g.addColorStop(1, '#070403');
+  g.addColorStop(0, '#fff0d2'); g.addColorStop(0.07, '#e0b078'); g.addColorStop(0.2, '#8a5d3c'); g.addColorStop(0.42, '#5a3a24'); g.addColorStop(0.5, '#4a2f1e'); g.addColorStop(1, '#1a0f08');
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const blob = (u, v, r, col, a) => {
     for (const du of [-1, 0, 1]) {                               // drawn three times so it wraps around the seam
@@ -319,7 +349,7 @@ const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { 
     .concat(arc(0, C.H_PEG - C.R_PEG, C.R_PEG, 0, Math.PI / 2, 6));
   const pegGeo = new THREE.LatheGeometry(pegProf, 20);
   for (const p of K.PEGS) { const a = add(pegGeo, brass, 0, true); a.position.x = p.x; a.position.z = p.z; }
-  add(flat(new THREE.CircleGeometry(900, 48)), std({ map: tableTex, roughness: 0.55 }), TABLE_Y);
+  add(flat(new THREE.CircleGeometry(900, 48)), std({ map: tableTex, roughness: 0.92 }), TABLE_Y);
   // candle
   const cx = -31, cz = -57;
   const dish = add(new THREE.LatheGeometry([[0, 0], [4.6, 0], [5.2, 0.5], [5.4, 1.1], [5.0, 1.1], [4.4, 0.5], [0, 0.45]].map((p) => new THREE.Vector2(p[0], p[1])), 32), brass, TABLE_Y, true); dish.position.x = cx; dish.position.z = cz;
@@ -416,10 +446,58 @@ const xmas = new THREE.Group(), twinkle = [], flames = [];
     const c = new THREE.Mesh(starGeo, starMats); c.position.set(side * x, Y + 0.14 + y, z); c.rotation.set(tilt, rot * side, 0); c.castShadow = true; c.receiveShadow = true; xmas.add(c);
     blob(side * x, z, 7, 7);
   }
+  /* What belongs on the table at Christmas, set out behind and beside the board: a plate of biscuits, clementines, nuts,
+     cinnamon, candy canes, pine cones, wrapped presents. All of it small and simple in shape; it is the colours and
+     the arrangement that make the table. */
+  const mat = (c, r = 0.7, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, extra));
+  const put = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0, sc) => { const o = new THREE.Mesh(geo, m); o.position.set(x, Y + y, z); o.rotation.set(rx, ry, rz); if (sc) o.scale.set(sc[0], sc[1], sc[2]); o.castShadow = o.receiveShadow = true; xmas.add(o); return o; };
+  // the plate of biscuits, straight behind the board
+  const china = new THREE.MeshPhysicalMaterial({ color: 0xf7f1e6, roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }), PX = 2, PZ = -76;
+  put(lathe([[0, 0], [6.5, 0], [7.2, 0.25], [11.4, 1.0], [12, 1.35], [11.3, 1.25], [7, 0.55], [0, 0.5]], 40), china, PX, 0, PZ); blob(PX, PZ, 27, 27);
+  put(new THREE.TorusGeometry(11.7, 0.16, 6, 48).rotateX(Math.PI / 2), capMat, PX, 1.32, PZ);
+  const dough = mat(0xd9a05c, 0.8), jam = mat(0xb01224, 0.25), sugar = mat(0xf4ead8, 0.9), cookie = new THREE.CylinderGeometry(2.3, 2.3, 0.55, 18), jamGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.12, 12), kipferl = new THREE.TorusGeometry(1.7, 0.6, 8, 14, Math.PI * 1.05).rotateX(Math.PI / 2);
+  for (const [x, z, y] of [[-4.2, 2.6, 0], [0.6, 4.6, 0], [4.6, 1.4, 0], [-1.2, 3.4, 0.56]]) { put(cookie, dough, PX + x, 0.85 + y, PZ + z, 0, rnd() * 6); put(jamGeo, jam, PX + x, 1.17 + y, PZ + z); }
+  for (const [x, z, r] of [[-5, -3, 0.4], [-1.6, -4.6, 2.2], [4.4, -3.6, 4]]) put(kipferl, sugar, PX + x, 1.15, PZ + z, 0, r, 0);
+  for (const [x, z, r, y] of [[1.6, -0.4, 0.5, 0.75], [6.4, -1.6, 1.7, 0.6]]) { const c = new THREE.Mesh(starGeo, starMats); c.position.set(PX + x, Y + y, PZ + z); c.rotation.y = r; c.scale.setScalar(0.85); c.castShadow = true; xmas.add(c); }
+  // clementines with a leaf, left of the plate
+  const peel = mat(0xe8650c, 0.62), leaf = mat(0x2f6b2c, 0.6), stalk = mat(0x4a3a1c, 0.8), fruit = new THREE.SphereGeometry(3.1, 22, 16), leafGeo = new THREE.SphereGeometry(1, 10, 6);
+  for (const [x, z, k] of [[-19, -72, 1], [-25.2, -75.5, 0], [-21.6, -78.4, 1]]) {
+    put(fruit, peel, x, 2.85, z, 0, rnd() * 6, 0, [1, 0.9, 1]); blob(x, z, 9, 9); put(new THREE.CylinderGeometry(0.22, 0.3, 0.6, 6), stalk, x, 5.75, z);
+    if (k) put(leafGeo, leaf, x + 1.4, 5.7, z + 0.4, 0.2, rnd() * 6, 0.25, [2.1, 0.16, 1]);
+  }
+  // nuts and a bundle of cinnamon, right of the plate
+  const shell = mat(0xb98a52, 0.75), hazel = mat(0x8a5426, 0.6), nut = new THREE.SphereGeometry(1.5, 12, 9);
+  for (const [x, z, h] of [[21, -72, 0], [24.6, -74.6, 0], [18.6, -76.8, 0], [26.6, -70.6, 1], [22.6, -78.6, 1], [16.4, -71.6, 1]]) put(nut, h ? hazel : shell, x, h ? 1.0 : 1.4, z, rnd() * 3, rnd() * 6, 0, h ? [0.7, 0.68, 0.7] : [1.12, 0.95, 0.98]);
+  blob(21.5, -74.5, 20, 16);
+  const bark = mat(0x8a4a22, 0.85), stick = new THREE.CylinderGeometry(0.55, 0.55, 10, 8).rotateZ(Math.PI / 2);
+  for (const [dx, dy, dz] of [[0, 0.55, 0], [0.2, 0.55, 1.1], [0.1, 1.5, 0.55]]) put(stick, bark, -38 + dx, dy, -79 + dz, 0, 0.5);
+  put(new THREE.TorusGeometry(1.25, 0.14, 6, 16).rotateY(Math.PI / 2), mat(0xb3121c, 0.5), -38, 0.95, -78.5, 0, 0.5); blob(-38, -78.5, 15, 8, -0.5);
+  // candy canes
+  const stripes = (() => { const cv = canvasOf(64, 64), cx = cv.getContext('2d'); cx.fillStyle = '#f8f4ee'; cx.fillRect(0, 0, 64, 64); cx.strokeStyle = '#c8141e'; cx.lineWidth = 12; for (let i = -64; i < 128; i += 32) { cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i + 64, 64); cx.stroke(); } return texOf(cv, { repeat: [9, 1] }); })();
+  const canePts = [new THREE.Vector3(-6.5, 0, 0), new THREE.Vector3(2.5, 0, 0)]; for (let i = 1; i <= 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 8 * 1.05; canePts.push(new THREE.Vector3(2.5 + Math.cos(a) * 2.2, 0, 2.2 + Math.sin(a) * 2.2)); }
+  const cane = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(canePts), 40, 0.6, 10), caneMat = new THREE.MeshPhysicalMaterial({ map: stripes, roughness: 0.25, clearcoat: 0.8 });
+  put(cane, caneMat, 40, 0.6, -70, 0, 0.5); put(cane, caneMat, 42, 1.2, -71.5, 0, -0.75, 0.12); blob(41, -70, 20, 12);
+  // pine cones
+  const coneMat = mat(0x6a4426, 0.85, { flatShading: true }), coneGeo = lathe([[0, 0], [1.6, 0.4], [2.3, 1.6], [2.1, 3.2], [1.3, 4.8], [0.4, 5.8], [0, 6]], 9);
+  for (const [x, z, r] of [[-47, -68, 1.3], [-50.5, -72, -0.4], [50, -62, 0.9]]) { put(coneGeo, coneMat, x, 2.1, z, Math.PI / 2, 0, r); blob(x, z, 10, 8, r); }
+  // presents, wrapped and tied, at the back corners
+  const paper = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.3 }), bowGeo = new THREE.TorusGeometry(1.7, 0.42, 8, 16);
+  const gift = (x, z, w, h, d, rot, col, band) => {
+    const g = new THREE.Group(), rib = paper(band), box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col));
+    const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, d * 0.16), rib), r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h + 0.12, d + 0.12), rib);
+    const b1 = new THREE.Mesh(bowGeo, rib), b2 = new THREE.Mesh(bowGeo, rib); b1.position.set(-1.5, h / 2 + 1.1, 0); b2.position.set(1.5, h / 2 + 1.1, 0); b1.rotation.set(0, 0.5, 0.5); b2.rotation.set(0, -0.5, -0.5);
+    for (const o of [box, r1, r2, b1, b2]) { o.castShadow = true; o.receiveShadow = true; g.add(o); }
+    g.position.set(x, Y + h / 2, z); g.rotation.y = rot; xmas.add(g); blob(x, z, w * 1.7, d * 1.7, -rot);
+  };
+  gift(-66, -74, 17, 11, 15, 0.35, 0xa3161c, 0xe2bd62); gift(-52, -88, 13, 9, 13, -0.3, 0x1f5a3a, 0xf3ead8); gift(-63, -76, 9, 6, 9, 0.9, 0xe2bd62, 0xa3161c);
+  xmas.children[xmas.children.length - 2].position.y = Y + 11 + 3;        // the small golden one sits on top of the red one
+  gift(70, -70, 15, 10, 14, -0.4, 0xf3ead8, 0xa3161c); gift(84, -58, 11, 8, 11, 0.5, 0x1f5a3a, 0xe2bd62);
+  // the tree in the room behind
+  const tree = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeTex, fog: false, depthWrite: false })); tree.position.set(150, Y + 86, -520); tree.scale.set(210, 280, 1); xmas.add(tree);
   scene.add(xmas);
 })();
 function applyXmas() {
-  xmas.visible = !!settings.xmas;
+  xmas.visible = !!settings.xmas; shadowFrames = 20;
   if (waxMat) { waxMat.color.set(settings.xmas ? 0xa3161c : 0xf7e8c6); waxMat.emissive.set(settings.xmas ? 0x5a0a08 : 0x8a4a14); }
   const b = $('xmasBtn'); if (b) b.setAttribute('aria-pressed', String(!!settings.xmas));
 }
@@ -434,19 +512,32 @@ const discGeo = (() => {
   g.computeVertexNormals();
   return g;
 })();
-const discMats = [0, 1].map((o) => new THREE.MeshPhysicalMaterial({ map: discTex[o], roughness: 0.4, clearcoat: 0.85, clearcoatRoughness: 0.18, side: THREE.DoubleSide }));
+/* Five sets of discs to choose from before a match. They differ in looks only: every disc weighs and slides the same.
+   Each set brings its two colours for everything on screen that says whose disc or whose turn it is, and their names. */
+const lacq = (dark, light, seed) => new THREE.MeshPhysicalMaterial({ map: discFace(dark, light, seed), roughness: 0.4, clearcoat: 0.85, clearcoatRoughness: 0.18, side: THREE.DoubleSide });
+const metal = (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 1, roughness: 0.27, envMapIntensity: 2.2, side: THREE.DoubleSide });
+const stone = (dark, light, seed, g) => new THREE.MeshPhysicalMaterial({ map: discFace(dark, light, seed, g), roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 1.3, side: THREE.DoubleSide });
+const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.84, envMapIntensity: 2.4, side: THREE.DoubleSide });
+const SETS = [
+  { name: 'Farbe', who: ['Blau', 'Rot'], hud: ['#4c9bff', '#ff6455'], make: () => [lacq('#1c50b4', '#3277e0', 40), lacq('#b02a20', '#de4a3a', 41)] },
+  { name: 'Holz', who: ['Ahorn', 'Nuss'], hud: ['#f3d9a4', '#b98152'], make: () => [lacq('#c79f62', '#f3dcae', 42), lacq('#2c170b', '#6b4125', 43)] },
+  { name: 'Metall', who: ['Silber', 'Gold'], hud: ['#d7dee6', '#ecbb4c'], make: () => [metal(0xe2e7ec), metal(0xe2aa3a)] },
+  { name: 'Stein', who: ['Weiß', 'Schwarz'], hud: ['#f6f2ea', '#8f979f'], make: () => [stone('#a9a299', '#faf7f1', 44, 0.35), stone('#0c0e11', '#565c64', 45, 3)] },
+  { name: 'Glas', who: ['Grün', 'Rot'], hud: ['#45d898', '#ff5c74'], make: () => [glass(0x12a568), glass(0xd41f3e)] }];
+let curSet = -1;
+const discMat = (o) => { const S = SETS[curSet < 0 ? 0 : curSet]; return (S.mats || (S.mats = S.make()))[o]; };
 const meshes = new Map();
 function addMesh(d, lift = 0) {
-  const m = new THREE.Mesh(discGeo, discMats[d.owner]);
+  const m = new THREE.Mesh(discGeo, discMat(d.owner));
   m.castShadow = m.receiveShadow = true;
   m.position.set(d.x * sg(), restY(d) + lift, d.z * sg());
   const sh = new THREE.Mesh(shadowGeo, shadowMat);               // the dark seam where a disc sits on the wood
   sh.scale.set(C.R_DISC * 2.9, 1, C.R_DISC * 2.9); sh.renderOrder = 1; sh.visible = false;
   m.userData.sh = sh;
-  scene.add(m, sh); meshes.set(d.id, m);
+  scene.add(m, sh); meshes.set(d.id, m); shadowFrames = 20;
   return m;
 }
-function removeMesh(d) { const m = meshes.get(d.id); if (m) { scene.remove(m, m.userData.sh); meshes.delete(d.id); } }
+function removeMesh(d) { shadowFrames = 20; const m = meshes.get(d.id); if (m) { scene.remove(m, m.userData.sh); meshes.delete(d.id); } }
 function restY(d) {
   if (d.st === HOLE) return -C.HOLE_DEPTH + C.H_DISC / 2;
   if (d.st === DITCH) return -C.DITCH_DROP + C.H_DISC / 2;
@@ -732,7 +823,7 @@ function drawFx(dt) {
   fxc.setTransform(DPR, 0, 0, DPR, 0, 0);
   fxc.clearRect(0, 0, view.W, view.H);
   const now = performance.now();
-  if (mineDisc() && G.mode === 'aim') {      // while aligning: the stretch of line the disc can slide along
+  if (mineDisc() && ptr.mode === 'grab') {      // while the disc is held: the stretch of line the disc can slide along
     fxc.beginPath();
     for (let a = -45; a <= 45; a += 5) { const b = K.shotPos(G.aimDisc.owner, a * Math.PI / 180), q = toScreen(b.x, 0.05, b.z); if (a === -45) fxc.moveTo(q.x, q.y); else fxc.lineTo(q.x, q.y); }
     fxc.strokeStyle = 'rgba(255,243,220,.3)'; fxc.lineWidth = 6; fxc.lineCap = 'round'; fxc.stroke();
@@ -862,7 +953,7 @@ function startReplay() {
   for (const q of lastShot.discs) {
     const d = K.addDisc(w, q.o, q.x, q.z); d.a = q.a; d.st = q.st;
     if (q.me) { d.vx = q.vx; d.vz = q.vz; d.w = q.w; K.beginShot(w, d); }
-    const m = new THREE.Mesh(discGeo, discMats[q.o]); m.castShadow = m.receiveShadow = true; m.position.y = restY(d); scene.add(m); ms.push([d, m]);
+    const m = new THREE.Mesh(discGeo, discMat(q.o)); m.castShadow = m.receiveShadow = true; m.position.y = restY(d); scene.add(m); ms.push([d, m]);
   }
   for (const m of meshes.values()) { m.visible = false; m.userData.sh.visible = false; }
   replay = { w, ms, t: 0, rest: 0 };
@@ -886,7 +977,8 @@ function endReplay() {
   replay = null; $('rpTag').hidden = true;
 }
 function replayUi(now) {                       // once a frame: what of all this is on screen
-  const btn = $('btnReplay'), chip = $('rpChip'), can = canReplay();
+  const btn = $('btnReplay'), chip = $('rpChip'), can = canReplay(), emo = !!M && M.mode === 'online' && M.phase === 'play';
+  if ($('btnEmo').hidden === emo) { $('btnEmo').hidden = !emo; if (!emo) $('emoBar').hidden = true; }
   if (btn.hidden === can) btn.hidden = !can;
   if (rpOut && now - rpOut.at > RP_WINDOW) { rpOut = null; toast('Keine Zustimmung zur Wiederholung.', 2.2); }
   if (rpIn && (now - rpIn.at > RP_WINDOW || !can)) rpIn = null;
@@ -963,7 +1055,15 @@ const ROUNDS = 4, DISCS = 8;
 let M = null;
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 const byUid = (u) => world.discs.find((d) => d.uid === u && d.st !== GONE);
-const nameOf = (s) => (M.mode === 'online' ? (s === seat ? 'Du' : 'Gegner') : s === 0 ? 'Blau' : 'Rot');
+const nameOf = (s) => (M.mode === 'online' ? (s === seat ? 'Du' : 'Gegner') : SETS[curSet < 0 ? 0 : curSet].who[s]);
+function applySet(i) {                         // the discs on the table change their dress, and the colours on screen follow
+  curSet = i;
+  const S = SETS[i], root = document.documentElement.style;
+  for (const d of world.discs) { const m = meshes.get(d.id); if (m) m.material = discMat(d.owner); }
+  S.hud.forEach((h, k) => { root.setProperty('--p' + k, h); COL[k] = [1, 3, 5].map((q) => parseInt(h.slice(q, q + 2), 16)).join(','); });
+  for (const b of $('mSets').children) b.setAttribute('aria-pressed', String(+b.dataset.set === settings.set));
+  if (M) scoreHud();
+}
 const mineDisc = () => G.phase === 'aim' && !!G.aimDisc && (!M || (M.phase === 'play' && G.aimDisc.owner === seat));
 const OVS = ['menu', 'lobby', 'pass', 'round', 'help', 'hist'];
 function openOv(id) { for (const o of OVS) $(o).classList.toggle('open', o === id); }
@@ -980,7 +1080,7 @@ function wipeBoard() {
 }
 function newMatch(mode, extra) {
   M = Object.assign({ mode, id: Math.random().toString(36).slice(2, 10), v: 0, round: 1, first: 0, starter: 0, turn: 0, left: [DISCS, DISCS], tw: [0, 0], pts: [0, 0],
-    phase: 'play', sum: null, res: null, seats: null, phys: [settings.mu, settings.e], waitT: 0, won: [] }, extra);
+    phase: 'play', sum: null, res: null, seats: null, phys: [settings.mu, settings.e], waitT: 0, won: [], set: settings.set }, extra);
   return M;
 }
 function enterMatch() {
@@ -1040,7 +1140,7 @@ function beginTurn() {
   const d = spawnAim(M.turn, own ? G.phis[M.turn] : net.oppAim);
   d.uid = (M.round - 1) * 2 * DISCS + (2 * DISCS - M.left[0] - M.left[1]) + 1;
   scoreHud();
-  if (own) { if (G.mode !== 'flick') setMode('flick'); cue(M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : 'Du bist dran', M.turn); }
+  if (own) { cue(M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : 'Du bist dran', M.turn); }
   if (M.mode === 'online') { if (own) net.set({ aim: d.phi }); else net.checkShot(); }
 }
 function matchSettle() {
@@ -1111,6 +1211,17 @@ function showRound() {
     row.querySelector('span').textContent = nameOf(s);
     td[0].textContent = r.tw[s] + ' × 20'; td[1].textContent = r.board[s]; td[2].textContent = r.tot[s]; td[3].textContent = r.add[s] ? '+' + inRounds(r.add[s]) : '–';
   }
+  { const calc = $('roundCalc'); calc.textContent = '';
+    for (const s of [0, 1]) {
+      const n = { 5: 0, 10: 0, 15: 0 }; let sum = 0;
+      for (const d of world.discs) if (d.st === BOARD && d.owner === s && d !== G.aimDisc) { const v = K.zoneValue(d); if (n[v] !== undefined) { n[v]++; sum += v; } }
+      if (sum !== r.board[s]) continue;                      // this phone does not hold the board the round ended on: no sum it could vouch for
+      const parts = [5, 10, 15].filter((v) => n[v]).map((v) => n[v] + ' × ' + v); if (r.tw[s]) parts.push(r.tw[s] + ' × 20');
+      const row = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
+      b.textContent = nameOf(s) + ': ' + (parts.length ? parts.join(' + ') + ' = ' + r.tot[s] : '0');
+      sm.textContent = (n[5] + n[10] + n[15] ? 'Auf dem Brett: ' + [5, 10, 15].filter((v) => n[v]).map((v) => n[v] + ' im ' + v + 'er-Feld').join(', ') + '. ' : 'Kein Stein auf dem Brett. ') + (r.tw[s] ? 'Im Loch: ' + r.tw[s] + '.' : '');
+      row.append(b, sm); calc.append(row);
+    } }
   $('roundNote').textContent = 'Runden: ' + nameOf(0) + ' ' + inRounds(M.pts[0]) + ' · ' + nameOf(1) + ' ' + inRounds(M.pts[1]);
   $('roundGo').querySelector('b').textContent = end ? 'Revanche' : 'Nächste Runde';
   $('roundMenu').hidden = !end;
@@ -1190,8 +1301,8 @@ let T = null;
 const TUT = [
   { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
   { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
-  { title: 'Ausrichten', text: 'Tippe unten auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, zwei Finger lehnen dich vor oder verschieben den Blick.', poll: () => T.sawAim && T.moved && G.mode === 'flick', hint: () => (T.sawAim && T.moved ? 'Gut. Jetzt unten auf „Schnipsen“ tippen, dann kannst du wieder schnipsen.' : null) },
-  { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Richte den Stein aus oder ziele etwas anders, und nochmal.',
+  { title: 'Stein verschieben', text: 'Leg den Finger auf den Stein und schieb ihn auf der Linie zur Seite. Mit zwei Fingern bewegst du den Blick: verschieben, auseinanderziehen, drehen. Doppeltipp setzt den Blick zurück.', poll: () => T.moved },
+  { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Schieb den Stein zurecht oder ziele etwas anders, und nochmal.',
     setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
 ];
 function tutClear() { for (const d of world.discs) if (d.st === BOARD && d !== G.aimDisc) { d.st = GONE; removeMesh(d); } }      // earlier tries out of the way
@@ -1230,7 +1341,6 @@ function tutShot(r) {                          // a practice shot has come to re
 function tutPoll() {                           // tasks that are not a shot
   const st = TUT[T.step];
   if (!st.poll) return;
-  if (G.mode === 'aim') T.sawAim = true;
   if (G.aimDisc && Math.abs(G.aimDisc.phi - T.phi0) > 0.03) T.moved = true;
   if (st.poll()) return tutNext();
   const h = st.hint && st.hint();
@@ -1253,7 +1363,7 @@ function startLocal() {
 const SAVE = 'crokinole.match.v1';
 function packState() {
   return { id: M.id, v: M.v, t: Date.now(), seats: M.seats, round: M.round, first: M.first, starter: M.starter, turn: M.turn, left: M.left, tw: M.tw, pts: M.pts, phase: M.phase,
-    phys: M.phys, sum: M.sum, res: M.res, won: M.won, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
+    phys: M.phys, sum: M.sum, res: M.res, won: M.won, set: M.set, discs: world.discs.filter((d) => d.st === BOARD && d !== G.aimDisc && d.uid).map((d) => [d.uid, d.owner, d.x, d.z]) };
 }
 const uids = (a) => Array.isArray(a) && a.length <= 2 * DISCS && a.every((u) => int(u, 1, 999));
 function validState(s) {                      // what another phone sends is checked before it is believed
@@ -1266,13 +1376,14 @@ function validState(s) {                      // what another phone sends is che
   if (s.sum !== null && !(typeof s.sum === 'object' && int(s.sum.v, 0, 1e6) && int(s.sum.s, 0, 1) && typeof s.sum.valid === 'boolean' && uids(s.sum.scored) && uids(s.sum.foul) && uids(s.sum.line))) return false;
   if (s.res !== null && !(typeof s.res === 'object' && pair(s.res.board, 0, 400) && pair(s.res.tw, 0, 2 * DISCS) && pair(s.res.tot, 0, 800) && pair(s.res.add, 0, 2))) return false;
   if (s.phase !== 'play' && s.res === null) return false;
+  if (s.set !== undefined && !int(s.set, 0, SETS.length - 1)) return false;
   if (s.won !== undefined && !(Array.isArray(s.won) && s.won.length <= ROUNDS && s.won.every((v) => int(v, 0, 2)))) return false;
   return true;
 }
 function loadState(st) {
   wipeBoard();
   M = { mode: 'online', id: st.id, v: st.v, round: st.round, first: st.first, starter: st.starter, turn: st.turn, left: st.left.slice(), tw: st.tw.slice(), pts: st.pts.slice(),
-    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0, won: Array.isArray(st.won) ? st.won.slice() : [] };
+    phase: st.phase, sum: st.sum, res: st.res, seats: st.seats.slice(), phys: st.phys.slice(), waitT: 0, won: Array.isArray(st.won) ? st.won.slice() : [], set: st.set || 0 };
   seat = Math.max(0, M.seats.indexOf(net.cid));
   for (const [u, o, x, z] of st.discs) { const d = K.addDisc(world, o, x, z); d.uid = u; addMesh(d); }
   net.pending = null;
@@ -1384,7 +1495,7 @@ const net = {
       this.oppAim = clamp(pr.aim, -C.PHI_MAX, C.PHI_MAX);
       if (G.phase === 'aim' && G.aimDisc && G.aimDisc.owner !== seat && Math.abs(G.aimDisc.phi - this.oppAim) > 1e-4) setPhi(G.aimDisc, this.oppAim);
     }
-    heardReplay(pr.rp);
+    heardReplay(pr.rp); heardExtras(pr);
     this.checkShot();
     const st = stOf(o);
     if (!st || st.id !== M.id || st.v <= M.v) return;
@@ -1580,7 +1691,7 @@ function strike() {
   ptr.mode = 'done';
   launch(d, f.vx, f.vz, f.w + (rand() - 0.5) * 1.5);
 }
-function twoFingers() { const a = [...touches.values()]; return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; }
+function twoFingers() { const a = [...touches.values()]; return { d: Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y), a: Math.atan2(a[1].y - a[0].y, a[1].x - a[0].x), x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }; }
 /* Shift the view so that the board follows the fingers by (dx, dy) pixels. Measured at the spot being looked at:
    how far that spot moves on the screen per centimetre along either axis of the board, then solved for the centimetres. */
 const PV = new THREE.Vector3();
@@ -1606,34 +1717,44 @@ function focusAt(x, y) {
   const b = toBoard(x, y, 0);
   if (b) { const r = Math.hypot(b.x, b.z), k = (r > 26 ? 26 / r : 1) * sg(); cs.fx = b.x * k; cs.fz = b.z * k; }
 }
+/* What a finger means is read from the fingers themselves, there is no mode to switch:
+   - one finger beside the disc: a flick;
+   - one finger that lands on the disc: slides it along the line (a finger on the disc can never flick it);
+   - two fingers: the view. Moved together they shift it, apart or together they lean in or sit back and, further
+     out, stand up to look down on the whole board; turned against each other they lean to the side;
+   - one finger while it is the other player's turn: a tap the other one sees. */
+const zoomOf = () => (cs.elT > EL_MIN + 1e-3 ? -(cs.elT - EL_MIN) / (EL_MAX - EL_MIN) : cs.fwT);          // -1 standing over the board ... 0 sitting back ... 1 leaning right in
+function setZoom(q) { q = clamp(q, -1, 1); if (q >= 0) { cs.fwT = q; cs.elT = EL_MIN; } else { cs.fwT = 0; cs.elT = EL_MIN + -q * (EL_MAX - EL_MIN); } }
+const myTurn = () => !M || (M.phase === 'play' && (M.mode === 'local' || M.turn === seat));
 gl.addEventListener('pointerdown', (e) => {
   snd.resume();
   if (!$('sensPanel').hidden) { $('sensPanel').hidden = true; return; }       // a tap on the board closes the settings and does nothing else
+  if (!$('emoBar').hidden) { $('emoBar').hidden = true; return; }
   if (replay) return;                                                       // watching: no flick, no look-around
   if (e.isPrimary) { touches.clear(); pinch = null; }        // a first finger means no other is down, whatever was left over
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { gl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-  if (G.mode === 'aim' && touches.size === 2) {       // second finger: lean forward or back
+  if (touches.size === 2) {                           // a second finger: this is about the view; whatever the first one began is dropped
     ptr.id = null; ptr.mode = null;
     const t = twoFingers();
-    pinch = { d0: Math.max(20, t.d), f0: cs.fwT, x: t.x, y: t.y };
+    pinch = { d0: Math.max(20, t.d), q0: zoomOf(), a0: t.a, sx0: cs.sxT, x: t.x, y: t.y };
     focusAt(t.x, t.y);
     return;
   }
   if (touches.size > 1) return;
   Object.assign(ptr, { id: e.pointerId, mode: 'dead', lx: e.clientX, ly: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, moved: 0,
     s: [{ t: e.timeStamp, x: e.clientX, y: e.clientY, v: 0 }], sx: e.clientX, sy: e.clientY, pass: null });
-  const onDisc = mineDisc() ? Math.hypot(e.clientX - discPx().x, e.clientY - discPx().y) : 1e9;
-  if (G.mode === 'aim') {
-    ptr.mode = 'look';
-    if (onDisc < discPx0().grab) {                    // finger on the disc: slide it along the line
+  if (mineDisc()) {
+    const p = discPx();
+    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.core) {       // on the disc itself, where a flick could never start: slide it along the line
       ptr.mode = 'grab';
       const b = toBoard(e.clientX, e.clientY, 0);
       ptr.off = b ? phiAt(b, G.aimDisc.owner) - G.aimDisc.phi : 0;
+      return;
     }
-  } else if (!M || (M.phase === 'play' && (M.mode === 'local' || M.turn === seat))) ptr.mode = 'stroke';      // also before the disc is there
+  }
+  ptr.mode = myTurn() ? 'stroke' : 'tap';             // 'stroke' also before the disc is there
 });
-function discPx0() { return mineDisc() ? discPx() : { grab: 0, contact: 0 }; }
 gl.addEventListener('pointermove', (e) => {
   const tp = touches.get(e.pointerId);
   if (!tp) return;
@@ -1641,7 +1762,9 @@ gl.addEventListener('pointermove', (e) => {
   if (pinch) {
     if (touches.size >= 2) {
       const t = twoFingers(), r = Math.log2(t.d / pinch.d0), slack = 0.14;      // two fingers held together never keep their distance exactly: small changes are not a lean
-      cs.fwT = clamp(pinch.f0 + Math.sign(r) * Math.max(0, Math.abs(r) - slack) * 0.85, 0, 1);       // fingers apart or together: lean in or sit back
+      setZoom(pinch.q0 + Math.sign(r) * Math.max(0, Math.abs(r) - slack) * 0.85);
+      let da = t.a - pinch.a0; da -= Math.round(da / Math.PI) * Math.PI;        // the two fingers have no order: half a turn is no turn
+      cs.sxT = clamp(pinch.sx0 + Math.sign(da) * Math.max(0, Math.abs(da) - 0.1) * 1.1, -1, 1);
       panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;       // both fingers moved together: shift the view
     }
     return;
@@ -1654,11 +1777,6 @@ gl.addEventListener('pointermove', (e) => {
   } else if (ptr.mode === 'grab') {
     const b = toBoard(e.clientX, e.clientY, 0);
     if (b && mineDisc()) { setPhi(G.aimDisc, phiAt(b, G.aimDisc.owner) - ptr.off); if (M && M.mode === 'online') net.set({ aim: G.aimDisc.phi }); }
-  } else if (ptr.mode === 'look') {                   // the world follows the finger, so the head goes the other way
-    const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly;
-    ptr.lx = e.clientX; ptr.ly = e.clientY;
-    cs.sxT = clamp(cs.sxT - dx * 0.0058, -1, 1);
-    cs.elT = clamp(cs.elT + dy * 0.0055, EL_MIN, EL_MAX);
   }
 });
 function endPointer(e) {
@@ -1666,8 +1784,9 @@ function endPointer(e) {
   if (pinch) { if (touches.size < 2) pinch = null; return; }
   if (e.pointerId !== ptr.id) return;
   if (ptr.mode === 'stroke' && ptr.pass) strike();                        // lifted right after the disc: that was the flick
-  if (ptr.mode === 'look' && ptr.moved < 10 && e.timeStamp - ptr.t0 < 260) {      // double tap while aligning: sit up straight again
-    if (e.timeStamp - lastTap < 380) { resetView(); lastTap = 0; } else lastTap = e.timeStamp;
+  else if (ptr.mode !== 'grab' && ptr.moved < 12 && e.timeStamp - ptr.t0 < 320) {      // a plain tap
+    if (e.timeStamp - lastTap < 380) { resetView(); lastTap = 0; }          // twice: sit up straight again
+    else { lastTap = e.timeStamp; if (ptr.mode === 'tap') sendTap(ptr.x0, ptr.y0); }
   }
   ptr.id = null; ptr.mode = null;
 }
@@ -1678,16 +1797,40 @@ gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => {                 // mouse wheel stands in for the pinch
   e.preventDefault();
   focusAt(e.clientX, e.clientY);
-  cs.fwT = clamp(cs.fwT - e.deltaY * 0.0012, 0, 1);
+  setZoom(zoomOf() - e.deltaY * 0.0012);
 }, { passive: false });
-const HINTS = { flick: '<b>Schnipsen:</b> Finger neben den Stein setzen und schnell durch ihn hindurchwischen', aim: 'Stein anfassen = verschieben · ziehen = umsehen · zwei Finger = vorlehnen, Blick verschieben' };
-function setMode(m) {
-  G.mode = m;
-  $('modeFlick').setAttribute('aria-pressed', String(m === 'aim'));
-  $('modeFlick').textContent = m === 'aim' ? 'Schnipsen' : 'Ausrichten';        // the button names where it leads
-  $('hint').innerHTML = m === 'aim' ? HINTS.aim : '';
-  $('btnView').hidden = m !== 'aim';
-  ptr.id = null; ptr.mode = null; pinch = null;
+function setMode() { G.mode = 'flick'; ptr.id = null; ptr.mode = null; pinch = null; }      // (kept for callers: there is only one way of touching now)
+
+/* ---------- a little company while waiting: a tap the other one sees, and six faces ----------
+   Both travel in what each phone tells the other anyway, as a small tag with a running number. A tap is shown where it
+   was made on the board; a face appears small at the top, away from the board, so that it never covers a shot. */
+const EMO = ['👋', '👏', '😮', '😅', '😭', '🔥'];
+let tapN = 0, emoN = 0, tapAt = 0, emoAt = 0, tapSeen = null, emoSeen = null;
+function fingerTap(x, z, owner, own) {
+  const p = toScreen(x, 0, z), el = document.createElement('i');
+  el.className = 'ping c' + owner + (own ? ' own' : ''); el.style.left = p.x + 'px'; el.style.top = p.y + 'px';
+  $('app').appendChild(el); setTimeout(() => el.remove(), 900);
+}
+function sendTap(sx, sy) {
+  const now = performance.now(), b = toBoard(sx, sy, 0);
+  if (!M || M.mode !== 'online' || !b || now - tapAt < 250 || Math.hypot(b.x, b.z) > 70) return;
+  tapAt = now; net.set({ tap: [Math.round(b.x * 10) / 10, Math.round(b.z * 10) / 10, ++tapN] });
+  fingerTap(b.x, b.z, seat, true);
+}
+function showEmo(i, own) {
+  const el = $(own ? 'emoOut' : 'emoIn');
+  el.textContent = EMO[i]; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
+}
+function sendEmo(i) {
+  const now = performance.now();
+  $('emoBar').hidden = true;
+  if (!M || M.mode !== 'online' || now - emoAt < 2500) return;
+  emoAt = now; net.set({ emo: [i, ++emoN] }); showEmo(i, true);
+}
+function heardExtras(pr) {                     // each new tap and each new face of the other phone, once
+  const t = pr.tap, m = pr.emo, num = (v) => typeof v === 'number' && Number.isFinite(v);
+  if (Array.isArray(t) && t.length === 3 && t.every(num)) { const k = String(t[2]); if (tapSeen !== null && k !== tapSeen && Math.hypot(t[0], t[1]) <= 70) fingerTap(t[0], t[1], 1 - seat, false); tapSeen = k; } else if (tapSeen === null) tapSeen = '';
+  if (Array.isArray(m) && m.length === 2 && m.every(num)) { const k = String(m[1]); if (emoSeen !== null && k !== emoSeen && EMO[m[0]]) showEmo(m[0], false); emoSeen = k; } else if (emoSeen === null) emoSeen = '';
 }
 
 /* ---------- buttons ---------- */
@@ -1752,13 +1895,20 @@ click('passGo', () => { if (!M) return; seat = M.turn; resetView(); cs.sx = cs.s
 click('roundGo', nextRound);
 click('roundMenu', () => { leaveMatch(); wipeBoard(); $('mResume').hidden = true; openOv('menu'); lobbyUi(); });
 click('btnView', resetView);
-click('modeFlick', () => setMode(G.mode === 'flick' ? 'aim' : 'flick'));      // flicking is the normal state; looking around and sliding the disc is switched on here
+for (let i = 0; i < EMO.length; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = EMO[i]; b.addEventListener('click', () => { snd.resume(); sendEmo(i); }); $('emoBar').appendChild(b); }
+click('btnEmo', () => { $('emoBar').hidden = !$('emoBar').hidden; $('sensPanel').hidden = true; });      // flicking is the normal state; looking around and sliding the disc is switched on here
 const SLIDERS = [['sens', 'sens', (v) => v + ' %'], ['mu', 'mu', (v) => (v / 100).toFixed(2).replace('.', ',')], ['rest', 'e', (v) => v + ' %'], ['off', 'off', (v) => v + ' %']];
 function showSliders() { for (const [id, key, fmt] of SLIDERS) { $(id).value = settings[key]; $(id + 'Out').textContent = fmt(settings[key]); } }
 for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { settings[key] = +$(id).value; showSliders(); applyPhysics(); saveSettings(); });
 click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 0, run: false }); applyRun(); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
-function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
+function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; $('emoBar').hidden = true; } }      // with the mode button gone, flicking is what a finger does
+SETS.forEach((S, i) => {
+  const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.dataset.set = i;
+  for (const h of S.hud) { const dot = document.createElement('b'); dot.style.background = h; sw.appendChild(dot); }
+  b.append(sw, S.name); b.addEventListener('click', () => { snd.resume(); settings.set = i; saveSettings(); if (!M) applySet(i); else for (const x of $('mSets').children) x.setAttribute('aria-pressed', String(+x.dataset.set === i)); });
+  $('mSets').appendChild(b);
+});
 click('btnReplay', askReplay);
 click('rpChip', agreeReplay);
 click('btnBare', () => setBare(true));
@@ -1801,6 +1951,7 @@ function tick(dt) {
     t.t -= dt;
     if (t.t <= 0) { timers.splice(timers.indexOf(t), 1); t.fn(); }
   }
+  { const want = M ? M.set || 0 : settings.set; if (want !== curSet) applySet(want); }
   if (replay) stepReplay(dt);
   replayUi(now);
   if (G.phase === 'moving') {                 // the physics runs in real time: no slow motion, no freeze, no camera effects
@@ -1832,10 +1983,24 @@ function tick(dt) {
   for (const l of labels) placeLabel(l);
 }
 let frameDt = 0.016, lastT = 0;
-function render() { renderer.render(scene, cam); drawFx(frameDt); }
+function render() {
+  if (G.phase !== 'aim' || replay || ptr.mode === 'grab') shadowFrames = 20;
+  if (shadowFrames > 0) { shadowFrames--; renderer.shadowMap.needsUpdate = true; }
+  renderer.render(scene, cam); drawFx(frameDt);
+}
+/* A phone that cannot draw sixty pictures a second gets a slightly coarser picture instead of a stuttering one. Judged
+   on two seconds of frames at a time; never raised again, so it does not waver. */
+const pace = { n: 0, sum: 0 };
+function watchPace(raw) {
+  if (raw > 0.25) return;                              // the page was in the background
+  pace.n++; pace.sum += raw;
+  if (pace.n < 120) return;
+  const avg = pace.sum / pace.n; pace.n = 0; pace.sum = 0;
+  if (avg > 0.0235 && DPR > 1.3) { DPR = Math.max(1.25, DPR - 0.375); renderer.setPixelRatio(DPR); layout(); }
+}
 function frame(now) {
-  const dt = Math.min(0.05, (now - lastT) / 1000 || 0.016);
-  lastT = now; frameDt = dt;
+  const raw = (now - lastT) / 1000 || 0.016, dt = Math.min(0.05, raw);
+  lastT = now; frameDt = dt; watchPace(raw);
   tick(dt); render();
   requestAnimationFrame(frame);
 }

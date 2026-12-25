@@ -14,7 +14,7 @@
 <style>
 :root{
   /* Nur das Brett: dunkles Holz, Kerzenlicht, Gold für Treffer, Blau für den eigenen Stein. Oben eine schmale Zählleiste, sonst gehört der ganze Bildschirm den Fingern. */
-  --night:#150c07; --panel:rgba(30,17,10,.82); --cream:#fff3dc; --gold:#ffc94a; --blue:#4c9bff; --mute:#d2bda2; --line:rgba(255,243,220,.16);
+  --night:#150c07; --panel:rgba(30,17,10,.82); --cream:#fff3dc; --gold:#ffc94a; --blue:#4c9bff; --p0:#4c9bff; --p1:#ff6455; --mute:#d2bda2; --line:rgba(255,243,220,.16);
   --display:"Fredoka","Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif; color-scheme:dark;
 }
 *{box-sizing:border-box}
@@ -54,13 +54,26 @@ button,input{font:inherit;color:inherit}
 #count{display:flex;align-items:center;gap:12px;height:40px;padding:0 14px;border-radius:999px;background:var(--panel);border:2px solid var(--line);font-size:12.5px;color:var(--mute);white-space:nowrap}
 #count b{margin-left:5px;font:700 18px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums}
 #count span:first-child b{color:#a9dc8f}
-#tools{display:flex;gap:6px;pointer-events:auto}
+#tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;width:132px;pointer-events:auto}
+#emoBar{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 104px);display:flex;gap:2px;padding:5px 6px;border-radius:999px;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#emoBar button{width:42px;height:42px;border:0;border-radius:50%;background:none;font-size:25px;line-height:1;cursor:pointer}
+#emoBar button:active{background:rgba(255,243,220,.14)}
+#emoIn,#emoOut{position:absolute;top:calc(env(safe-area-inset-top) + 118px);font-style:normal;font-size:42px;line-height:1;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
+#emoIn{left:calc(env(safe-area-inset-left) + 16px)}
+#emoOut{right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 104px);font-size:30px}
+#emoIn.go,#emoOut.go{animation:emoGo 2.6s ease-out}
+@keyframes emoGo{0%{opacity:0;transform:scale(.4) translateY(8px)}10%{opacity:1;transform:scale(1.2)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
+/* a tap of the other player: a fingertip touching the board, and the ring it leaves */
+.ping{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;opacity:0;border:2px solid rgba(255,255,255,.7);box-shadow:0 0 0 0 currentColor;animation:pingGo .85s ease-out}
+.ping.c0{color:var(--p0)}.ping.c1{color:var(--p1)}
+.ping.own{width:22px;height:22px;margin:-11px 0 0 -11px;animation-duration:.5s}
+@keyframes pingGo{0%{opacity:.85;transform:scale(.5);box-shadow:0 0 0 0 currentColor}25%{transform:scale(1)}100%{opacity:0;transform:scale(1);box-shadow:0 0 0 26px transparent}}
 #score{flex:1;min-width:0;max-width:214px;padding:6px 10px 6px;border-radius:16px;background:var(--panel);border:2px solid var(--line);font-size:12px;color:var(--mute)}
 #scHead{display:flex;justify-content:space-between;align-items:center;font-size:11px;white-space:nowrap;margin-bottom:1px}
 #scPips{display:flex;align-items:center;gap:4px;color:var(--cream);font-weight:700}
 .pip{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,243,220,.3);box-sizing:border-box}
-.pip.w0{background:#4c9bff;border-color:#4c9bff}.pip.w1{background:#ff6455;border-color:#ff6455}
-.pip.w2{background:linear-gradient(90deg,#4c9bff 50%,#ff6455 50%);border:0}
+.pip.w0{background:var(--p0);border-color:var(--p0)}.pip.w1{background:var(--p1);border-color:var(--p1)}
+.pip.w2{background:linear-gradient(90deg,var(--p0) 50%,var(--p1) 50%);border:0}
 .pip.now{border-color:var(--gold);box-shadow:0 0 0 1.5px rgba(255,201,74,.35)}
 .scRow{display:flex;align-items:center;gap:6px;height:27px;padding-left:6px;margin-left:-8px;border-left:3px solid transparent;border-radius:3px;white-space:nowrap}
 .scRow.on{border-left-color:var(--gold)}
@@ -78,7 +91,7 @@ button,input{font:inherit;color:inherit}
 #scLead{margin-top:2px;padding-top:3px;border-top:1px solid var(--line);font-size:13px;font-weight:600;color:var(--cream);white-space:nowrap}
 #scLead.warn{color:#ffb38a}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:1px}
-.c0{background:#4c9bff}.c1{background:#ff6455}
+.c0{background:var(--p0)}.c1{background:var(--p1)}
 .ib{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);background:var(--panel);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 3px 0 rgba(0,0,0,.3)}
 .ib svg{width:20px;height:20px;fill:none;stroke:var(--cream);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ib:active{transform:translateY(2px);box-shadow:none}
@@ -88,7 +101,7 @@ button,input{font:inherit;color:inherit}
 #sensPanel label{display:flex;justify-content:space-between;font-size:15px}
 #sensPanel output{color:var(--gold);font-variant-numeric:tabular-nums}
 #sensPanel small{display:block;font-size:11.5px;color:var(--mute);line-height:1.25;margin-bottom:7px}
-#sensPanel .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;text-align:center;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+#sensPanel .quick{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center;margin-bottom:4px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 #sensPanel .quick small{margin:4px 0 0;font-size:10.5px}
 #sensPanel .quick span[hidden]{display:none}
 #sensPanel input{width:100%}
@@ -114,14 +127,19 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <button class="ib" id="btnMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="ib" id="btnSens" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button class="ib" id="btnBare" aria-label="Alle Bedienelemente ausblenden"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20L20 4"/></svg></button>
+    <button class="ib" id="btnReplay" aria-label="Letzten Schuss noch einmal ansehen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M11 7l-7 5 7 5V7zM20 7l-7 5 7 5V7z"/></svg></button>
+    <button class="ib" id="btnEmo" aria-label="Dem Gegner ein Gesicht zeigen" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 10h.01M15 10h.01"/></svg></button>
   </div>
 </div>
+<div id="emoBar" hidden></div>
+<i id="emoIn" aria-hidden="true"></i><i id="emoOut" aria-hidden="true"></i>
 <div id="sensPanel" hidden>
   <div class="quick">
     <span><button class="ib" id="btnSound" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path id="icoSound" d="M4 10v4h3l5 4V6L7 10H4z"/></svg></button><small>Ton</small></span>
     <span><button class="ib" id="btnFull" aria-label="Vollbild"><svg viewBox="0 0 24 24"><path id="icoFull" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><small>Vollbild</small></span>
     <span><button class="ib" id="xmasBtn" aria-label="Weihnachtsdeko an oder aus" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M12 3l1.9 5.2 5.6.2-4.4 3.5 1.5 5.4-4.6-3.1-4.6 3.1 1.5-5.4-4.4-3.5 5.6-.2z"/></svg></button><small>Deko</small></span>
-    <span><button class="ib" id="btnClear" aria-label="Brett leeren und Zähler zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><small>Brett leeren</small></span>
+    <span><button class="ib" id="btnView" aria-label="Blick zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button><small>Blick</small></span>
+    <span><button class="ib" id="btnClear" aria-label="Brett leeren und Zähler zurücksetzen"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></button><small>Leeren</small></span>
   </div>
   <label for="sens"><span>Kraft</span><output id="sensOut" for="sens">100 %</output></label>
   <input type="range" id="sens" min="50" max="200" step="5" value="100">
@@ -150,10 +168,11 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #turn.me{border-color:var(--gold);color:var(--gold)}
 /* The bare table: every control and read-out gone, only the board. A short notice (an invalid shot, say) still
    comes and goes; one button stays, the eye in the top right corner, and brings everything back. */
-#app.bare #top,#app.bare #hint,#app.bare #modes,#app.bare #turn,#app.bare #sensPanel,#app.bare #cue{display:none!important}
+#app.bare #top,#app.bare #sensPanel,#app.bare #emoBar,#app.bare #cue{display:none!important}
+#turn,#hint{display:none!important}
 /* It sits exactly where the button that hid everything was, so the same spot switches back and forth. */
 #bareBack{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);opacity:.8}
-#app.match #cue{top:calc(env(safe-area-inset-top) + 124px)}
+#app.match #cue,#app.match #rpChip,#app.match #rpTag{top:calc(env(safe-area-inset-top) + 124px)}
 #app.tutor #cue{display:none}
 #app.tutor #toast{top:calc(env(safe-area-inset-top) + 176px)}
 #app.match #toast{top:calc(env(safe-area-inset-top) + 180px)}
@@ -171,8 +190,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 @keyframes cueD{0%,40%{transform:translateX(0);opacity:1}78%{transform:translateX(62px);opacity:1}90%{transform:translateX(68px);opacity:0}100%{transform:translateX(0);opacity:0}}
 @keyframes cueL{0%,42%{opacity:0}52%{opacity:.9}80%{opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cue.show .fg,#cue.show .dk,#cue.show .ln{animation:none}}
-#rpChip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c;font-variant-numeric:tabular-nums}
-#rpTag{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);padding:5px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 15px var(--display);white-space:nowrap;pointer-events:none}
+#rpChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c;font-variant-numeric:tabular-nums}
+#rpTag{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translateX(-50%);padding:5px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 15px var(--display);white-space:nowrap;pointer-events:none}
 #joinChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c}
 .big.pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 3px 0 #a8650c,0 0 0 6px rgba(255,201,74,.35)}}
@@ -213,6 +232,26 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #webHint{font-size:14.5px;line-height:1.4;margin:10px 0 4px}
 #webHint a{color:var(--gold);font-weight:700}
 .row2 .big b{font-size:16.5px}
+.card.menu{padding-top:16px;background:radial-gradient(120% 70% at 50% 0%,#4a2812 0%,#2a170c 60%);border-color:rgba(255,201,74,.28)}
+.logo{height:40px;margin-bottom:2px}
+.logo i{display:inline-block;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 3px rgba(255,255,255,.18),inset 0 0 0 7px rgba(0,0,0,.22),0 3px 0 rgba(0,0,0,.35)}
+.logo i+i{margin-left:-10px}
+.card.menu h1{font-size:36px;letter-spacing:.01em}
+.card.menu .lbl{margin:14px 0 6px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+#mSets{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#mSets button{padding:7px 0 5px;border-radius:13px;border:2px solid var(--line);background:rgba(255,243,220,.05);color:var(--mute);font:600 11.5px var(--display);cursor:pointer}
+#mSets button[aria-pressed=true]{border-color:var(--gold);color:var(--cream);background:rgba(255,201,74,.1)}
+#mSets i{display:block;height:22px;margin-bottom:3px}
+#mSets i b{display:inline-block;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),inset 0 0 0 4px rgba(0,0,0,.2)}
+#mSets i b+b{margin-left:-6px}
+.links{display:flex;justify-content:center;gap:4px;margin-top:10px}
+.links button{flex:1;min-height:40px;border:0;border-radius:12px;background:none;color:var(--cream);font:600 14.5px var(--display);cursor:pointer}
+.links button+button{border-left:1px solid var(--line);border-radius:0}
+.links button:active{background:rgba(255,243,220,.08)}
+#roundCalc{margin:8px 0 2px;text-align:left;font-size:13.5px;line-height:1.45;color:var(--cream)}
+#roundCalc div{padding:5px 9px;border-radius:10px;background:rgba(0,0,0,.2);margin-bottom:5px}
+#roundCalc b{font-variant-numeric:tabular-nums}
+#roundCalc small{display:block;color:var(--mute);font-size:12px}
 #histList{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;text-align:left;margin:6px -6px 4px;padding:0 6px}
 .hEntry{padding:9px 11px 8px;margin-bottom:8px;border-radius:14px;background:rgba(255,243,220,.05);border:2px solid var(--line);border-left-width:5px}
 .hEntry.win{border-left-color:var(--gold)}.hEntry.loss{border-left-color:#8a5a48}
@@ -234,9 +273,6 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #tutSkip{border:0;background:transparent;color:var(--mute);font:600 13px var(--display);padding:6px 0;cursor:pointer;text-decoration:underline}
 .wait::after{content:"";display:inline-block;width:1.2em;text-align:left;animation:dots 1.2s steps(4,end) infinite}
 @keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-#modes{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;align-items:center;gap:8px}
-#modeFlick{min-width:148px;height:42px;padding:0 22px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--cream);font:600 16px var(--display);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
-#modeFlick[aria-pressed=true]{background:linear-gradient(#ffdf7a,#ffb62e);border-color:#a8650c;color:#4a2606;font-weight:700;box-shadow:0 3px 0 #a8650c}
 #ovErr{position:absolute;inset:0;display:none;place-items:center;padding:24px;background:rgba(14,7,3,.9);text-align:center}
 #ovErr.open{display:grid}
 </style>
@@ -247,19 +283,17 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <div id="tut" hidden><b id="tutStep"></b><p id="tutText"></p><button id="tutSkip">Tutorial beenden</button></div>
 <div id="turn" hidden></div>
 <div id="hint"></div>
-<div id="modes" role="group" aria-label="Was der Finger tut">
-  <button class="ib" id="btnView" aria-label="Blick zurücksetzen" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
-  <button id="modeFlick" aria-pressed="false">Ausrichten</button>
-  <button class="ib" id="btnReplay" aria-label="Letzten Schuss noch einmal ansehen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M11 7l-7 5 7 5V7zM20 7l-7 5 7 5V7z"/></svg></button>
-</div>
-<div id="menu" class="ov open"><div class="card">
+
+<div id="menu" class="ov open"><div class="card menu">
+  <div class="logo" aria-hidden="true"><i class="c0"></i><i class="c1"></i></div>
   <h1>Crokinole</h1>
   <p class="mute" id="menuNote">Schnipsen wie am echten Brett.</p>
   <button class="big go" id="mOnline"><b>Zu zweit · zwei Handys</b><small id="mOnlineSub">Live gegeneinander, jeder an seinem Gerät</small></button>
-  <button class="big" id="mLocal"><b>Zu zweit · ein Handy</b><small>Abwechselnd schnipsen und weiterreichen</small></button>
-  <button class="big" id="mSolo"><b>Allein üben</b><small>Endlos Steine, Regler für Brett und Stoß</small></button>
-  <div class="row2"><button class="big" id="mTut"><b>Tutorial</b><small>1 Minute</small></button><button class="big" id="mHelp"><b>Hilfe</b><small>Regeln</small></button><button class="big" id="mHist"><b>Verlauf</b><small>Partien</small></button></div>
+  <div class="row2"><button class="big" id="mLocal"><b>Ein Handy</b><small>zu zweit, abwechselnd</small></button><button class="big" id="mSolo"><b>Üben</b><small>allein, ohne Ende</small></button></div>
   <button class="big" id="mResume" hidden><b>Zurück zur Partie</b></button>
+  <p class="lbl">Steine</p>
+  <div id="mSets" role="group" aria-label="Steine wählen"></div>
+  <div class="links"><button id="mTut">Tutorial</button><button id="mHelp">Regeln</button><button id="mHist">Verlauf</button></div>
 </div></div>
 <div id="hist" class="ov"><div class="card">
   <h2>Bisherige Partien</h2>
@@ -271,22 +305,20 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <div id="help" class="ov"><div class="card">
   <h2>Hilfe</h2>
   <div id="helpText">
-    <h3>Schnipsen</h3>
-    <p>Finger neben den Stein setzen, schnell durch ihn hindurchwischen. Schneller wischen = weiter. Der Stein läuft in Wischrichtung.</p>
-    <p>Zählt nicht: Finger auf dem Stein, langsames Schieben.</p>
-    <h3>Ausrichten</h3>
-    <p>Unten „Ausrichten“ antippen, danach wieder „Schnipsen“.</p>
-    <ul><li>Stein anfassen: auf der Linie verschieben</li><li>Daneben ziehen: umsehen</li><li>Zwei Finger auseinander: vorlehnen</li><li>Zwei Finger gemeinsam: Blick verschieben</li><li>Doppeltipp oder Pfeil-Knopf: Blick zurück</li></ul>
-    <h3>Punkte</h3>
-    <p>Felder von außen nach innen: 5, 10, 15. Loch: 20. Auf einer Linie zählt das niedrigere Feld.</p>
-    <p>Am Rundenende zählt Brett plus Loch. Mehr Punkte gewinnt die Runde, Gleichstand gibt jedem eine halbe. Vier Runden, das Anspiel wechselt.</p>
+    <h3>Bedienung</h3>
+    <ul><li><b>Ein Finger neben dem Stein:</b> schnell durch ihn hindurchwischen. Das ist der Schuss. Schneller = weiter, Wischrichtung = Schussrichtung.</li><li><b>Ein Finger auf dem Stein:</b> auf der Linie verschieben</li><li><b>Zwei Finger:</b> den Blick bewegen. Gemeinsam schieben, auseinander- oder zusammenziehen, gegeneinander drehen.</li><li><b>Doppeltipp:</b> Blick zurück</li></ul>
+    <h3>So wird gezählt</h3>
+    <p>Gezählt wird erst am Ende der Runde, wenn alle Steine gespielt sind.</p>
+    <ul><li>Jeder Stein, der dann noch auf dem Brett liegt, zählt so viel wie sein Feld: außen 5, Mitte 10, innen 15.</li><li>Liegt er auf einer Linie, zählt das niedrigere Feld.</li><li>Ein Stein im Loch zählt 20. Er wird herausgenommen, die 20 sind sicher.</li><li>Vom Brett geschossene Steine zählen nichts.</li></ul>
+    <p><b>Beispiel:</b> zwei Steine im 5er-Feld, einer im 15er, einer im Loch: 5 + 5 + 15 + 20 = 45.</p>
+    <p>Wer mehr hat, gewinnt die Runde. Bei Gleichstand bekommt jeder eine halbe. Gespielt werden vier Runden, das Anspiel wechselt. Wer mehr Runden hat, gewinnt die Partie.</p>
     <h3>Regeln</h3>
     <p>8 Steine je Runde, abwechselnd.</p>
     <p><b>Gegner auf dem Brett:</b> Du musst einen seiner Steine treffen, direkt oder über einen eigenen.<br><b>Kein Gegner auf dem Brett:</b> Dein Stein muss im 15er-Feld liegen bleiben oder dessen Linie berühren.</p>
     <p>Sonst ist der Schuss ungültig: Dein Stein und alle eigenen, die er bewegt hat, kommen vom Brett.</p>
     <p>Ein Stein, der die äußere Linie berührt, ist raus.</p>
     <h3>Anzeige</h3>
-    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Doppelpfeil unten:</b> den letzten Schuss noch einmal ansehen, in halbem Tempo. Auf zwei Handys muss der andere innerhalb von 10 Sekunden zustimmen.</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
+    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Doppelpfeil:</b> den letzten Schuss noch einmal ansehen, in halbem Tempo. Auf zwei Handys muss der andere innerhalb von 10 Sekunden zustimmen.</li><li><b>Gesicht</b> (auf zwei Handys): dem anderen eines von sechs Gesichtern zeigen. Wer nicht dran ist, kann außerdem aufs Brett tippen; der andere sieht den Tipp.</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
     <h3>Zu zweit</h3>
     <p><b>Zwei Handys:</b> auf der Webseite „Zu zweit · zwei Handys“ antippen, QR-Code oder Link weitergeben. Die Partie beginnt von selbst.<br><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen.</p>
     <p>Beendete Partien stehen unter „Verlauf“, nur auf diesem Handy.</p>
@@ -320,6 +352,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <tr id="rdRow0"><th><i class="dot c0"></i><span></span></th><td></td><td></td><td class="sum"></td><td class="add"></td></tr>
     <tr id="rdRow1"><th><i class="dot c1"></i><span></span></th><td></td><td></td><td class="sum"></td><td class="add"></td></tr>
   </tbody></table>
+  <div id="roundCalc"></div>
   <p id="roundNote"></p>
   <button class="big go" id="roundGo"><b>Nächste Runde</b></button>
   <button class="big" id="roundMenu" hidden><b>Zum Menü</b></button>
