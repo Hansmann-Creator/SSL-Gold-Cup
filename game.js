@@ -896,6 +896,7 @@ function enterMatch() {
 }
 function leaveMatch() {
   tutEnd(false);
+  if (G.mode !== 'flick') setMode('flick');
   if (M && M.mode === 'online') net.leave();
   M = null; seat = 0;
   $('app').classList.remove('match'); $('count').hidden = false; $('score').hidden = true; $('turn').hidden = true; $('btnClear').parentNode.hidden = false;
@@ -1012,9 +1013,13 @@ function showRound() {
   if (end) { const mw = M.pts[0] === M.pts[1] ? -1 : M.pts[0] > M.pts[1] ? 0 : 1; title = mw < 0 ? 'Partie unentschieden' : nameOf(mw) + ' ' + verb(mw) + ' die Partie'; }
   $('roundTitle').textContent = title;
   for (const s of [0, 1]) {
-    const row = $('rdRow' + s), td = row.querySelectorAll('td');
+    const row = $('rdRow' + s), td = row.querySelectorAll('td'), L = hist.live && hist.live.id === M.id ? hist.live.rounds : [];
     row.querySelector('span').textContent = nameOf(s);
-    td[0].textContent = r.tw[s] + ' × 20'; td[1].textContent = r.board[s]; td[2].textContent = r.tot[s]; td[3].textContent = r.add[s] ? '+' + inRounds(r.add[s]) : '–';
+    for (let k = 0; k < ROUNDS; k++) {           // one column per round, the one just played circled for its winner
+      const q = k === M.round - 1 ? r.tot : k < M.round ? L[k] : null;
+      td[k].textContent = q ? q[s] : '–'; td[k].className = !q ? 'nix' : q[s] > q[1 - s] ? (k === M.round - 1 ? 'won now' : 'won') : '';
+    }
+    td[ROUNDS].textContent = inRounds(M.pts[s]);
   }
   { const calc = $('roundCalc'); calc.textContent = '';
     for (const s of [0, 1]) {
@@ -1022,12 +1027,10 @@ function showRound() {
       for (const d of world.discs) if (d.st === BOARD && d.owner === s && d !== G.aimDisc) { const v = K.zoneValue(d); if (n[v] !== undefined) { n[v]++; sum += v; } }
       if (sum !== r.board[s]) continue;                      // this phone does not hold the board the round ended on: no sum it could vouch for
       const parts = [5, 10, 15].filter((v) => n[v]).map((v) => n[v] + ' × ' + v); if (r.tw[s]) parts.push(r.tw[s] + ' × 20');
-      const row = document.createElement('div'), b = document.createElement('b'), sm = document.createElement('small');
+      const row = document.createElement('div'), b = document.createElement('b');
       b.textContent = nameOf(s) + ': ' + (parts.length ? parts.join(' + ') + ' = ' + r.tot[s] : '0');
-      sm.textContent = (n[5] + n[10] + n[15] ? 'Auf dem Brett: ' + [5, 10, 15].filter((v) => n[v]).map((v) => n[v] + ' im ' + v + 'er-Feld').join(', ') + '. ' : 'Kein Stein auf dem Brett. ') + (r.tw[s] ? 'Im Loch: ' + r.tw[s] + '.' : '');
-      row.append(b, sm); calc.append(row);
+      row.className = 'i' + s; row.append(b); calc.append(row);
     } }
-  $('roundNote').textContent = 'Runden: ' + nameOf(0) + ' ' + inRounds(M.pts[0]) + ' · ' + nameOf(1) + ' ' + inRounds(M.pts[1]);
   $('roundGo').querySelector('b').textContent = end ? 'Revanche' : 'Nächste Runde';
   $('roundMenu').hidden = !end;
   openOv('round'); scoreHud();
@@ -1106,8 +1109,8 @@ let T = null;
 const TUT = [
   { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
   { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
-  { title: 'Ausrichten', text: 'Tippe oben rechts auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, mit zwei Fingern zoomst du.', poll: () => T.sawAim && T.moved && G.mode === 'flick',
-    hint: () => (T.sawAim && T.moved ? 'Gut. Tippe jetzt wieder oben rechts, dann kannst du schnipsen.' : null) },
+  { title: 'Ausrichten', text: 'Tippe oben auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, mit zwei Fingern zoomst du.', poll: () => T.sawAim && T.moved && G.mode === 'flick',
+    hint: () => (T.sawAim && T.moved ? 'Gut. Tippe jetzt oben auf „Schnipsen“, dann kannst du schnipsen.' : null) },
   { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Schieb den Stein zurecht oder ziele etwas anders, und nochmal.',
     setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
 ];
@@ -1724,8 +1727,7 @@ click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80,
 showSliders();
 function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; $('emoBar').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
 SETS.forEach((S, i) => {
-  const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.dataset.set = i;
-  for (const h of S.hud) { const dot = document.createElement('b'); dot.style.background = h; sw.appendChild(dot); }
+  const b = document.createElement('button'), sw = document.createElement('img'); b.type = 'button'; b.dataset.set = i; sw.src = 'ui/pair' + i + '.webp'; sw.alt = '';
   b.append(sw, S.name); b.addEventListener('click', () => { snd.resume(); settings.set = i; saveSettings(); if (!M) applySet(i); else for (const x of $('mSets').children) x.setAttribute('aria-pressed', String(+x.dataset.set === i)); });
   $('mSets').appendChild(b);
 });
@@ -1798,6 +1800,7 @@ function tick(dt) {
   haloMat.opacity = 0.2 * fl; ofen.uFl.value = fl; stube.takt(now / 1000, fl);
   for (let i = 0; i < flames.length; i++) flames[i].scale.set(3.6 * (0.9 + 0.15 * fl), 7 * (fl + 0.05 * Math.sin(now / 110 + i * 2)), 1);
   placeCamera();
+  if (window.__zettel) window.__zettel.takt(dt);          // the score sheet on the table (zettel.js)
   syncMeshes(dt);
   for (const l of labels) placeLabel(l);
 }
@@ -1842,6 +1845,8 @@ function start() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
-window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; } };      // for the figure opposite
+window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; },
+  K, ROUNDS, net, toScreen, resetView, nameOf, seat: () => seat, hist: () => hist,
+  heim: (c) => { c.copy(cam, false); const p = headPose(SX0, EL_HOME, FW0, 0, 0); c.position.set(p[0], p[1], p[2]); c.lookAt(p[3], 0, p[4]); c.setViewOffset(view.W, view.H, 0, -view.shift, view.W, view.H); c.updateMatrixWorld(true); } };      // for the figure opposite
 if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });
