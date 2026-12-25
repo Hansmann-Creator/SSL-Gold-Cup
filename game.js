@@ -1,6 +1,8 @@
 /* Crokinole: the board, the flick, the look-around camera, the match for two (on one phone or on two) and solo practice.
    Disc physics and the rules for a shot live in physics.js, the sounds in sound.js. */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import { baueStube, TISCH } from './stube.js';
+import { backofen, nachbild, WIRFT } from './optik.js';
 
 const K = window.CrokCore, C = K.C;
 const { BOARD, HOLE, DITCH, GONE } = K;
@@ -59,7 +61,7 @@ const gl = $('gl'), fx = $('fx'), fxc = fx.getContext('2d');
 let DPR = Math.min(window.devicePixelRatio || 1, 2);
 let renderer = null;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: true, powerPreference: 'high-performance' });
+  renderer = new THREE.WebGLRenderer({ canvas: gl, antialias: false, powerPreference: 'high-performance' });
 } catch (e) {
   $('ovErr').classList.add('open');
   throw e;
@@ -75,13 +77,12 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.1;
 
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x4a2f1e, 260, 760);
 const cam = new THREE.PerspectiveCamera(50, 1, 4, 1200);
 
 /* Light: a warm lamp from the left throws long, soft shadows across the board and lets the grain and the edges show;
    a weak light from the player's side keeps the faces of the discs readable; the candle adds its flicker. */
-scene.add(new THREE.HemisphereLight(0xffe9cf, 0x5a3a24, 0.85));
-const lamp = new THREE.SpotLight(0xffdcb0, 4.4, 0, 0.72, 0.9, 0);
+scene.add(new THREE.HemisphereLight(0xffe9cf, 0x5a3a24, 0.5));
+const lamp = new THREE.SpotLight(0xffdcb0, 5.0, 0, 0.72, 0.9, 0);
 lamp.position.set(-62, 124, 30);
 lamp.target.position.set(2, 0, -4);
 lamp.castShadow = true;
@@ -93,7 +94,7 @@ const fill = new THREE.DirectionalLight(0xffd2aa, 0.7);
 fill.position.set(30, 50, 120);
 scene.add(fill);
 const candleLight = new THREE.PointLight(0xff9034, 900, 300, 2);
-candleLight.position.set(-31, 9, -57);
+candleLight.position.set(-34, 13, -62);
 scene.add(candleLight);
 
 /* ---------- procedural textures: wood grown from noise, a painted room ---------- */
@@ -217,7 +218,7 @@ const discFace = (dark, light, seed, stone) => {
   ctx.beginPath(); ctx.arc(S / 2, S / 2, S * 0.5 * (C.R_DISC - 0.47) / C.R_DISC, 0, 6.2832); ctx.stroke();
   return texOf(c);
 };
-const railTex = texOf(paintWood(woodField(1024, 128, 23, { along: 5, across: 9, rings: 3.5, warp: 0.8, warpF: 3, wobble: 0.9, ringMix: 0.5, pore: 0.2 }), 1024, 128, '#3f1a0c', '#8f4a28', 1.25), { repeat: [6, 1], mirror: true });
+const railTex = texOf(paintWood(woodField(1024, 128, 23, { along: 2.2, across: 15, rings: 5.5, warp: 0.9, warpF: 1.6, wobble: 0.8, ringMix: 0.45, pore: 0.26 }), 1024, 128, '#3f1a0c', '#8f4a28', 1.25), { repeat: [4, 1], mirror: true });
 const ditchTex = (() => {
   const S = 512, c = paintWood(woodField(S, S, 11, { along: 3, across: 40, rings: 12, warp: 1, warpF: 2, wobble: 0.7, ringMix: 0.45, pore: 0.2 }), S, S, '#1c0f08', '#4a2a17');
   const ctx = c.getContext('2d'), m = S / 2, pp = S / (2 * (C.R_DITCH + 0.4));
@@ -232,42 +233,6 @@ const plyTex = (() => {               // the edge of the playing surface shows i
   const c = canvasOf(8, 64), ctx = c.getContext('2d');
   ['#e2bd82', '#b98a50', '#e6c48c', '#a87a44', '#dcb67c', '#b08048', '#e2bd82'].forEach((col, i, a) => { ctx.fillStyle = col; ctx.fillRect(0, i * 64 / a.length, 8, 64 / a.length + 1); });
   return texOf(c, { repeat: [1, 1] });
-})();
-const tableTex = (() => {              // the tablecloth: cream linen, its weave just visible, small gold stars printed on it
-  const S = 512, c = canvasOf(S, S), ctx = c.getContext('2d'), rnd = K.mulberry(5), n = noise2(31), im = ctx.createImageData(S, S), p = im.data;
-  for (let y = 0, j = 0; y < S; y++) for (let x = 0; x < S; x++, j += 4) {
-    const weave = ((x & 1) ? -3 : 0) + ((y & 1) ? -3 : 0), m = (n(x / 37, y / 37) - 0.5) * 14 + (n(x / 3, y / 90) - 0.5) * 9 + (n(x / 80, y / 2.5) - 0.5) * 7;
-    p[j] = 216 + weave + m; p[j + 1] = 204 + weave + m; p[j + 2] = 184 + weave + m * 0.9; p[j + 3] = 255;
-  }
-  ctx.putImageData(im, 0, 0);
-  const star = (x, y, r, rot) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5, q = i % 2 ? r * 0.42 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); };
-  for (let i = 0; i < 5; i++) for (let k = 0; k < 5; k++) {       // a regular scatter, so the pattern repeats without a seam showing
-    const x = (i + 0.5 + (k % 2) * 0.5) * S / 5 % S, y = (k + 0.5) * S / 5;
-    ctx.fillStyle = (i + k) % 3 ? 'rgba(186,146,62,.62)' : 'rgba(168,40,36,.5)'; star(x, y, (i + k) % 3 ? 9 : 6, rnd() * 6);
-  }
-  return texOf(c, { repeat: [16, 16] });
-})();
-/* A Christmas tree standing in the room behind the table: painted once, shown as a picture that always faces the
-   player. It is far away and the player's head barely moves, so the flatness never shows. */
-const treeTex = (() => {
-  const W = 384, H = 512, c = canvasOf(W, H), ctx = c.getContext('2d'), rnd = K.mulberry(1224);
-  ctx.fillStyle = '#3a2413'; ctx.fillRect(W / 2 - 12, H - 60, 24, 60);
-  for (let t = 0; t < 7; t++) {                                  // tiers of branches, each a ragged fan, lighter towards the top
-    const y0 = 50 + t * 58, y1 = y0 + 108, half = 44 + t * 21, g = ctx.createLinearGradient(0, y0, 0, y1);
-    g.addColorStop(0, 'rgb(' + (38 - t * 2) + ',' + (104 - t * 5) + ',' + (58 - t * 3) + ')'); g.addColorStop(1, '#0d2a17');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(W / 2, y0);
-    for (let k = 0; k <= 14; k++) { const u = k / 14, x = W / 2 + half - 2 * half * u; ctx.lineTo(x + (rnd() - 0.5) * 8, y1 + (k % 2 ? -16 : 0) + (rnd() - 0.5) * 6 - Math.sin(u * Math.PI) * -10); }
-    ctx.closePath(); ctx.fill();
-  }
-  const glow = (x, y, r, col, a) => { const g = ctx.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, 'rgba(' + col + ',' + a + ')'); g.addColorStop(0.35, 'rgba(' + col + ',' + a * 0.4 + ')'); g.addColorStop(1, 'rgba(' + col + ',0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
-  for (let i = 0; i < 46; i++) {                                 // baubles and candles of light, more of them where the tree is wide
-    const v = Math.pow(rnd(), 0.75), y = 78 + v * 380, half = 12 + v * 150, x = W / 2 + (rnd() * 2 - 1) * half;
-    if (i % 3 === 0) { ctx.fillStyle = i % 2 ? '#c8202a' : '#d9a63a'; ctx.beginPath(); ctx.arc(x, y, 6.5, 0, 6.2832); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.arc(x - 2, y - 2.2, 1.8, 0, 6.2832); ctx.fill(); }
-    else { glow(x, y, 15, '255,206,120', 0.9); ctx.fillStyle = '#fff6dc'; ctx.beginPath(); ctx.arc(x, y, 2, 0, 6.2832); ctx.fill(); }
-  }
-  glow(W / 2, 44, 46, '255,224,140', 0.95);
-  ctx.fillStyle = '#ffe9a8'; ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 7 : 17; ctx.lineTo(W / 2 + Math.cos(a) * q, 44 + Math.sin(a) * q); } ctx.closePath(); ctx.fill();
-  return texOf(c);
 })();
 function spriteTex(draw) { const c = canvasOf(128, 128); draw(c.getContext('2d')); return texOf(c); }
 const glowTex = spriteTex((ctx) => {
@@ -286,59 +251,25 @@ const shadowTex = spriteTex((ctx) => {
   ctx.fillStyle = g; ctx.fillRect(0, 0, 128, 128);
 });
 
-{ /* The room around the table, painted as one panorama: a lamp above, a string of small lights and a window at dusk on
-     the far wall, a fire glowing behind the player. The camera never changes sides (the far seat turns the board
-     instead), so there is one wall to paint. It is shown out of focus behind the table, and the lacquer on
-     board and discs mirrors the very same picture, so every highlight has a source one can see.
-     Across: 0.25 is straight ahead of the first seat, 0.75 behind it. Down: 0 is straight up, 0.5 the horizon. */
-  const W = 1024, H = 512, c = canvasOf(W, H), ctx = c.getContext('2d');
-  let g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, '#fff0d2'); g.addColorStop(0.07, '#e0b078'); g.addColorStop(0.2, '#8a5d3c'); g.addColorStop(0.42, '#5a3a24'); g.addColorStop(0.5, '#4a2f1e'); g.addColorStop(1, '#1a0f08');
-  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-  const blob = (u, v, r, col, a) => {
-    for (const du of [-1, 0, 1]) {                               // drawn three times so it wraps around the seam
-      const x = (u + du) * W, y = v * H, q = ctx.createRadialGradient(x, y, 0, x, y, r);
-      q.addColorStop(0, 'rgba(' + col + ',' + a + ')'); q.addColorStop(0.4, 'rgba(' + col + ',' + (a * 0.45) + ')'); q.addColorStop(1, 'rgba(' + col + ',0)');
-      ctx.fillStyle = q; ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-    }
-  };
-  {                                                              // the far wall: a window at dusk, a string of small lights, a lamp
-    const x0 = 0.335 * W, y0 = 0.325 * H, w = 0.07 * W, h = 0.13 * H;
-    ctx.save(); ctx.shadowColor = 'rgba(70,110,190,.9)'; ctx.shadowBlur = 26;
-    g = ctx.createLinearGradient(0, y0, 0, y0 + h); g.addColorStop(0, '#4a73b8'); g.addColorStop(1, '#22365e');
-    ctx.fillStyle = g; ctx.fillRect(x0, y0, w, h); ctx.restore();
-    ctx.fillStyle = 'rgba(16,10,6,.85)'; ctx.fillRect(x0 + w / 2 - 2, y0, 4, h); ctx.fillRect(x0, y0 + h * 0.45, w, 4);
-    const rnd = K.mulberry(25), cols = ['255,190,110', '255,70,50', '255,214,150', '90,200,110', '255,160,90', '255,236,200'];
-    for (let i = 0; i < 17; i++) blob(0.085 + i * 0.0215 + (rnd() - 0.5) * 0.006, 0.445 + Math.sin(i * 0.8) * 0.014 + (rnd() - 0.5) * 0.008, 10 + rnd() * 10, cols[i % 6], 0.8 + rnd() * 0.2);
-    blob(0.14, 0.4, 80, '255,170,90', 0.6);
-    blob(0.75, 0.47, 130, '255,120,50', 0.5);                    // the fire behind the player's back: only the lacquer shows it
-  }
-  blob(0.5, 0.0, 150, '255,236,205', 0.9);
-  const t = new THREE.CanvasTexture(c);
-  t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
-  scene.environment = t; scene.environmentIntensity = 0.7;
-  scene.background = t; scene.backgroundBlurriness = 0.09; scene.backgroundIntensity = 0.85;
-}
-
 const shadowGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 const shadowMat = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: 0.62, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
 /* ---------- board, table and the things on it ---------- */
-let waxMat = null;                      // the candle's wax: red while the Christmas decoration is out
-const flameSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: flameTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
-const haloSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xff9a3c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.4 }));
+const flameMat = new THREE.SpriteMaterial({ map: flameTex, color: new THREE.Color(2.4, 2.0, 1.6), blending: THREE.AdditiveBlending, depthWrite: false, fog: false });
+const haloMat = new THREE.SpriteMaterial({ map: glowTex, color: 0xff9a3c, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.2 });
 const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (a1 - a0) * i / n; return new THREE.Vector2(cx + r * Math.cos(a), cy + r * Math.sin(a)); });
+const brettMat = [], wirft = [];
 (function buildScene() {
   const flat = (geo) => geo.rotateX(-Math.PI / 2);
   const add = (geo, mat, y = 0, cast = false, recv = true) => {
-    const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = cast; m.receiveShadow = recv; scene.add(m); return m;
+    const m = new THREE.Mesh(geo, mat); m.position.y = y; m.castShadow = cast; m.receiveShadow = recv; scene.add(m); wirft.push(m); return m;
   };
   const std = (o) => new THREE.MeshStandardMaterial(o), phys = (o) => new THREE.MeshPhysicalMaterial(o);
   // the playing surface: lacquered maple
-  add(flat(new THREE.RingGeometry(C.R_HOLE, C.R_SURF, 160, 1)), phys({ map: boardTex, bumpMap: boardBump, bumpScale: 0.035, roughness: 0.52, clearcoat: 0.45, clearcoatRoughness: 0.28 }));
+  add(flat(new THREE.RingGeometry(C.R_HOLE, C.R_SURF, 160, 1)), brettMat[0] = phys({ map: boardTex, bumpMap: boardBump, bumpScale: 0.035, roughness: 0.52, clearcoat: 0.45, clearcoatRoughness: 0.28 }));
   add(new THREE.CylinderGeometry(C.R_HOLE, C.R_HOLE, C.HOLE_DEPTH, 48, 1, true), std({ color: 0x8a5d30, roughness: 0.75, side: THREE.BackSide }), -C.HOLE_DEPTH / 2);
   add(flat(new THREE.CircleGeometry(C.R_HOLE, 48)), std({ color: 0x3a2110, roughness: 0.85 }), -C.HOLE_DEPTH);
   add(new THREE.CylinderGeometry(C.R_SURF, C.R_SURF, C.DITCH_DROP, 160, 1, true), std({ map: plyTex, roughness: 0.6 }), -C.DITCH_DROP / 2, true);
-  add(flat(new THREE.RingGeometry(C.R_SURF - 0.4, C.R_DITCH + 0.4, 160, 1)), std({ map: ditchTex, roughness: 0.7 }), -C.DITCH_DROP);
+  add(flat(new THREE.RingGeometry(C.R_SURF - 0.4, C.R_DITCH + 0.4, 160, 1)), brettMat[1] = std({ map: ditchTex, roughness: 0.7 }), -C.DITCH_DROP);
   // the rail: rounded on top, stained and lacquered
   const prof = [new THREE.Vector2(R_OUT, TABLE_Y), new THREE.Vector2(R_OUT, RAIL_TOP - 0.7)]
     .concat(arc(R_OUT - 0.7, RAIL_TOP - 0.7, 0.7, 0, Math.PI / 2, 6), arc(C.R_DITCH + 0.7, RAIL_TOP - 0.7, 0.7, Math.PI / 2, Math.PI, 6), [new THREE.Vector2(C.R_DITCH, -C.DITCH_DROP)]);
@@ -349,156 +280,30 @@ const arc = (cx, cy, r, a0, a1, n) => Array.from({ length: n + 1 }, (_, i) => { 
     .concat(arc(0, C.H_PEG - C.R_PEG, C.R_PEG, 0, Math.PI / 2, 6));
   const pegGeo = new THREE.LatheGeometry(pegProf, 20);
   for (const p of K.PEGS) { const a = add(pegGeo, brass, 0, true); a.position.x = p.x; a.position.z = p.z; }
-  add(flat(new THREE.CircleGeometry(900, 48)), std({ map: tableTex, roughness: 0.92 }), TABLE_Y);
-  // candle
-  const cx = -31, cz = -57;
-  const dish = add(new THREE.LatheGeometry([[0, 0], [4.6, 0], [5.2, 0.5], [5.4, 1.1], [5.0, 1.1], [4.4, 0.5], [0, 0.45]].map((p) => new THREE.Vector2(p[0], p[1])), 32), brass, TABLE_Y, true); dish.position.x = cx; dish.position.z = cz;
-  const wax = add(new THREE.LatheGeometry([[0, 0], [2.3, 0], [2.3, 7.2], [2.05, 7.6], [1.2, 7.35], [0, 7.2]].map((p) => new THREE.Vector2(p[0], p[1])), 28), (waxMat = std({ color: 0xf7e8c6, roughness: 0.55, emissive: 0x8a4a14, emissiveIntensity: 0.6 })), TABLE_Y + 0.45, true); wax.position.x = cx; wax.position.z = cz;
-  flameSprite.position.set(cx, TABLE_Y + 10.6, cz); flameSprite.scale.set(5, 8.5, 1);
-  haloSprite.position.set(cx, TABLE_Y + 10.2, cz); haloSprite.scale.setScalar(46);
-  scene.add(flameSprite, haloSprite);
-  // mug: glazed stoneware
-  const mx = 58, mz = -38, glaze = phys({ color: 0x1d5647, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
-  const mug = add(new THREE.LatheGeometry([[0, 0], [3.7, 0], [4.05, 0.4], [4.3, 8.6], [4.15, 9], [3.9, 8.6], [3.65, 0.8], [0, 0.8]].map((p) => new THREE.Vector2(p[0], p[1])), 36), glaze, TABLE_Y, true); mug.position.x = mx; mug.position.z = mz;
-  const tea = add(flat(new THREE.CircleGeometry(3.85, 32)), phys({ color: 0x3a1806, roughness: 0.12, clearcoat: 1 }), TABLE_Y + 7.4, false); tea.position.x = mx; tea.position.z = mz;
-  const handle = add(new THREE.TorusGeometry(2.5, 0.62, 10, 22, Math.PI * 1.15), glaze, TABLE_Y + 4.7, true); handle.position.x = mx + 4.1; handle.position.z = mz; handle.rotation.z = -Math.PI * 0.575;
 })();
 
-/* ---------- Christmas on the table: a wreath of fir twigs laid round the board, open towards the player, with
-   baubles spaced along its inner edge and a string of small lights wound through it; four red candles as on an Advent
-   wreath, two behind the board and one at either side; cinnamon stars left and right. Everything lies outside the
-   rail, so nothing is in the way of a disc or a finger. Can be switched off in the settings. ---------- */
-const xmas = new THREE.Group(), twinkle = [], flames = [];
-(function buildXmas() {
-  const rnd = K.mulberry(2412), Y = TABLE_Y, OPEN = 2.2;                // the wreath runs from -OPEN to +OPEN (radians; 0 = straight behind the board)
-  const onArc = (a, R) => [R * Math.sin(a), -R * Math.cos(a)];
-  const blob = (x, z, w, d, rot = 0) => { const sh = new THREE.Mesh(shadowGeo, shadowMat); sh.position.set(x, Y + 0.03, z); sh.scale.set(w, 1, d); sh.rotation.y = rot; xmas.add(sh); };
-  // fir twigs: a stem each, needles to both sides and along the top; all needles of all twigs are one mesh
-  const twigs = [], NT = 30;
-  for (let i = 0; i < NT; i++) {
-    const a = -OPEN + i * 2 * OPEN / (NT - 1) + (rnd() - 0.5) * 0.03, [x, z] = onArc(a, 55 + (i % 2) * 3.2 + rnd() * 1.2);     // far enough out to show over the rail from the seat
-    const along = a + (i % 2 ? 0.42 : -0.38) + (rnd() - 0.5) * 0.25, flip = i % 3 === 0 ? -1 : 1;      // roughly along the ring, alternately leaning in and out
-    twigs.push({ x, z, dx: Math.cos(along) * flip, dz: Math.sin(along) * flip, len: 14 + rnd() * 6, lift: 1.1 + rnd() * 2.2 });
-  }
-  const perTwig = 140, needles = new THREE.InstancedMesh(new THREE.ConeGeometry(0.11, 1, 4, 1).translate(0, 0.5, 0), new THREE.MeshStandardMaterial({ roughness: 0.6 }), twigs.length * perTwig);
-  const stemMat = new THREE.MeshStandardMaterial({ color: 0x4a3320, roughness: 0.8 }), M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), UPV = new THREE.Vector3(0, 1, 0), D = new THREE.Vector3(), P = new THREE.Vector3(), S = new THREE.Vector3(), col = new THREE.Color();
-  let n = 0;
-  for (const t of twigs) {
-    const ax = t.x - t.dx * t.len / 2, az = t.z - t.dz * t.len / 2, rise = 1.6 / t.len;
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.2, t.len, 5), stemMat);
-    stem.position.set(t.x, Y + t.lift + 0.8, t.z); D.set(t.dx, rise, t.dz).normalize(); stem.quaternion.setFromUnitVectors(UPV, D); xmas.add(stem);
-    for (let k = 0; k < perTwig; k++) {
-      const u = (k + rnd()) / perTwig, side = k % 3, tip = 1 - 0.45 * u * u;         // shorter towards the tip of the twig
-      const sx = -t.dz, sz = t.dx, lat = side === 0 ? 1 : side === 1 ? -1 : (rnd() - 0.5) * 0.7, fwd = 0.55 + rnd() * 0.35, up = side === 2 ? 0.75 + rnd() * 0.4 : 0.12 + rnd() * 0.32;
-      D.set(t.dx * fwd + sx * lat, up, t.dz * fwd + sz * lat).normalize();
-      P.set(ax + t.dx * t.len * u, Y + t.lift + 1.6 * u, az + t.dz * t.len * u);
-      Q.setFromUnitVectors(UPV, D); S.set(1.3, (2.3 + rnd() * 1.1) * tip, 1.3);
-      needles.setMatrixAt(n, M4.compose(P, Q, S));
-      needles.setColorAt(n, col.setHSL(0.36 + rnd() * 0.05, 0.42 + rnd() * 0.2, 0.13 + rnd() * 0.13 + (side === 2 ? 0.04 : 0)));
-      n++;
-    }
-    blob(t.x, t.z, t.len * 1.25, 9, -Math.atan2(t.dz, t.dx));
-  }
-  needles.instanceMatrix.needsUpdate = true; needles.instanceColor.needsUpdate = true; needles.receiveShadow = true;
-  xmas.add(needles);
-  // baubles: glass balls with a brass cap, red and gold in turn along the inner edge, a few more outside
-  const capMat = new THREE.MeshStandardMaterial({ color: 0xe2bd62, metalness: 0.9, roughness: 0.3, envMapIntensity: 2.4 });
-  const ball = (a, R, r, mat) => {
-    const [x, z] = onArc(a, R), g = new THREE.Group(), b = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat), cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.2, r * 0.24, r * 0.26, 12), capMat), ring = new THREE.Mesh(new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 14), capMat);
-    cap.position.y = r * 1.05; ring.position.y = r * 1.26; b.castShadow = true; g.add(b, cap, ring);
-    g.position.set(x, Y + r, z); g.rotation.set((rnd() - 0.5) * 0.9, rnd() * 6, (rnd() - 0.5) * 0.9); xmas.add(g);
-    blob(x, z, r * 3, r * 3);
-  };
-  const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.16, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06, envMapIntensity: 1.6 });
-  const red = glass(0xb3121c), gold = new THREE.MeshPhysicalMaterial({ color: 0xd9a63a, roughness: 0.22, metalness: 0.95, clearcoat: 0.6, envMapIntensity: 2.2 });
-  const NB = 13;
-  for (let i = 0; i < NB; i++) { const a = -2.02 + i * 4.04 / (NB - 1); ball(a, 51.3 + (i % 2) * 0.8, i % 2 ? 2.5 + rnd() * 0.3 : 3.2 + rnd() * 0.4, i % 2 ? gold : red); }
-  for (const [a, r, m] of [[-0.22, 2.8, gold], [0.22, 2.8, gold], [-1.38, 2.9, red], [1.38, 2.9, red]]) ball(a, 62.2, r, m);
-  // a string of small lights wound through the twigs
-  const pts = [], NP = 42;
-  for (let i = 0; i < NP; i++) { const a = -OPEN - 0.04 + i * (2 * OPEN + 0.08) / (NP - 1), [x, z] = onArc(a, 56.5 + (i % 2 ? 3 : -2.6)); pts.push(new THREE.Vector3(x, Y + 3.4 + (i % 2 ? 1.6 : 0.2) + rnd() * 0.6, z)); }
-  const curve = new THREE.CatmullRomCurve3(pts), wire = new THREE.Mesh(new THREE.TubeGeometry(curve, 320, 0.07, 5), new THREE.MeshStandardMaterial({ color: 0x16301c, roughness: 0.7 }));
-  xmas.add(wire);
-  const bulbGeo = new THREE.SphereGeometry(0.42, 10, 8), bulbMat = new THREE.MeshBasicMaterial({ color: 0xfff0c8, fog: false }), NL = 56;
-  for (let i = 0; i < NL; i++) {
-    const p = curve.getPoint((i + 0.5) / NL), b = new THREE.Mesh(bulbGeo, bulbMat), g = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: 0xffb45a, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, transparent: true, opacity: 0.8 }));
-    b.position.copy(p).y += 0.35; g.position.copy(b.position); g.scale.setScalar(8);
-    g.userData = { f: 0.5 + rnd() * 1.1, ph: rnd() * 6.283 };
-    xmas.add(b, g); twinkle.push(g);
-  }
-  // three more candles: with the one that always stands there, four round the board
-  const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg);
-  const dishGeo = lathe([[0, 0], [4.6, 0], [5.2, 0.5], [5.4, 1.1], [5.0, 1.1], [4.4, 0.5], [0, 0.45]], 28), waxGeo = lathe([[0, 0], [2.3, 0], [2.3, 7.2], [2.05, 7.6], [1.2, 7.35], [0, 7.2]], 24);
-  const waxRed = new THREE.MeshStandardMaterial({ color: 0xa3161c, roughness: 0.55, emissive: 0x5a0a08, emissiveIntensity: 0.6 });
-  for (const [x, z] of [[31, -57], [-62, 10], [62, 10]]) {
-    const dish = new THREE.Mesh(dishGeo, capMat), wax = new THREE.Mesh(waxGeo, waxRed); dish.position.set(x, Y, z); wax.position.set(x, Y + 0.45, z); dish.castShadow = wax.castShadow = true; dish.receiveShadow = true;
-    const fl = new THREE.Sprite(flameSprite.material), halo = new THREE.Sprite(haloSprite.material);
-    fl.position.set(x, Y + 10.6, z); halo.position.set(x, Y + 10.2, z); halo.scale.setScalar(46);
-    xmas.add(dish, wax, fl, halo); flames.push(fl); blob(x, z, 15, 15);
-  }
-  // cinnamon stars, a few to the left and to the right: brown underneath, white glaze on top
-  const star = new THREE.Shape();
-  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6, r = i % 2 ? 1.25 : 2.7, x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) star.lineTo(x, y); else star.moveTo(x, y); }
-  star.closePath();
-  const starGeo = new THREE.ExtrudeGeometry(star, { depth: 0.55, bevelEnabled: true, bevelThickness: 0.12, bevelSize: 0.14, bevelSegments: 2, curveSegments: 1 }).rotateX(-Math.PI / 2);
-  const starMats = [new THREE.MeshStandardMaterial({ color: 0xf6efe2, roughness: 0.42 }), new THREE.MeshStandardMaterial({ color: 0x7a4a24, roughness: 0.85 })];
-  for (const side of [-1, 1]) for (const [x, z, rot, y, tilt] of [[46, -50, 0.3, 0, 0], [51.4, -47.2, 1.1, 0, 0], [48.5, -48.4, 2.0, 0.62, 0.16]]) {
-    const c = new THREE.Mesh(starGeo, starMats); c.position.set(side * x, Y + 0.14 + y, z); c.rotation.set(tilt, rot * side, 0); c.castShadow = true; c.receiveShadow = true; xmas.add(c);
-    blob(side * x, z, 7, 7);
-  }
-  /* What belongs on the table at Christmas, set out behind and beside the board: a plate of biscuits, clementines, nuts,
-     cinnamon, candy canes, pine cones, wrapped presents. All of it small and simple in shape; it is the colours and
-     the arrangement that make the table. */
-  const mat = (c, r = 0.7, extra) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, extra));
-  const put = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0, sc) => { const o = new THREE.Mesh(geo, m); o.position.set(x, Y + y, z); o.rotation.set(rx, ry, rz); if (sc) o.scale.set(sc[0], sc[1], sc[2]); o.castShadow = o.receiveShadow = true; xmas.add(o); return o; };
-  // the plate of biscuits, straight behind the board
-  const china = new THREE.MeshPhysicalMaterial({ color: 0xf7f1e6, roughness: 0.25, clearcoat: 0.8, clearcoatRoughness: 0.15 }), PX = 2, PZ = -76;
-  put(lathe([[0, 0], [6.5, 0], [7.2, 0.25], [11.4, 1.0], [12, 1.35], [11.3, 1.25], [7, 0.55], [0, 0.5]], 40), china, PX, 0, PZ); blob(PX, PZ, 27, 27);
-  put(new THREE.TorusGeometry(11.7, 0.16, 6, 48).rotateX(Math.PI / 2), capMat, PX, 1.32, PZ);
-  const dough = mat(0xd9a05c, 0.8), jam = mat(0xb01224, 0.25), sugar = mat(0xf4ead8, 0.9), cookie = new THREE.CylinderGeometry(2.3, 2.3, 0.55, 18), jamGeo = new THREE.CylinderGeometry(0.95, 0.95, 0.12, 12), kipferl = new THREE.TorusGeometry(1.7, 0.6, 8, 14, Math.PI * 1.05).rotateX(Math.PI / 2);
-  for (const [x, z, y] of [[-4.2, 2.6, 0], [0.6, 4.6, 0], [4.6, 1.4, 0], [-1.2, 3.4, 0.56]]) { put(cookie, dough, PX + x, 0.85 + y, PZ + z, 0, rnd() * 6); put(jamGeo, jam, PX + x, 1.17 + y, PZ + z); }
-  for (const [x, z, r] of [[-5, -3, 0.4], [-1.6, -4.6, 2.2], [4.4, -3.6, 4]]) put(kipferl, sugar, PX + x, 1.15, PZ + z, 0, r, 0);
-  for (const [x, z, r, y] of [[1.6, -0.4, 0.5, 0.75], [6.4, -1.6, 1.7, 0.6]]) { const c = new THREE.Mesh(starGeo, starMats); c.position.set(PX + x, Y + y, PZ + z); c.rotation.y = r; c.scale.setScalar(0.85); c.castShadow = true; xmas.add(c); }
-  // clementines with a leaf, left of the plate
-  const peel = mat(0xe8650c, 0.62), leaf = mat(0x2f6b2c, 0.6), stalk = mat(0x4a3a1c, 0.8), fruit = new THREE.SphereGeometry(3.1, 22, 16), leafGeo = new THREE.SphereGeometry(1, 10, 6);
-  for (const [x, z, k] of [[-19, -72, 1], [-25.2, -75.5, 0], [-21.6, -78.4, 1]]) {
-    put(fruit, peel, x, 2.85, z, 0, rnd() * 6, 0, [1, 0.9, 1]); blob(x, z, 9, 9); put(new THREE.CylinderGeometry(0.22, 0.3, 0.6, 6), stalk, x, 5.75, z);
-    if (k) put(leafGeo, leaf, x + 1.4, 5.7, z + 0.4, 0.2, rnd() * 6, 0.25, [2.1, 0.16, 1]);
-  }
-  // nuts and a bundle of cinnamon, right of the plate
-  const shell = mat(0xb98a52, 0.75), hazel = mat(0x8a5426, 0.6), nut = new THREE.SphereGeometry(1.5, 12, 9);
-  for (const [x, z, h] of [[21, -72, 0], [24.6, -74.6, 0], [18.6, -76.8, 0], [26.6, -70.6, 1], [22.6, -78.6, 1], [16.4, -71.6, 1]]) put(nut, h ? hazel : shell, x, h ? 1.0 : 1.4, z, rnd() * 3, rnd() * 6, 0, h ? [0.7, 0.68, 0.7] : [1.12, 0.95, 0.98]);
-  blob(21.5, -74.5, 20, 16);
-  const bark = mat(0x8a4a22, 0.85), stick = new THREE.CylinderGeometry(0.55, 0.55, 10, 8).rotateZ(Math.PI / 2);
-  for (const [dx, dy, dz] of [[0, 0.55, 0], [0.2, 0.55, 1.1], [0.1, 1.5, 0.55]]) put(stick, bark, -38 + dx, dy, -79 + dz, 0, 0.5);
-  put(new THREE.TorusGeometry(1.25, 0.14, 6, 16).rotateY(Math.PI / 2), mat(0xb3121c, 0.5), -38, 0.95, -78.5, 0, 0.5); blob(-38, -78.5, 15, 8, -0.5);
-  // candy canes
-  const stripes = (() => { const cv = canvasOf(64, 64), cx = cv.getContext('2d'); cx.fillStyle = '#f8f4ee'; cx.fillRect(0, 0, 64, 64); cx.strokeStyle = '#c8141e'; cx.lineWidth = 12; for (let i = -64; i < 128; i += 32) { cx.beginPath(); cx.moveTo(i, 0); cx.lineTo(i + 64, 64); cx.stroke(); } return texOf(cv, { repeat: [9, 1] }); })();
-  const canePts = [new THREE.Vector3(-6.5, 0, 0), new THREE.Vector3(2.5, 0, 0)]; for (let i = 1; i <= 8; i++) { const a = -Math.PI / 2 + i * Math.PI / 8 * 1.05; canePts.push(new THREE.Vector3(2.5 + Math.cos(a) * 2.2, 0, 2.2 + Math.sin(a) * 2.2)); }
-  const cane = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(canePts), 40, 0.6, 10), caneMat = new THREE.MeshPhysicalMaterial({ map: stripes, roughness: 0.25, clearcoat: 0.8 });
-  put(cane, caneMat, 40, 0.6, -70, 0, 0.5); put(cane, caneMat, 42, 1.2, -71.5, 0, -0.75, 0.12); blob(41, -70, 20, 12);
-  // pine cones
-  const coneMat = mat(0x6a4426, 0.85, { flatShading: true }), coneGeo = lathe([[0, 0], [1.6, 0.4], [2.3, 1.6], [2.1, 3.2], [1.3, 4.8], [0.4, 5.8], [0, 6]], 9);
-  for (const [x, z, r] of [[-47, -68, 1.3], [-50.5, -72, -0.4], [50, -62, 0.9]]) { put(coneGeo, coneMat, x, 2.1, z, Math.PI / 2, 0, r); blob(x, z, 10, 8, r); }
-  // presents, wrapped and tied, at the back corners
-  const paper = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, clearcoat: 0.3 }), bowGeo = new THREE.TorusGeometry(1.7, 0.42, 8, 16);
-  const gift = (x, z, w, h, d, rot, col, band) => {
-    const g = new THREE.Group(), rib = paper(band), box = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), paper(col));
-    const r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.12, h + 0.12, d * 0.16), rib), r2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h + 0.12, d + 0.12), rib);
-    const b1 = new THREE.Mesh(bowGeo, rib), b2 = new THREE.Mesh(bowGeo, rib); b1.position.set(-1.5, h / 2 + 1.1, 0); b2.position.set(1.5, h / 2 + 1.1, 0); b1.rotation.set(0, 0.5, 0.5); b2.rotation.set(0, -0.5, -0.5);
-    for (const o of [box, r1, r2, b1, b2]) { o.castShadow = true; o.receiveShadow = true; g.add(o); }
-    g.position.set(x, Y + h / 2, z); g.rotation.y = rot; xmas.add(g); blob(x, z, w * 1.7, d * 1.7, -rot);
-  };
-  gift(-66, -74, 17, 11, 15, 0.35, 0xa3161c, 0xe2bd62); gift(-52, -88, 13, 9, 13, -0.3, 0x1f5a3a, 0xf3ead8); gift(-63, -76, 9, 6, 9, 0.9, 0xe2bd62, 0xa3161c);
-  xmas.children[xmas.children.length - 2].position.y = Y + 11 + 3;        // the small golden one sits on top of the red one
-  gift(70, -70, 15, 10, 14, -0.4, 0xf3ead8, 0xa3161c); gift(84, -58, 11, 8, 11, 0.5, 0x1f5a3a, 0xe2bd62);
-  // the tree in the room behind
-  const tree = new THREE.Sprite(new THREE.SpriteMaterial({ map: treeTex, fog: false, depthWrite: false })); tree.position.set(150, Y + 86, -520); tree.scale.set(210, 280, 1); xmas.add(tree);
-  scene.add(xmas);
-})();
+/* ---------- the table and the Christmas room round it: stube.js; the light on table and board: optik.js ---------- */
+const stube = baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodField, paintWood, grain });
+scene.add(stube.immer, stube.fest, stube.raum, stube.raumFest);
+scene.background = new THREE.Color(0x1a100a);
+const flames = stube.kerzen.map(([x, y, z]) => {
+  const f = new THREE.Sprite(flameMat), h = new THREE.Sprite(haloMat);
+  f.center.set(0.5, 0.3); f.position.set(x, y, z); h.position.set(x, y + 1, z); h.scale.setScalar(34); stube.fest.add(h, f); return f;
+});
+for (const o of wirft) o.layers.enable(WIRFT);
+for (const g of [stube.immer, stube.fest]) g.traverse((o) => { if (o.isMesh && o.name !== 'tisch' && o.name !== 'decke') o.layers.enable(WIRFT); });
+const ofen = backofen(renderer, scene, { C, TABLE_Y, TISCH, lampe: lamp.position }), nach = nachbild(renderer, { RDISC: C.R_DISC, HDISC: C.H_DISC, HFOKUS: R_OUT });
+ofen.fuer(stube.tischMat, 'tisch'); ofen.fuer(stube.deckeMat, 'tisch'); for (const m of brettMat) ofen.fuer(m, 'brett');
+let spiegel = null;
+function lichtNeu() {                            // the decoration comes or goes: mirror picture and shadows are worked out again
+  const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), alt = spiegel, da = stube.raumFest.visible;
+  s.add(stube.raum, stube.spiegelLampe); if (da) s.add(stube.raumFest);
+  spiegel = pm.fromScene(s, 0.012, 1, 900); scene.add(stube.raum, stube.raumFest);
+  scene.environment = spiegel.texture; scene.environmentIntensity = 0.5; if (alt) alt.dispose(); pm.dispose();
+  ofen.start(stube.fest.visible ? stube.kerzen : []); shadowFrames = 20;
+}
 function applyXmas() {
-  xmas.visible = !!settings.xmas; shadowFrames = 20;
-  if (waxMat) { waxMat.color.set(settings.xmas ? 0xa3161c : 0xf7e8c6); waxMat.emissive.set(settings.xmas ? 0x5a0a08 : 0x8a4a14); }
+  stube.fest.visible = stube.raumFest.visible = !!settings.xmas; candleLight.visible = !!settings.xmas; lichtNeu();
   const b = $('xmasBtn'); if (b) b.setAttribute('aria-pressed', String(!!settings.xmas));
 }
 
@@ -1975,9 +1780,8 @@ function tick(dt) {
   snd.ambient(dt);
   const fl = 0.86 + 0.1 * Math.sin(now / 90) + 0.07 * Math.sin(now / 37) + 0.05 * Math.sin(now / 13);
   candleLight.intensity = 900 * fl;
-  flameSprite.scale.set(5 * (0.9 + 0.15 * fl), 8.5 * fl, 1); haloSprite.material.opacity = 0.34 * fl;
-  for (const f of flames) f.scale.copy(flameSprite.scale);
-  if (xmas.visible) for (const g of twinkle) g.material.opacity = 0.62 + 0.3 * Math.sin(now / 1000 * g.userData.f + g.userData.ph);
+  haloMat.opacity = 0.2 * fl; ofen.uFl.value = fl; stube.takt(now / 1000, fl);
+  for (let i = 0; i < flames.length; i++) flames[i].scale.set(3.6 * (0.9 + 0.15 * fl), 7 * (fl + 0.05 * Math.sin(now / 110 + i * 2)), 1);
   placeCamera();
   syncMeshes(dt);
   for (const l of labels) placeLabel(l);
@@ -1986,17 +1790,26 @@ let frameDt = 0.016, lastT = 0;
 function render() {
   if (G.phase !== 'aim' || replay || ptr.mode === 'grab') shadowFrames = 20;
   if (shadowFrames > 0) { shadowFrames--; renderer.shadowMap.needsUpdate = true; }
-  renderer.render(scene, cam); drawFx(frameDt);
+  for (let i = 0; i < 3; i++) ofen.schritt();
+  stube.pxH.value = renderer.domElement.height / 2 * cam.projectionMatrix.elements[5];
+  nach.zeichne(scene, cam, frameDt, replay ? replay.ms.map((q) => q[1]) : meshes.values()); drawFx(frameDt);
 }
-/* A phone that cannot draw sixty pictures a second gets a slightly coarser picture instead of a stuttering one. Judged
-   on two seconds of frames at a time; never raised again, so it does not waver. */
-const pace = { n: 0, sum: 0 };
+/* A phone that cannot draw sixty pictures a second gets a slightly coarser picture instead of a stuttering one, step by
+   step: fewer pixels, then without lens and ambient occlusion, then the bare picture. Judged on two seconds at a time. */
+const pace = { n: 0, sum: 0, skip: 90, last: 0, back: null };
+function setDpr(v) { DPR = v; renderer.setPixelRatio(v); layout(); }
 function watchPace(raw) {
   if (raw > 0.25) return;                              // the page was in the background
+  if (pace.skip > 0) { pace.skip--; return; }          // the first frames still work out light and shaders
   pace.n++; pace.sum += raw;
   if (pace.n < 120) return;
   const avg = pace.sum / pace.n; pace.n = 0; pace.sum = 0;
-  if (avg > 0.0235 && DPR > 1.3) { DPR = Math.max(1.25, DPR - 0.375); renderer.setPixelRatio(DPR); layout(); }
+  if (pace.back && avg > pace.last * 0.93) { pace.back(); pace.back = null; pace.skip = Infinity; return; }      // it did not help: the phone itself holds the pace (saving power), so the good picture stays
+  pace.back = null;
+  if (avg <= 0.0235) return;
+  const d = DPR, q = nach.stufe; pace.last = avg; pace.skip = 10;
+  if (d > 1.7) setDpr(1.625); else if (q > 0) nach.stufe = q - 1; else if (d > 1.3) setDpr(1.25); else { pace.skip = Infinity; return; }
+  pace.back = () => { nach.stufe = q; setDpr(d); };
 }
 function frame(now) {
   const raw = (now - lastT) / 1000 || 0.016, dt = Math.min(0.05, raw);
@@ -2014,5 +1827,6 @@ function start() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
+window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; } };      // for the figure opposite
 if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });
