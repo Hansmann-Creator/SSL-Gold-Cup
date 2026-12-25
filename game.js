@@ -1227,7 +1227,7 @@ const net = {
     lobbyUi();
   },
   set(patch) { if (this.room) this.room.presence(patch).catch(() => {}); },
-  announce() { this.set({ on: true, cid: this.cid, st: M && M.mode === 'online' ? packState() : null, shot: null, aim: 0 }); },
+  announce() { this.set({ on: true, cid: this.cid, fig: settings.fig || 'frida', st: M && M.mode === 'online' ? packState() : null, shot: null, aim: 0 }); },
   enter() {                                   // "two phones" chosen in the menu, or someone is waiting and this phone joins
     this.fresh = false; $('joinChip').hidden = true;
     if (window.CrokLink && !(window.claude && window.claude.use) && !this.code) {      // outside Claude: open a room and put its code into the address
@@ -1640,6 +1640,7 @@ function sendTap(sx, sy) {
   fingerTap(b.x, b.z, seat, true);
 }
 function showEmo(i, own) {
+  if (!own && window.__sitz && window.__sitz.emo(i)) return;            // the figure opposite plays the face itself
   const el = $(own ? 'emoOut' : 'emoIn');
   el.textContent = EMO[i]; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
 }
@@ -1650,6 +1651,7 @@ function sendEmo(i) {
   emoAt = now; net.set({ emo: [i, ++emoN] }); showEmo(i, true);
 }
 function heardExtras(pr) {                     // each new tap and each new face of the other phone, once
+  if (window.__sitz) window.__sitz.hoert(pr);  // which figure the other one has picked
   const t = pr.tap, m = pr.emo, num = (v) => typeof v === 'number' && Number.isFinite(v);
   if (Array.isArray(t) && t.length === 3 && t.every(num)) { const k = String(t[2]); if (tapSeen !== null && k !== tapSeen && Math.hypot(t[0], t[1]) <= 70) fingerTap(t[0], t[1], 1 - seat, false); tapSeen = k; } else if (tapSeen === null) tapSeen = '';
   if (Array.isArray(m) && m.length === 2 && m.every(num)) { const k = String(m[1]); if (emoSeen !== null && k !== emoSeen && EMO[m[0]]) showEmo(m[0], false); emoSeen = k; } else if (emoSeen === null) emoSeen = '';
@@ -1846,6 +1848,7 @@ const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
 window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; },
+  sg, C, settings, saveSettings, farben: () => SETS[curSet < 0 ? 0 : curSet].hud, replay: () => replay,
   K, ROUNDS, net, toScreen, resetView, nameOf, seat: () => seat, hist: () => hist,
   heim: (c) => { c.copy(cam, false); const p = headPose(SX0, EL_HOME, FW0, 0, 0); c.position.set(p[0], p[1], p[2]); c.lookAt(p[3], 0, p[4]); c.setViewOffset(view.W, view.H, 0, -view.shift, view.W, view.H); c.updateMatrixWorld(true); } };      // for the figure opposite
 if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };

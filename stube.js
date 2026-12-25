@@ -1,10 +1,10 @@
 /* The Christmas room: an oak table with an embroidered cloth, what lies on it, and the living room round it.
    Everything here stands still. The things on the table are real, lit objects; the room is lit once while it is being
    built (its light is stored in the vertices), so it costs next to nothing to draw. Units are centimetres, the middle of
-   the board is 0/0/0, the player sits at +z. The place opposite (x -15 to 40, z beyond -79) stays free of tall things. */
+   the board is 0/0/0, the player sits at +z. The person opposite sits close to the board: their arms need the place behind it (x -30 to 30, z beyond -40). */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 
-export const TISCH = { x0: -98, x1: 98, z0: -104, z1: 80 };           // the edges of the table top
+export const TISCH = { x0: -98, x1: 98, z0: -64, z1: 80 };           // the edges of the table top
 const FLOOR = -78, CLOTH_R = 60, V2 = (a) => a.map((p) => new THREE.Vector2(p[0], p[1]));
 
 export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodField, paintWood, grain }) {
@@ -151,15 +151,15 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
      player; between them, straight behind the board, only a low row of twigs, so the place opposite stays in view. */
   const arcP = (a, R) => [R * Math.sin(a), -R * Math.cos(a)];
   for (const s of [-1, 1]) for (let i = 0; i < 38; i++) {
-    const t = i / 37, a = s * (0.1 + t * 2.0), voll = Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) , R = 52.5 + (i % 3 - 1) * 2.4 + rnd() * 1.4, [x, z] = arcP(a, R), tang = a + (s > 0 ? 0 : Math.PI), [wx, wz] = [Math.cos(tang), Math.sin(tang)];
+    const t = i / 37, a = s * (0.66 + t * 1.46), voll = Math.sin(Math.min(1, t * 1.25 + 0.12) * Math.PI) , R = 52.5 + (i % 3 - 1) * 2.4 + rnd() * 1.4, [x, z] = arcP(a, R), tang = a + (s > 0 ? 0 : Math.PI), [wx, wz] = [Math.cos(tang), Math.sin(tang)];
     zweig(x, Y + (i % 3) * 0.5, z, Math.atan2(wz, wx) + ((i % 3) - 1) * 0.55 + (rnd() - 0.5) * 0.3, 9 + 5 * voll + rnd() * 3, 0.9 + voll * 1.6 + rnd() * 0.8);
   }
-  for (const [x, z, d, l] of [[-84, -84, 0.5, 15], [-80, -92, 1.0, 13], [82, -78, 2.6, 15], [80, -90, 2.1, 13], [-84, 44, -0.5, 12], [-86, 47, 0.2, 11], [86, 42, 3.5, 12], [87, 46, 2.8, 11]]) zweig(x, Y, z, d, l, 1.3);
+  for (const [x, z, d, l] of [[-90, -36, 0.9, 12], [-60, -50, 0.5, 12], [90, -34, 2.2, 12], [64, -40, 2.6, 12], [-84, 44, -0.5, 12], [-86, 47, 0.2, 11], [86, 42, 3.5, 12], [87, 46, 2.8, 11]]) zweig(x, Y, z, d, l, 1.3);
 
   const kugel = (a, R, r, c, mat = glanz) => { const [x, z] = arcP(a, R); kugelXZ(x, z, r, c, mat); };
   const kugelXZ = (x, z, r, c, mat = glanz, y = 0) => { const m = at(x, Y + y + r, z, (rnd() - 0.5) * 1.1, rnd() * 6, (rnd() - 0.5) * 1.1); mat.add(ball(r, 28, 18), m, c); metall.add(cyl(r * 0.2, r * 0.24, r * 0.26, 12), m.clone().multiply(at(0, r * 1.04, 0)), 0xe2bd62); metall.add(new THREE.TorusGeometry(r * 0.13, r * 0.035, 6, 14), m.clone().multiply(at(0, r * 1.26, 0)), 0xe2bd62); };
   const ROT = 0x9c0f18, GOLD = 0xd9a63a, CREME = 0xe9dcc4, TANNE = 0x17553a;
-  for (const s of [-1, 1]) for (const [a, R, r, c, m] of [[0.2, 48.6, 2.1, GOLD, metall], [0.48, 49.4, 2.9, ROT], [0.66, 48.2, 1.9, CREME], [1.0, 48.8, 2.5, GOLD, metall], [1.22, 49.2, 3.1, ROT], [1.42, 48.2, 1.9, TANNE], [1.66, 49.4, 2.6, GOLD, metall], [1.92, 49.6, 2.4, ROT]]) kugel(s * a, R + rnd() * 0.6, r, c, m || glanz);
+  for (const s of [-1, 1]) for (const [a, R, r, c, m] of [[0.72, 48.4, 2.6, ROT], [0.86, 48.2, 1.9, CREME], [1.0, 48.8, 2.5, GOLD, metall], [1.22, 49.2, 3.1, ROT], [1.42, 48.2, 1.9, TANNE], [1.66, 49.4, 2.6, GOLD, metall], [1.92, 49.6, 2.4, ROT]]) kugel(s * a, R + rnd() * 0.6, r, c, m || glanz);
 
   // candles
   const teller = [[0, 0], [4.6, 0], [5.4, 0.5], [5.7, 1.1], [5.3, 1.1], [4.4, 0.5], [0, 0.45]];
@@ -169,15 +169,15 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
     kerzen.push([x, Y + y + h + 1, z]);
   };
   // left behind the board: three candles of different height, close together, with cones at their feet
-  kerze(-29.5, -61, 12.5); kerze(-40, -57.5, 8); kerze(-37.5, -68.5, 16.5, 2.5, 0xeadfc8);
+  kerze(-54, -44, 12.5); kerze(-42.5, -56.5, 7.5); kerze(-54, -56, 16.5, 2.5, 0xeadfc8);
   // right behind the board, answering them
-  kerze(41, -58.5, 9.5); kerze(50, -66, 14, 2.5, 0xeadfc8);
+  kerze(44, -56.5, 9); kerze(55, -53, 14, 2.5, 0xeadfc8);
   // one at either side, where the garland ends
   kerze(-61.5, 21, 7); kerze(61.5, 21, 7);
 
   // pine cones: scales set in spirals
   const zapfen = (x, z, rot, k = 1) => { const m = at(x, Y + 2.05 * k, z, 0, rot, 1.45, k); matt.add(ball(1, 10, 8), m.clone().multiply(at(0, 2.7, 0, 0, 0, 0, 1.3, 3.0, 1.3)), 0x3a2212); const sch = new THREE.ConeGeometry(0.85, 1.5, 5).rotateX(1.95).translate(0, 0, 0.55); for (let i = 0; i < 52; i++) { const u = i / 52, a = i * 2.39996, R = 1.55 * Math.sin(Math.PI * Math.pow(0.12 + u * 0.83, 0.8)); matt.add(sch, m.clone().multiply(at(Math.sin(a) * R, 0.2 + u * 5.2, Math.cos(a) * R, 0, a, 0, 0.9 - u * 0.35)), i % 3 ? 0x7a5030 : 0x94683f); } };
-  zapfen(-49.5, -62, 0.7); zapfen(-51.4, -54.2, 2.2, 0.85); zapfen(32.5, -65.5, -0.5, 0.9); zapfen(68, 13, 1.1); zapfen(-69, 14, 2.4, 0.9); zapfen(-20.5, -60, 0.4, 0.75);
+  zapfen(-64, -57, 0.7, 0.9); zapfen(63.5, -58, 2.2, 0.85); zapfen(68, 13, 1.1); zapfen(-69, 14, 2.4, 0.9);
 
   // plate of biscuits, right hand side
   const china = 0xf4eee2, PX = 74, PZ = -16, stern = new THREE.Shape();
@@ -191,18 +191,18 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
     for (const [x, z, r, y] of [[-6, -2.4, 0.4, 0], [-2.6, -5.6, 2.2, 0], [2.6, -6.2, 4, 0], [-4, -4, 1.2, 0.8]]) matt.add(kipferl, at(px + x * k, Y + 1.25 + y, pz + z * k, 0, r, 0, k), 0xf4ead8);
     zimt(px + 1.4 * k, Y + 0.6, pz - 0.8 * k, 0.5, 0.9 * k); zimt(px + 6.4 * k, Y + 0.7, pz - 2 * k, 1.7, 0.85 * k); zimt(px + 3.8 * k, Y + 1.3, pz - 1.6 * k, 0.9, 0.85 * k, 0.12);
   };
-  keksteller(PX, PZ); keksteller(12, -72, 0.82);        // the second plate stands low in front of the place opposite
-  for (const [x, z, r] of [[47, -48, 0.3], [51.4, -45.6, 1.1], [-58, -40, 0.7], [-62.5, -37, 1.5], [62, 29, 0.4], [-63, 30, 1.0], [-23, -70, 0.2], [27, -64, 0.9]]) zimt(x, Y + 0.02, z, r, 0.92);
+  keksteller(PX, PZ); keksteller(66, 57, 0.82);
+  for (const [x, z, r] of [[49, -44.5, 0.3], [53.4, -42, 1.1], [-59.5, -35, 0.7], [-63.5, -32, 1.5], [62, 29, 0.4], [-63, 30, 1.0]]) zimt(x, Y + 0.02, z, r, 0.92);
 
   // a bowl of clementines, left
   const schale = (x, z, k = 1) => { lack.add(lathe([[0, 0], [4.4, 0], [4.6, 0.5], [8, 2.6], [10.6, 6.2], [10.9, 6.9], [10.4, 6.8], [7.6, 3.2], [4.2, 1.2], [0, 1.1]], 40), at(x, Y, z, 0, 0, 0, k), 0x2c5a4a); };
   const frucht = (x, y, z, blatt) => { matt.add(ball(3.1, 24, 18), at(x, y, z, 0, rnd() * 6, 0, 1, 0.9, 1), rnd() < 0.5 ? 0xe8650c : 0xee7415); matt.add(cyl(0.22, 0.3, 0.6, 6), at(x, y + 2.85, z), 0x4a3a1c); if (blatt) gruen.add(ball(1, 12, 7), at(x + 1.5, y + 2.9, z + 0.4, 0.2, rnd() * 1.5, 0.25, 2.3, 0.14, 1.05), 0x2f6b2c); };
   schale(-75, -20); for (const [x, y, z, b] of [[-3.6, 6.2, 2.6, 1], [3.4, 6.2, 2.9, 0], [0.2, 6.2, -3.8, 1], [-0.1, 10.6, 0.6, 1], [5.2, 6.8, -2.2, 0], [-5.0, 6.9, -2.0, 0]]) frucht(-75 + x, Y + y, -20 + z, b);
-  frucht(-12.5, Y + 2.8, -64.5, 1); frucht(-9.5, Y + 2.8, -71, 0); frucht(-16.4, Y + 2.8, -70.2, 1);
+  frucht(-63.5, Y + 2.8, -24, 1); frucht(-62, Y + 2.8, -17, 0);
 
   // nuts, cinnamon, orange slices, candy canes
   const nuss = ball(1.5, 14, 10), nus = (x, z, h) => matt.add(nuss, at(x, Y + (h ? 1 : 1.35), z, rnd() * 3, rnd() * 6, 0, h ? 0.7 : 1.12, h ? 0.68 : 0.95, h ? 0.7 : 0.98), h ? 0x8a5426 : 0xb98a52);
-  for (const [x, z, h] of [[-60, -8, 0], [-63.5, -5.5, 0], [-61.4, -2.8, 1], [-58.6, -12.2, 1], [-65.8, -9.8, 1], [23, -61, 0], [26.6, -59.4, 1], [60, 1.5, 0], [63.2, 3.4, 0], [60.6, 5.6, 1], [22.6, -65, 1]]) nus(x, z, h);
+  for (const [x, z, h] of [[-60, -8, 0], [-63.5, -5.5, 0], [-61.4, -2.8, 1], [-58.6, -12.2, 1], [-65.8, -9.8, 1], [60, 1.5, 0], [63.2, 3.4, 0], [60.6, 5.6, 1]]) nus(x, z, h);
   const stange = cyl(0.55, 0.55, 10, 10, true).rotateZ(Math.PI / 2), buendel = (x, z, r) => { const m = at(x, Y, z, 0, r, 0); for (const [dy, dz] of [[0.55, 0], [0.55, 1.12], [1.5, 0.56]]) matt.add(stange, m.clone().multiply(at(0, dy, dz)), 0x8a4a22); band.add(new THREE.TorusGeometry(1.25, 0.16, 6, 16).rotateY(Math.PI / 2), m.clone().multiply(at(0, 0.95, 0.5)), 0xa3161c); };
   buendel(-64, 3, 0.6); buendel(62, -34, -0.7);
   const scheibe = cyl(2.6, 2.6, 0.35, 28); for (const [x, z] of [[-59.5, 37.5], [-64, 39.5], [60, 37], [65, 38.6]]) { matt.add(scheibe, at(x, Y + 0.25, z, rnd() * 0.12, 0, 0.05), 0xc4580f); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; matt.add(cyl(0.72, 0.72, 0.06, 3), at(x + Math.cos(a) * 1.4, Y + 0.46, z + Math.sin(a) * 1.4, 0, -a + 0.5, 0), 0xf2a23c); } }
@@ -211,8 +211,8 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
   stock.add(stockG, at(58, Y + 0.6, -42, 0, 0.5, 0)); stock.add(stockG, at(60, Y + 1.3, -43.5, 0, -0.75, 0.1));
 
   // presents on the table, at its corners
-  packen(papier, band, -72, Y, -86, 21, 12, 17, 0.32, 0, 0xe6c983); packen(papier, band, -73, Y + 12, -87, 12, 7, 11, -0.25, 3, 0xa3161c); packen(papier, band, -53, Y, -92, 13, 8, 12, -0.35, 1, 0xf0e2c4, 1.1);
-  packen(papier, band, 73, Y, -88, 20, 10, 18, -0.3, 2, 0xa3161c); packen(papier, band, 72, Y + 10, -89, 12, 9, 12, 0.4, 5, 0xe6c983); packen(papier, band, 54, Y, -90, 12, 13, 12, 0.25, 4, 0xe6c983, 1.1);
+  packen(papier, band, -81, Y, -51, 21, 12, 17, 0.32, 0, 0xe6c983); packen(papier, band, -82, Y + 12, -51, 12, 7, 11, -0.25, 3, 0xa3161c); 
+  packen(papier, band, 81, Y, -51, 20, 10, 18, -0.3, 2, 0xa3161c); packen(papier, band, 80, Y + 10, -51, 12, 9, 12, 0.4, 5, 0xe6c983); 
   packen(papier, band, -84, Y, 62, 16, 7, 12, 0.4, 7, 0xa3161c); packen(papier, band, 85, Y, 62, 14, 9, 13, -0.35, 1, 0xf0e2c4);
 
   // the mug belongs to the table all year round; at Christmas it holds cocoa with a candy cane
@@ -310,7 +310,7 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
     for (let e = 0; e < 7; e++) { R.add(box(44, 4, 180, 1, 1, 8), at(bx + 20, FLOOR + 2 + e * 37.5, bz), 0x6a4225); if (e < 6) for (let z = -84; z < 80;) { const w = 3.5 + r() * 5; if (r() < 0.07) { z += 14; continue; } const h = 22 + r() * 10; R.add(box(22 + r() * 6, h, w), at(bx + 22, FLOOR + 4 + e * 37.5 + h / 2, bz + z + w / 2), [0x7a2222, 0x2a4a3a, 0x283a5a, 0xc9a35c, 0xd8cbb2, 0x5a3218, 0x8c4a24][(r() * 7) | 0]); z += w + 0.4; } } }
   R.add(cyl(1.4, 1.4, 150, 8), at(262, FLOOR + 75, -352), 0xb98a3c); R.add(cyl(17, 19, 5, 24), at(262, FLOOR + 2, -352), 0xb98a3c); { const m = new THREE.Mesh(cyl(19, 30, 36, 28, true), basis({ color: new THREE.Color(2.0, 1.3, 0.72), side: THREE.DoubleSide })); m.position.set(262, FLOOR + 160, -352); raum.add(m); }
   { const s = (w, h, d, x, y, z, rx = 0) => { const g = kiste(w, h, d, Math.min(w, h, d) * 0.28); R.add(g, at(-108, FLOOR, -262, 0, 0.45, 0).multiply(at(x, y, z, rx)), 0x39584c); }; s(84, 26, 78, 0, 30, 0); s(82, 74, 22, 0, 72, -32, -0.16); s(18, 48, 78, -42, 42, 2); s(18, 48, 78, 42, 42, 2); }
-  { const h = 0x7a4a28, st = (w, hh, d, x, y, z, rx = 0) => R.add(kiste(w, hh, d, 0.8), at(12, FLOOR, -150).multiply(at(x, y, z, rx)), h); for (const s of [-1, 1]) st(4, 100, 4.4, s * 20, 50, -20, -0.05); for (const [y, hh] of [[92, 10], [76, 6], [62, 6]]) st(38, hh, 2.4, 0, y, -21 - (y - 50) * 0.05); st(46, 4.5, 44, 0, 45, 0); for (const s of [-1, 1]) st(4, 44, 4, s * 19, 22, 19); }
+  { const h = 0x7a4a28, st = (w, hh, d, x, y, z, rx = 0) => R.add(kiste(w, hh, d, 0.8), at(4, FLOOR, -112).multiply(at(x, y, z, rx)), h); for (const s of [-1, 1]) st(4, 100, 4.4, s * 20, 50, -20, -0.05); for (const [y, hh] of [[92, 10], [76, 6], [62, 6]]) st(38, hh, 2.4, 0, y, -21 - (y - 50) * 0.05); st(46, 4.5, 44, 0, 45, 0); for (const s of [-1, 1]) st(4, 44, 4, s * 19, 22, 19); }
   const rahmen = (x, y, w, h, wandZ, c) => { R.add(box(w, h, 3, 2, 2, 1), at(x, y, wandZ), 0xb98a3c); R.add(box(w - 7, h - 7, 3.4, 2, 2, 1), at(x, y, wandZ + 0.3), 0xeee4d0); R.add(box(w - 19, h - 19, 3.8, 2, 2, 1), at(x, y, wandZ + 0.5), c); };
   rahmen(182, 74, 44, 58, HW + 3, 0x47624e); rahmen(232, 92, 34, 34, HW + 3, 0x9a5a38); rahmen(232, 48, 34, 40, HW + 3, 0x2f4a68);
   raum.add(R.mesh(basis({ side: THREE.DoubleSide })));

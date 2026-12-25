@@ -14,4 +14,5 @@ Jede Änderung kommt zuerst hierher und danach mit denselben Dateien in Claude, 
 - `game.js` Spiel, Kamera, Partie · `physics.js` Steine und Regeln · `sound.js` Klang
 - `stube.js` Tisch, Weihnachtsschmuck, Zimmer · `optik.js` Licht und Nachbearbeitung
 - `zettel.js` Zählzettel auf dem Tisch, Werte am Rundenende · `ui/`, `frida.jpg`, `oskar.jpg` Bilder der Oberfläche
+- `figuren.js` die Figuren Frida und Oskar · `sitz.js` ihr Platz am Brett, Hand am Stein, Reaktionen, Auswahl im Menü
 - `link.js`, `mqtt.min.js`, `qrcode.js`, `verbindung.html` Verbindung und QR-Code auf der Webseite
