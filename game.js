@@ -1255,7 +1255,7 @@ const net = {
     this.fresh = false; $('joinChip').hidden = true;
     if (window.CrokLink && !(window.claude && window.claude.use) && !this.code) {      // outside Claude: open a room and put its code into the address
       this.code = Array.from({ length: 6 }, () => 'abcdefghjkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 31)]).join('');
-      try { history.replaceState(null, '', '#spiel-' + this.code); } catch (e) { location.hash = 'spiel-' + this.code; }
+      try { history.replaceState(null, '', location.href.split('#')[0] + '#spiel-' + this.code); } catch (e) { location.hash = 'spiel-' + this.code; }
       this.connect();
     }
     leaveMatch(); wipeBoard(); resetView();

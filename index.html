@@ -2,6 +2,54 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<script>
+/* Immer der neueste Stand. Der Webseiten-Dienst raw.githack.com gibt unter der Zweig-Adresse zuerst seine alte Kopie heraus und holt
+   die neue erst danach; ein Zusatz wie ?v=2 hilft nicht. Darum fragt die Seite GitHub nach dem neuesten Commit und öffnet dessen eigene
+   Adresse, dort passen alle Dateien zusammen. In der Adresszeile steht weiter der feste Link, auch für QR-Code und Lesezeichen.
+   Antwortet GitHub nicht, läuft das Spiel mit dem, was da ist. In Claude und beim Testen auf dem Rechner tut das hier nichts. */
+(function () {
+  if (location.hostname !== 'raw.githack.com') return;
+  var REPO = 'Hansmann-Creator/SSL-Gold-Cup', FEST = '/' + REPO + '/crokinole/index.html', H = document.documentElement;
+  var m = /^\/[^/]+\/[^/]+\/([0-9a-f]{40})\//.exec(location.pathname), sha = m ? m[1] : '', wann = '', sprung = {};
+  try { sprung = JSON.parse(sessionStorage.getItem('crok-sprung')) || {}; sessionStorage.removeItem('crok-sprung'); } catch (e) { /* ignore */ }
+  if (sha) {
+    var b = document.createElement('base'); b.href = location.href.split('#')[0]; document.head.appendChild(b);
+    try { history.replaceState(null, '', FEST + location.hash); } catch (e) { /* ignore */ }
+  }
+  function neuester() {
+    var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, 3000);
+    return fetch('https://api.github.com/repos/' + REPO + '/commits?sha=crokinole&per_page=1', { cache: 'no-store', signal: ab.signal })
+      .then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (l) { clearTimeout(t); if (!/^[0-9a-f]{40}$/.test(l[0].sha)) throw 0; return { sha: l[0].sha, wann: l[0].commit.committer.date }; });
+  }
+  function hin(n) {
+    try { sessionStorage.setItem('crok-sprung', JSON.stringify(n)); } catch (e) { /* ignore */ }
+    location.replace('/' + REPO + '/' + n.sha + '/index.html' + location.hash);
+  }
+  function zeige() {
+    var el = document.getElementById('mStand'); if (!el) return;
+    var d = new Date(wann);
+    el.textContent = wann ? 'Stand: ' + d.toLocaleDateString('de-DE', { day: 'numeric', month: 'long' }) + ', ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr' : 'Stand nicht geprüft';
+    el.hidden = false;
+  }
+  function fertig() { H.style.visibility = ''; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', zeige); else zeige(); }
+  if (sha && sprung.sha === sha) { wann = sprung.wann; fertig(); }
+  else {
+    H.style.visibility = 'hidden';
+    neuester().then(function (n) { if (n.sha !== sha) return hin(n); wann = n.wann; fertig(); }).catch(fertig);
+  }
+  // die alte Kopie unter der festen Adresse gleich mit auffrischen
+  if (sha) fetch(FEST, { cache: 'reload' }).catch(function () {});
+  // wer nach einer Weile zu einem offenen Tab zurückkommt, bekommt im Menü ebenfalls den neuesten Stand
+  var weg = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { weg = Date.now(); return; }
+    var menu = function () { var e = document.getElementById('menu'); return e && e.classList.contains('open'); };
+    if (!weg || Date.now() - weg < 60000 || !menu()) return;
+    neuester().then(function (n) { if (n.sha !== sha && menu()) hin(n); }).catch(function () {});
+  });
+})();
+</script>
 <meta name="theme-color" content="#1a0e07">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -417,6 +465,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   .mUnten{gap:7px}#mSets button{height:38px}#mSets img{width:43px;height:32px}
   #menu .mTaste{min-height:52px;padding:4px 10px 8px}#menu .mTaste.haupt{min-height:62px}#menu .mTaste.haupt b{font-size:21px}#menu .links button{min-height:40px}
 }
+#mStand{margin:-8px 0 0;text-align:center;font:500 12.5px/16px var(--display);color:#f3dcb8;text-shadow:0 1px 2px rgba(15,5,0,.8)}
 @media (max-height:600px) and (orientation:portrait){.mWrap h1{display:none}}
 /* Rundenende: oben liegt das ausgezählte Brett offen */
 #round{place-items:end center;background:linear-gradient(transparent 45%,rgba(20,8,2,.5))}
@@ -485,6 +534,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <button class="mTaste haupt" id="mOnline"><b>Zu zweit spielen</b><small id="mOnlineSub">Live gegeneinander</small></button>
     <div class="mZwei"><button class="mTaste" id="mLocal"><b>Ein Handy</b><small>abwechselnd</small></button><button class="mTaste" id="mSolo"><b>Üben</b><small>allein</small></button></div>
     <div class="links"><button id="mTut">Tutorial</button><button id="mHelp">Regeln</button><button id="mHist">Verlauf</button></div>
+    <p id="mStand" hidden></p>
   </div>
 </div></div>
 <div id="hist" class="ov"><div class="card">

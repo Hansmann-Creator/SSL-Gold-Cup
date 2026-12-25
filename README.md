@@ -5,6 +5,10 @@ keinem Workflow veröffentlicht.
 
 Aufruf: https://raw.githack.com/Hansmann-Creator/SSL-Gold-Cup/crokinole/index.html
 
+Der feste Link öffnet immer den neuesten Commit: raw.githack.com gibt unter der Zweig-Adresse zuerst eine veraltete Kopie aus,
+deshalb fragt das Skript oben in `index.html` GitHub nach dem neuesten Commit und wechselt auf dessen Adresse. Das Skript muss
+dort als Erstes stehen bleiben. Adressen mit `#…` im Spiel immer aus `location.href` bilden, nicht nur `'#…'` setzen (wegen `<base>`).
+
 ## Es gibt nur eine Fassung
 
 Dieser Zweig ist der maßgebliche Stand. Das Spiel in Claude besteht aus genau denselben Dateien (alle außer dieser hier):
