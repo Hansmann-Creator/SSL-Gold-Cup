@@ -1,15 +1,18 @@
 /* Wer sitzt gegenüber? Setzt die gewählte Figur an den Tisch, führt ihre Hand am Stein und lässt sie auf das Spiel antworten.
    Zwei Handys: gegenüber sitzt die Figur, die der andere gewählt hat. Ein Handy: die Figur dessen, der gerade wartet.
    Im Menü sitzt dort die eigene Wahl, damit man sie sieht. */
-import { figur, NAMEN } from './figuren.js';
+import { figur, lade, NAMEN } from './figuren.js';
 const S = window.__szene, { THREE, scene, C } = S, KANTE = -64, SEITE = 4, GROSS = 0.92, KLEIN = 0.7, $ = (i) => document.getElementById(i);
 const EMO = ['winkt', 'klatscht', 'staunt', 'verlegen', 'weint', 'jubelt'], DAUER = [2.4, 2.4, 2.4, 2.6, 3.2, 2.6];
 const licht = new THREE.SpotLight(0xffe2c4, 1.5, 0, 0.42, 0.9, 0); licht.position.set(-34, 78, 40); licht.target.position.set(SEITE, 30, KANTE - 10); scene.add(licht, licht.target);
 
-const cache = {}; let akt = null, wer = '', farbe = '', mass = GROSS, gegner = null, bis = 0;
+const cache = {}, offen = {}; let akt = null, wer = '', farbe = '', mass = GROSS, gegner = null, bis = 0;
 const kennt = (w) => typeof w === 'string' && Object.hasOwn(NAMEN, w), wahl = () => (kennt(S.settings.fig) ? S.settings.fig : 'frida'), andere = (w) => (w === 'santa' ? 'rentier' : w === 'oskar' ? 'frida' : w === 'frida' ? 'oskar' : 'santa');
 function setze(w, f) {
   if (w !== wer) {
+    // Modellierte Figuren kommen erst bei Bedarf übers Netz; bis dahin bleibt sitzen, wer schon da ist
+    if (!cache[w] && !offen[w]) { const l = lade(w); offen[w] = l ? l.catch(() => {}).then(() => { offen[w] = 'da'; S.dirty(); besetze(); }) : 'da'; }
+    if (!cache[w] && offen[w] !== 'da') return akt;
     if (akt) scene.remove(akt.group);
     akt = cache[w] || (cache[w] = figur(THREE, w, f)); akt.group.position.set(SEITE, S.TABLE_Y, KANTE); akt.group.scale.setScalar(mass); scene.add(akt.group); akt.setMood('ruhig'); akt.setGreif(null); akt.setUmsehen(0, 0, 0); wer = w; farbe = ''; bis = 0; S.dirty();
   }
@@ -107,7 +110,7 @@ function schritt(now) {
   let d = G.aimDisc; if (G.phase === 'moving') { let v = 4; for (const q of S.world().discs) if (q.st === 0) { const s = Math.hypot(q.vx, q.vz); if (s > v) { v = s; d = q; } } }
   if (d) blick.set(d.x * sg, 0, d.z * sg); else blick.set(0, 0, 0);
   if (sucht && !holt && G.phase !== 'moving') blick.set(-schau[3], 0, -schau[4]);
-  else if ((akt.mood !== 'ruhig' && akt.mood !== 'zielt') || (!stein && G.phase !== 'moving' && Math.floor(now / 2600) % 3 === 0)) blick.copy(S.cam.position);      // zwischendurch ein Blick zum Mitspieler
+  else if (($('menu') && $('menu').classList.contains('open')) || (akt.mood !== 'ruhig' && akt.mood !== 'zielt') || (!stein && G.phase !== 'moving' && Math.floor(now / 2600) % 3 === 0)) blick.copy(S.cam.position);      // zwischendurch ein Blick zum Mitspieler
   if (bis && now > bis) { bis = 0; akt.setMood('ruhig'); }
   if (akt.update((now - t0) / 1000, blick)) S.dirty();
 }
