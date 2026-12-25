@@ -333,12 +333,13 @@ const lacq = (dark, light, seed) => new THREE.MeshPhysicalMaterial({ map: discFa
 const metal = (c) => new THREE.MeshStandardMaterial({ color: c, metalness: 1, roughness: 0.27, envMapIntensity: 2.2, side: THREE.DoubleSide });
 const stone = (dark, light, seed, g) => new THREE.MeshPhysicalMaterial({ map: discFace(dark, light, seed, g), roughness: 0.22, clearcoat: 0.7, clearcoatRoughness: 0.1, envMapIntensity: 1.3, side: THREE.DoubleSide });
 const glass = (c) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.05, clearcoat: 1, clearcoatRoughness: 0.03, transparent: true, opacity: 0.84, envMapIntensity: 2.4, side: THREE.DoubleSide });
+/* Five looks, one physics: a set changes only what the discs look like, never how they slide or bounce. */
 const SETS = [
-  { name: 'Farbe', who: ['Blau', 'Rot'], hud: ['#4c9bff', '#ff6455'], make: () => [lacq('#1c50b4', '#3277e0', 40), lacq('#b02a20', '#de4a3a', 41)] },
-  { name: 'Holz', who: ['Ahorn', 'Nuss'], hud: ['#f3d9a4', '#b98152'], make: () => [lacq('#c79f62', '#f3dcae', 42), lacq('#2c170b', '#6b4125', 43)] },
-  { name: 'Metall', who: ['Silber', 'Gold'], hud: ['#d7dee6', '#ecbb4c'], make: () => [metal(0xe2e7ec), metal(0xe2aa3a)] },
-  { name: 'Stein', who: ['Weiß', 'Schwarz'], hud: ['#f6f2ea', '#8f979f'], make: () => [stone('#a9a299', '#faf7f1', 44, 0.35), stone('#0c0e11', '#565c64', 45, 3)] },
-  { name: 'Glas', who: ['Grün', 'Rot'], hud: ['#45d898', '#ff5c74'], make: () => [glass(0x12a568), glass(0xd41f3e)] }];
+  { art: 'Lackiertes Holz', who: ['Blau', 'Rot'], hud: ['#4c9bff', '#ff6455'], make: () => [lacq('#1c50b4', '#3277e0', 40), lacq('#b02a20', '#de4a3a', 41)] },
+  { art: 'Naturholz', who: ['Ahorn', 'Nuss'], hud: ['#f3d9a4', '#b98152'], make: () => [lacq('#c79f62', '#f3dcae', 42), lacq('#2c170b', '#6b4125', 43)] },
+  { art: 'Metall', who: ['Silber', 'Gold'], hud: ['#d7dee6', '#ecbb4c'], make: () => [metal(0xe2e7ec), metal(0xe2aa3a)] },
+  { art: 'Naturstein', who: ['Weiß', 'Schwarz'], hud: ['#f6f2ea', '#8f979f'], make: () => [stone('#a9a299', '#faf7f1', 44, 0.35), stone('#0c0e11', '#565c64', 45, 3)] },
+  { art: 'Glas', who: ['Grün', 'Rot'], hud: ['#45d898', '#ff5c74'], make: () => [glass(0x12a568), glass(0xd41f3e)] }];
 let curSet = -1;
 const discMat = (o) => { const S = SETS[curSet < 0 ? 0 : curSet]; return (S.mats || (S.mats = S.make()))[o]; };
 const meshes = new Map();
@@ -1778,7 +1779,7 @@ showSliders();
 function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; $('emoBar').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
 SETS.forEach((S, i) => {
   const b = document.createElement('button'), sw = document.createElement('img'); b.type = 'button'; b.dataset.set = i; sw.src = 'ui/pair' + i + '.webp'; sw.alt = '';
-  b.append(sw, S.name); b.addEventListener('click', () => { snd.resume(); settings.set = i; saveSettings(); if (!M) applySet(i); else for (const x of $('mSets').children) x.setAttribute('aria-pressed', String(+x.dataset.set === i)); });
+  b.append(sw, S.art + ', ' + S.who.join(' gegen ')); b.addEventListener('click', () => { snd.resume(); settings.set = i; saveSettings(); if (!M) applySet(i); else for (const x of $('mSets').children) x.setAttribute('aria-pressed', String(+x.dataset.set === i)); });
   $('mSets').appendChild(b);
 });
 click('btnReplay', askReplay);
