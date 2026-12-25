@@ -1,7 +1,7 @@
 /* Der Zählzettel: ein Blatt Papier, auf dem mitgeschrieben wird. Es ist ein echtes Objekt der Szene, bekommt also Licht
    und Perspektive wie alles andere.
    - Es liegt fest auf dem Tisch, vorn rechts neben dem Brett, und rührt sich nicht. Quer lehnt es auf einem kleinen Pult.
-   - Ist es beim Vorbeugen oder Umschauen nicht im Blick, steht der Stand so lange als schmaler Streifen am Bildrand.
+   - Der Stand hängt außerdem als kleiner Zettel immer oben in der Leiste (#zPin).
    - Am Rundenende blickt man von oben aufs Brett, und an jedem Stein klebt sein Wert.
    Braucht window.__szene aus game.js, das seinerseits einmal je Bild takt() ruft. */
 const S = window.__szene, { THREE, scene } = S, $ = (i) => document.getElementById(i);
@@ -94,18 +94,12 @@ function pultBauen(quer, w, d, f) {
   vier(o[0], o[1], o[2], o[3]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; vier(o[j], o[i], u[i], u[j]); }
   pult.geometry.dispose(); pult.geometry = new THREE.BufferGeometry(); pult.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pult.geometry.computeVertexNormals();
 }
-/* Ist der Zettel gerade lesbar im Bild? */
-const streifen = $('zStand'), felder = streifen.children; let gelesen = '';
-function imBlick() {
-  const { W, H: Hs } = S.view; let x0 = 1e9, x1 = -1e9;
-  for (const [i, j] of ECKEN) { ecke(i * 0.9, j * 0.9).project(S.cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hs; if (v.z > 1 || x < -4 || x > W + 4 || y < 0 || y > Hs + 4) return false; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
-  return x1 - x0 > B * 0.55;
-}
-function streife(z, da) {
-  const zeig = !!z && z.play && da && !imBlick(); if (streifen.hidden === zeig) streifen.hidden = !zeig;
-  if (!zeig) return;
-  const t = z.sp[z.r].join() + z.turn; if (t === gelesen) return; gelesen = t;
-  [0, 1].forEach((s) => { felder[s].textContent = '● ' + z.sp[z.r][s]; felder[s].classList.toggle('dran', z.turn === s); });
+/* Der angepinnte Zettel oben in der Leiste: derselbe Stand, auf das Nötigste gekürzt. */
+const pin = $('zPin'), siege = (n) => String(Math.floor(n)).replace(/^0$/, n % 1 ? '' : '0') + (n % 1 ? '½' : '');
+function pinne(z, u) {
+  pin.classList.toggle('ueben', !z);
+  pin.innerHTML = z ? [0, 1].map((s) => `<div class="i${s}${z.turn === s ? ' dran' : ''}"><b>${z.sp[z.r][s]}</b><i style="--n:${z.left[s]}"></i></div>`).join(`<div class="mitte"><span>${z.weg ? 'getrennt' : 'Runde ' + (z.r + 1) + '/' + S.ROUNDS}</span><span>${siege(z.pts[0] / 2)} : ${siege(z.pts[1] / 2)}</span></div>`)
+    : [['im Loch', u[0]], ['Schüsse', u[1]], ['Serie', u[2]]].map(([n, w], i) => `<div class="${i === 1 ? 'mitte' : ''}"><b>${w}</b><small>${n}</small></div>`).join('');
 }
 
 /* ---------- das Titelbild: die gewählte Figur füllt die Bühne zwischen Logo und Namen ---------- */
@@ -212,8 +206,7 @@ function takt(dt) {
   titelbild(dt, $('menu').classList.contains('open'));
   if (ende) for (const [e, d] of liste) { const p = S.toScreen(d.x, 1, d.z); e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%) rotate(var(--r))`; }
   if (blatt.visible !== da) { blatt.visible = da; S.dirty(); } if (pult.visible !== (da && pultDa)) pult.visible = da && pultDa;
-  streife(z, da);
   const u = [S.G.tw, S.G.shots, S.G.streak], k = z ? JSON.stringify(z) : 'u' + u;
-  if (da && k !== key) { key = k; if (z) malePartie(z); else maleUeben(u); tex.needsUpdate = true; }
+  if (da && k !== key) { key = k; if (z) malePartie(z); else maleUeben(u); pinne(z, u); tex.needsUpdate = true; }
 }
 window.__zettel = { takt, blatt, papier, q, buehne };
