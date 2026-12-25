@@ -1,6 +1,6 @@
 /* Der Zählzettel: ein Blatt Papier, auf dem mitgeschrieben wird. Es ist ein echtes Objekt der Szene, bekommt also Licht
    und Perspektive wie alles andere.
-   - Es liegt fest auf dem Tisch, vorn links neben dem Brett, und rührt sich nicht. Quer lehnt es auf einem kleinen Pult.
+   - Es liegt fest auf dem Tisch, vorn rechts neben dem Brett, und rührt sich nicht. Quer lehnt es auf einem kleinen Pult.
    - Ist es beim Vorbeugen oder Umschauen nicht im Blick, steht der Stand so lange als schmaler Streifen am Bildrand.
    - Am Rundenende blickt man von oben aufs Brett, und an jedem Stein klebt sein Wert.
    Braucht window.__szene aus game.js, das seinerseits einmal je Bild takt() ruft. */
@@ -45,7 +45,7 @@ scene.add(pult); pult.visible = false;
 blatt.add(schatten, papier, stift, stiftSchatten); blatt.visible = false; scene.add(blatt);
 
 /* Wo es liegt: Gesucht ist einmal je Bildschirmgröße das Rechteck auf dem Tisch, das vom normalen Sitz aus ein Feld in
-   der linken unteren Ecke füllt, ohne das Brett zu berühren. Danach bleibt es dort liegen. */
+   der rechten unteren Ecke füllt, ohne das Brett zu berühren. Danach bleibt es dort liegen. */
 const auge = new THREE.PerspectiveCamera(), strahl = new THREE.Raycaster(), ndc = new THREE.Vector2(), v = new THREE.Vector3();
 const ECKEN = [[-1, -1], [1, -1], [1, 1], [-1, 1]], OBEN = new THREE.Vector3(0, 1, 0);
 const q = { p: new THREE.Vector3(), w: 0, d: 0 }, N = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), A = new THREE.Vector3(), lage = new THREE.Matrix4();
@@ -58,9 +58,9 @@ function messen() {
   cv.width = Math.round(B * Q); cv.height = Math.round(H * Q); tex.dispose(); legen(W, Hs, quer); S.dirty(); return true;
 }
 function legen(W, Hs, quer) {
-  S.heim(auge); const links = parseFloat(css('--sl')) || 0, unten = parseFloat(css('--sb')) || 0;
+  S.heim(auge); const rechts = parseFloat(css('--sr')) || 0, unten = parseFloat(css('--sb')) || 0;
   for (let b = B; b > B * 0.6; b *= 0.96) {
-    const hh = b * 0.5, cx = links + 12 + b / 2, cy = Hs - unten - 9 - hh / 2;
+    const hh = b * 0.5, cx = W - rechts - 12 - b / 2, cy = Hs - unten - 9 - hh / 2;
     let mx = cx, my = cy, hoch = 0.15; q.w = 15; q.d = 10; X.set(0, 0, 0);
     for (let i = 60; i--;) {
       treffer(cx, cy, A.set(0, S.TABLE_Y + hoch, 0), OBEN, q.p); A.copy(q.p);

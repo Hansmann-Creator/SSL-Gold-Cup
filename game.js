@@ -1132,8 +1132,8 @@ let T = null;
 const TUT = [
   { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
   { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
-  { title: 'Ausrichten', text: 'Tippe oben auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, mit zwei Fingern zoomst du.', poll: () => T.sawAim && T.moved && G.mode === 'flick',
-    hint: () => (T.sawAim && T.moved ? 'Gut. Tippe jetzt oben auf „Schnipsen“, dann kannst du schnipsen.' : null) },
+  { title: 'Ausrichten', text: 'Tippe unten links auf das Pfeilkreuz. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, mit zwei Fingern zoomst du.', poll: () => T.sawAim && T.moved && G.mode === 'flick',
+    hint: () => (T.sawAim && T.moved ? 'Gut. Tippe unten links auf den Stein, dann kannst du wieder schnipsen.' : null) },
   { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Schieb den Stein zurecht oder ziele etwas anders, und nochmal.',
     setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
 ];
@@ -1414,7 +1414,7 @@ function lobbyUi() {
   t.textContent = msg; t.classList.toggle('wait', wait);
 }
 /* ---------- touch ----------
-   Two modes, switched with the button at the top (#modeBtn, setMode):
+   Two modes, switched with the button at the bottom left (#modeBtn, setMode):
    - 'flick', "Schnipsen": every touch is a flick attempt. The finger has to come from outside the disc and strike it
      in one quick stroke; a finger laid on the disc, or a slow push, does nothing. The view does not move in this mode.
      While it is the other player's turn a tap is shown to them.
