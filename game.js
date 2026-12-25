@@ -474,6 +474,13 @@ function placeCamera() {
   cs.rx = m[0]; cs.rz = m[2]; cs.sq = clamp(m[9], 0.12, 1);
   const seit = view.seit || 0;                  // the picture moved aside while a sheet covers the right half (zettel.js)
   cam.setViewOffset(W, H, seit, -view.shift, W, H);
+  /* The title screen: view.buehne says where on the screen the figure opposite belongs and how large (zettel.js). */
+  const b = view.buehne;
+  if (b && b.m > 0.001) {
+    const F = toScreen(b.px, b.py, b.pz), k = 1 + (b.z - 1) * b.m;
+    cam.setViewOffset(W, H, seit + F.x - (F.x + (b.x - F.x) * b.m) / k, -view.shift + F.y - (F.y + (b.y - F.y) * b.m) / k, W / k, H / k);
+    return;
+  }
   const z = cs.zoom;
   if (z > 1.002 || cs.shake > 0.01) {
     const F = toScreen(0, 0, 0), sh = cs.shake * 9;
@@ -1393,7 +1400,7 @@ function linkLobby() {
 function lobbyUi() {
   const sub = $('mOnlineSub'), n = net.peers.filter((p) => !p.sameTab && p.kind === 'viewer').length;
   $('mOnline').classList.toggle('pulse', net.waiting);
-  sub.textContent = net.waiting ? 'Mitspieler wartet schon: tippen, und es geht los' : net.link ? 'Link oder QR-Code weitergeben, kein Konto nötig' : net.status === 'none' ? 'In dieser Ansicht nicht verfügbar' : net.status === 'connecting' ? 'Verbindung wird aufgebaut …' : n ? (n === 1 ? 'Eine weitere Person hat die Seite gerade offen' : n + ' weitere Personen haben die Seite offen') : 'Live gegeneinander, jeder an seinem Gerät';
+  sub.textContent = net.waiting ? 'Mitspieler wartet schon: tippen, und es geht los' : net.link ? 'zwei Handys, per Link oder QR-Code' : net.status === 'none' ? 'In dieser Ansicht nicht verfügbar' : net.status === 'connecting' ? 'Verbindung wird aufgebaut …' : n ? (n === 1 ? 'Eine weitere Person hat die Seite gerade offen' : n + ' weitere Personen haben die Seite offen') : 'Live gegeneinander, jeder an seinem Gerät';
   if (!$('lobby').classList.contains('open')) return;
   if (net.link) return linkLobby();
   const t = $('lobbyText'), help = $('lobbyHelp');

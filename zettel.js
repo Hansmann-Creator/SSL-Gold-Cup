@@ -1,9 +1,7 @@
 /* Der Zählzettel: ein Blatt Papier, auf dem mitgeschrieben wird. Es ist ein echtes Objekt der Szene, bekommt also Licht
    und Perspektive wie alles andere.
-   - Es liegt vorn in der Ecke, die der Stein gerade nicht braucht. Schiebt man den Stein auf die andere Seite, rutscht
-     das Blatt hinüber, damit der Finger beim Schnipsen freie Bahn hat.
-   - Es kommt mit, wenn man sich umsieht: Als zöge man es am Tisch mit sich, folgt es dem Blick mit etwas Trägheit und
-     liegt danach wieder gleich groß und gleich lesbar in seiner Ecke.
+   - Es liegt fest auf dem Tisch, vorn links neben dem Brett, und rührt sich nicht. Quer lehnt es auf einem kleinen Pult.
+   - Ist es beim Vorbeugen oder Umschauen nicht im Blick, steht der Stand so lange als schmaler Streifen am Bildrand.
    - Am Rundenende blickt man von oben aufs Brett, und an jedem Stein klebt sein Wert.
    Braucht window.__szene aus game.js, das seinerseits einmal je Bild takt() ruft. */
 const S = window.__szene, { THREE, scene } = S, $ = (i) => document.getElementById(i);
@@ -28,8 +26,6 @@ const blatt = new THREE.Group(), geo = new THREE.PlaneGeometry(1, 1, 16, 10).rot
 { const p = geo.attributes.position;                                                            // die Ecken heben sich ein wenig
   for (let i = 0; i < p.count; i++) { const x = p.getX(i) * 2, z = p.getZ(i) * 2, e = Math.max(0, Math.abs(x) * 0.55 + Math.abs(z) * 0.45 - 0.72); p.setY(i, e * e * (x > 0 ? 5 : 2)); }
   geo.computeVertexNormals(); }
-/* Das Blatt liegt obenauf, auch wenn gerade Plätzchen oder die Zarge darunter sind: immer zuletzt gezeichnet, Tiefe trotzdem geschrieben. */
-const obenauf = (o, n) => { o.material.depthFunc = THREE.AlwaysDepth; o.material.transparent = true; o.renderOrder = n; return o; };
 const papier = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: tex, emissiveMap: tex, emissive: 0xffffff, emissiveIntensity: 0.3, color: 0x9c958a, roughness: 0.92, transparent: true })); papier.receiveShadow = true;
 const schatten = (() => {
   const k = document.createElement('canvas'); k.width = k.height = 64; const c = k.getContext('2d'), d = c.createImageData(64, 64);
@@ -44,63 +40,95 @@ const stift = new THREE.Group();
   teil(new THREE.ConeGeometry(0.09, 0.3, 8), m(0x1d1a1a), 4.82);
   teil(new THREE.CylinderGeometry(0.31, 0.31, 0.6, 14), m(0xd9ab4a, 0.3), -4.2); }
 const stiftSchatten = schatten.clone();
-obenauf(schatten, 50); obenauf(stiftSchatten, 51); obenauf(papier, 52); stift.children.forEach((o, i) => obenauf(o, 53 + i));
+const pult = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ color: 0x6a2e14, roughness: 0.5 })); pult.castShadow = pult.receiveShadow = true;
+scene.add(pult); pult.visible = false;
 blatt.add(schatten, papier, stift, stiftSchatten); blatt.visible = false; scene.add(blatt);
 
-/* Wo es liegt: Gesucht ist das Rechteck auf dem Tisch, das im Bild ein festes Feld in der Ecke füllt. Beim
-   Umsehen hinkt es dem Feld ein wenig nach und dreht sich dabei leicht, wie Papier, das man über Stoff zieht. */
+/* Wo es liegt: Gesucht ist einmal je Bildschirmgröße das Rechteck auf dem Tisch, das vom normalen Sitz aus ein Feld in
+   der linken unteren Ecke füllt, ohne das Brett zu berühren. Danach bleibt es dort liegen. */
 const auge = new THREE.PerspectiveCamera(), strahl = new THREE.Raycaster(), ndc = new THREE.Vector2(), v = new THREE.Vector3();
-const ECKEN = [[-1, -1], [1, -1], [1, 1], [-1, 1]], glatt = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-const q = { p: new THREE.Vector3(), w: 0, d: 0, mx: 0, my: 0, ox: 0, oy: 0, l: 0 }, zug = new THREE.Vector2(), N = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), A = new THREE.Vector3(), lage = new THREE.Matrix4();
-let B = 0, H = 0, fuer = '', seite = 0, wo = 0, unten = 0, links = 0, rechts = 0, gross = 1, dreh = 0;
-function treffer(x, y, p, n, ziel) { ndc.set(x / S.view.W * 2 - 1, 1 - y / S.view.H * 2); strahl.setFromCamera(ndc, auge); const { origin: o, direction: d } = strahl.ray, c = d.dot(n); return ziel.copy(d).multiplyScalar(c < -0.02 ? Math.min(400, v.copy(p).sub(o).dot(n) / c) : 200).add(o); }
+const ECKEN = [[-1, -1], [1, -1], [1, 1], [-1, 1]], OBEN = new THREE.Vector3(0, 1, 0);
+const q = { p: new THREE.Vector3(), w: 0, d: 0 }, N = new THREE.Vector3(), X = new THREE.Vector3(), Z = new THREE.Vector3(), A = new THREE.Vector3(), lage = new THREE.Matrix4();
+let B = 0, H = 0, fuer = '';
+function treffer(x, y, p, n, ziel) { ndc.set(x / S.view.W * 2 - 1, 1 - y / S.view.H * 2); strahl.setFromCamera(ndc, auge); const { origin: o, direction: d } = strahl.ray; return ziel.copy(d).multiplyScalar(v.copy(p).sub(o).dot(n) / d.dot(n)).add(o); }
 const ecke = (i, j) => v.copy(q.p).addScaledVector(X, i * q.w / 2).addScaledVector(Z, j * q.d / 2);
 function messen() {
-  const { W, H: Hs } = S.view, k = W + 'x' + Hs; if (k === fuer) return false;
-  fuer = k; unten = parseFloat(css('--sb')) || 0; links = parseFloat(css('--sl')) || 0; rechts = parseFloat(css('--sr')) || 0;
-  B = W > Hs ? Math.min(250, W * 0.29) : Math.min(286, W * 0.68); H = B * 0.5;
-  cv.width = Math.round(B * Q); cv.height = Math.round(H * Q); tex.dispose(); q.l = 0; return true;
+  const { W, H: Hs } = S.view, k = W + 'x' + Hs + ':' + S.view.shift.toFixed(1); if (k === fuer) return false;
+  fuer = k; const quer = W > Hs; B = quer ? Math.min(196, W * 0.23) : Math.min(212, W * 0.52); H = B * 0.5;
+  cv.width = Math.round(B * Q); cv.height = Math.round(H * Q); tex.dispose(); legen(W, Hs, quer); S.dirty(); return true;
 }
-const OBEN = new THREE.Vector3(0, 1, 0), P0 = new THREE.Vector3();
-function legen(dt, sofort) {
-  const { W, H: Hs } = S.view, cam = S.cam;
-  auge.copy(cam, false); auge.updateMatrixWorld(true);
-  /* Vorgebeugt wird das Blatt etwas kleiner: dann zählt das Brett. */
-  const g1 = 1 - 0.24 * glatt(0.6, 1, S.cs.fw) * (1 - glatt(0.35, 0.9, S.cs.el)), b = B * g1, hh = H * g1, e = wo * wo * (3 - 2 * wo);
-  let cx = (links + 14 + b / 2) * (1 - e) + (W - rechts - 14 - b / 2) * e, cy = Hs - unten - hh / 2 - 14; gross = g1;
-  /* Trägheit: Wo läge das Blatt jetzt im Bild, wenn es liegen geblieben wäre? Von dort zieht es weich in seine Ecke, höchstens eine Fingerbreite zurück. */
-  if (sofort || !q.l) zug.set(0, 0);
-  else { v.copy(q.p).project(auge); const k = Math.exp(-dt * 8); zug.set(((v.x + 1) / 2 * W - cx - q.ox) * k, ((1 - v.y) / 2 * Hs - cy - q.oy) * k); const m = zug.length(), g = 24 * Math.tanh(m / 24); if (m > 0.01) zug.multiplyScalar(g / m); else zug.set(0, 0); }
-  cx += zug.x; cy += zug.y; dreh = zug.x * 0.005;
-  /* Hochkant liegt das Blatt flach auf dem Tuch. Quer ist der Blick so weit, dass es in der Ecke schief gezogen wirkte:
-     dort lehnt es sich dem Spieler entgegen. Die Zeilen laufen immer waagrecht im Bild, bis auf einen Hauch. */
-  const tuch = P0.set(0, S.TABLE_Y + 0.2, 0); treffer(cx, cy, tuch, OBEN, A);
-  N.copy(OBEN); if (W > Hs) N.lerp(v.copy(auge.position).sub(A).normalize(), 0.72).normalize();
-  X.set(1, 0, 0).applyQuaternion(auge.quaternion); X.addScaledVector(N, -X.dot(N)).normalize();
-  X.applyAxisAngle(N, 0.04 * (1 - 2 * e) + Math.sin(e * Math.PI) * 0.14 + dreh); Z.crossVectors(X, N);
-  const neu = !q.l; if (neu) { q.mx = cx; q.my = cy; q.l = 1; q.w = 15; q.d = 10; }
-  for (let i = neu || sofort ? 24 : 8; i--;) {
-    treffer(q.mx, q.my, A, N, q.p);
-    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
-    for (const [i2, j] of ECKEN) { ecke(i2, j).project(auge); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hs; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
-    const kw = Math.pow(b / (x1 - x0), 0.6), kd = Math.pow(hh * 1.05 / (y1 - y0), 0.6);
-    q.w = Math.min(120, Math.max(1, q.w * kw)); q.d = Math.min(120, Math.max(0.5, q.d * kd)); q.mx += (cx - (x0 + x1) / 2) * 0.7; q.my += (cy - (y0 + y1) / 2) * 0.7;
+function legen(W, Hs, quer) {
+  S.heim(auge); const links = parseFloat(css('--sl')) || 0, unten = parseFloat(css('--sb')) || 0;
+  for (let b = B; b > B * 0.6; b *= 0.96) {
+    const hh = b * 0.5, cx = links + 12 + b / 2, cy = Hs - unten - 9 - hh / 2;
+    let mx = cx, my = cy, hoch = 0.15; q.w = 15; q.d = 10; X.set(0, 0, 0);
+    for (let i = 60; i--;) {
+      treffer(cx, cy, A.set(0, S.TABLE_Y + hoch, 0), OBEN, q.p); A.copy(q.p);
+      N.copy(OBEN); if (quer) N.lerp(v.copy(auge.position).sub(A).normalize(), 0.7).normalize();
+      if (!X.lengthSq()) X.set(1, 0, 0).applyQuaternion(auge.quaternion);
+      X.addScaledVector(N, -X.dot(N)).normalize(); Z.crossVectors(X, N); treffer(mx, my, A, N, q.p);
+      let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, tief = 1e9;
+      for (const [i2, j] of ECKEN) { tief = Math.min(tief, ecke(i2, j).y); v.project(auge); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hs; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+      q.w *= Math.pow(b / (x1 - x0), 0.5); q.d *= Math.pow(hh * 1.05 / (y1 - y0), 0.5); mx += (cx - (x0 + x1) / 2) * 0.5; my += (cy - (y0 + y1) / 2) * 0.5;
+      if (quer) hoch += (S.TABLE_Y + 0.9 - tief) * 0.5;                                          // auf dem Pult berührt die untere Kante fast den Tisch
+      ecke(-1, 0).project(auge); const lx = v.x * W, ly = v.y * Hs; ecke(1, 0).project(auge);    // die Zeilen laufen im Bild fast waagrecht
+      X.applyAxisAngle(N, (0.035 - Math.atan2(v.y * Hs - ly, v.x * W - lx)) * 0.5);
+    }
+    let nah = 1e9; for (let i = -1; i <= 1; i += 0.25) for (const j of [-1, 1]) { ecke(i, j); nah = Math.min(nah, Math.hypot(v.x, v.z)); }
+    stift.visible = stiftSchatten.visible = nah > S.R_OUT + 3; if (nah > S.R_OUT + 0.8) break;
   }
-  v.copy(q.p).project(auge); q.ox = (v.x + 1) / 2 * W - cx; q.oy = (1 - v.y) / 2 * Hs - cy;      // die Blattmitte liegt perspektivisch etwas neben der Feldmitte
   const { w, d } = q, f = w / 15;
   blatt.position.copy(q.p); blatt.quaternion.setFromRotationMatrix(lage.makeBasis(X, N, Z));
   papier.scale.set(w, w / 15, d); schatten.scale.set(w * 1.07, 1, d * 1.13); schatten.position.set(0.012 * w, -0.06, 0.03 * d);
   stift.scale.setScalar(f); stift.position.set(w * 0.12, 0.3 * f, -d / 2 - 0.7 * f); stift.rotation.y = 0.06;
   stiftSchatten.scale.set(9.6 * f, 1, 1.1 * f); stiftSchatten.position.set(w * 0.13, -0.04, -d / 2 - 0.55 * f); stiftSchatten.rotation.y = 0.06;
+  pultBauen(quer, w, d, f);
 }
-/* Liegt der eigene Stein trotzdem darunter, wird das Blatt durchsichtig. */
-let sicht = 1;
-function durchsicht(dt, a) {
-  let z = 1;
-  if (a) { const p = S.toScreen(a.x, 0, a.z), b = B * gross, h = H * gross, e = wo > 0.5, x0 = e ? S.view.W - rechts - 14 - b : links + 14; if (p.x > x0 - 14 && p.x < x0 + b + 14 && p.y > S.view.H - unten - 26 - h) z = 0.3; }
-  sicht += (z - sicht) * Math.min(1, dt * 9); if (Math.abs(sicht - z) < 0.01) sicht = z;
-  papier.material.opacity = sicht; schatten.material.opacity = sicht; stift.visible = stiftSchatten.visible = sicht > 0.6;
+/* Das Pult: ein Keil aus dunklem Holz, oben so groß wie Blatt und Stift, unten steht er auf dem Tisch. */
+let pultDa = false;
+function pultBauen(quer, w, d, f) {
+  pultDa = quer; if (!quer) return;
+  const o = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => new THREE.Vector3().copy(q.p).addScaledVector(N, -0.12).addScaledVector(X, i * (w / 2 + 0.5 * f)).addScaledVector(Z, j < 0 ? -d / 2 - 1.5 * f : d / 2 + 0.4 * f));
+  const u = o.map((p) => new THREE.Vector3(p.x, S.TABLE_Y, p.z)), P = [];
+  const vier = (a, b, c, e) => { for (const p of [a, c, b, a, e, c]) P.push(p.x, p.y, p.z); };
+  vier(o[0], o[1], o[2], o[3]); for (let i = 0; i < 4; i++) { const j = (i + 1) % 4; vier(o[j], o[i], u[i], u[j]); }
+  pult.geometry.dispose(); pult.geometry = new THREE.BufferGeometry(); pult.geometry.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); pult.geometry.computeVertexNormals();
 }
+/* Ist der Zettel gerade lesbar im Bild? */
+const streifen = $('zStand'), felder = streifen.children; let gelesen = '';
+function imBlick() {
+  const { W, H: Hs } = S.view; let x0 = 1e9, x1 = -1e9;
+  for (const [i, j] of ECKEN) { ecke(i * 0.9, j * 0.9).project(S.cam); const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * Hs; if (v.z > 1 || x < -4 || x > W + 4 || y < 0 || y > Hs + 4) return false; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+  return x1 - x0 > B * 0.55;
+}
+function streife(z, da) {
+  const zeig = !!z && z.play && da && !imBlick(); if (streifen.hidden === zeig) streifen.hidden = !zeig;
+  if (!zeig) return;
+  const t = z.sp[z.r].join() + z.turn; if (t === gelesen) return; gelesen = t;
+  [0, 1].forEach((s) => { felder[s].textContent = '● ' + z.sp[z.r][s]; felder[s].classList.toggle('dran', z.turn === s); });
+}
+
+/* ---------- das Titelbild: die gewählte Figur füllt die Bühne zwischen Logo und Namen ---------- */
+const buehne = S.view.buehne = { m: 0, px: 4, py: S.TABLE_Y + 17, pz: -60, x: 0, y: 0, z: 1 };
+let imMenue = null;
+function titelbild(dt, an) {
+  if (an !== imMenue) {
+    const erst = imMenue === null; imMenue = an;
+    if (an) Object.assign(S.cs, { sxT: 0, elT: 0.3, fwT: 0.42, fx: 0, fz: 0, pxT: 0, pzT: 0 }); else if (!erst && !$('round').classList.contains('open')) S.resetView();
+    if (an && erst) { S.cs.sx = 0; S.cs.fw = 0.42; buehne.m = 1; }
+  }
+  const ziel = an ? 1 : 0; buehne.m = Math.abs(ziel - buehne.m) < 0.004 ? ziel : buehne.m + (ziel - buehne.m) * (1 - Math.exp(-dt * 6));
+  if (!an) return;
+  const r = $('mRaum').getBoundingClientRect(), { W, H: Hs } = S.view; if (!r.height) return;
+  auge.copy(S.cam, false); auge.setViewOffset(W, Hs, 0, -S.view.shift, W, Hs); auge.updateMatrixWorld(true);
+  const hoch = (y) => (1 - v.set(buehne.px, y, buehne.pz).project(auge).y) / 2 * Hs, h = hoch(buehne.py) - hoch(S.TABLE_Y + 74);
+  buehne.z = Math.max(0.8, Math.min(r.height / h, r.width / (h * 0.86))); buehne.x = r.left + r.width / 2; buehne.y = r.bottom;
+}
+function blaettern(um) { const L = [...$('mFigur').querySelectorAll('[data-w]')].filter((b) => !b.hidden), i = L.findIndex((b) => b.getAttribute('aria-pressed') === 'true'); L[(i + um + L.length) % L.length].click(); }
+$('mVor').addEventListener('click', () => blaettern(-1)); $('mNach').addEventListener('click', () => blaettern(1));
+{ let x0 = null; const m = $('mBuehne');
+  m.addEventListener('pointerdown', (e) => { x0 = e.clientX; }); addEventListener('pointercancel', () => { x0 = null; });
+  addEventListener('pointerup', (e) => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 36) blaettern(d < 0 ? 1 : -1); }); }
 
 /* ---------- was draufsteht ---------- */
 const rauschen = (() => { const k = document.createElement('canvas'); k.width = 512; k.height = 256; const c = k.getContext('2d'); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(120,80,30,${Math.random() * 0.06})`; c.fillRect(Math.random() * 512, Math.random() * 256, 1.5, 1.5); } return k; })();
@@ -159,7 +187,7 @@ function markenBauen() {
   return L;
 }
 
-/* ---------- Startmenü: der Name der Wahl steht über der Reihe ---------- */
+/* ---------- Startmenü: der Name der Wahl steht unter der Figur ---------- */
 for (const [reihe, name] of [['mFigur', 'nFigur'], ['mSets', 'nSteine']]) {
   const zeig = () => { const b = $(reihe).querySelector('[aria-pressed=true]'), t = b ? b.textContent.trim() || b.title || b.getAttribute('aria-label') || '' : ''; if ($(name).textContent !== t) $(name).textContent = t; };
   new MutationObserver(zeig).observe($(reihe), { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-pressed'] }); zeig();
@@ -179,15 +207,13 @@ function takt(dt) {
     if (rund) { Object.assign(S.cs, { sxT: 0, elT: 1.2, fwT: S.view.W > S.view.H ? 0.36 : 0, fx: 0, fz: 0, pxT: 0, pzT: S.view.W > S.view.H ? 0 : 20 }); liste = markenBauen(); }
     else { liste = []; marken.textContent = ''; S.resetView(); }
   }
-  /* Quer liegen Menü und Rundenblatt rechts: Brett und Figur rücken so lange nach links. */
-  { const ziel = S.view.W > S.view.H && S.view.H < 600 && (rund || $('menu').classList.contains('open')) ? S.view.W * 0.23 : 0, v0 = S.view.seit || 0; S.view.seit = Math.abs(ziel - v0) < 0.5 ? ziel : v0 + (ziel - v0) * (1 - Math.exp(-dt * 9)); }
+  /* Quer liegt das Rundenblatt rechts: Brett und Figur rücken so lange nach links. */
+  { const ziel = S.view.W > S.view.H && S.view.H < 600 && rund ? S.view.W * 0.23 : 0, v0 = S.view.seit || 0; S.view.seit = Math.abs(ziel - v0) < 0.5 ? ziel : v0 + (ziel - v0) * (1 - Math.exp(-dt * 9)); }
+  titelbild(dt, $('menu').classList.contains('open'));
   if (ende) for (const [e, d] of liste) { const p = S.toScreen(d.x, 1, d.z); e.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%) rotate(var(--r))`; }
-  const neuDa = da && !blatt.visible; if (blatt.visible !== da) blatt.visible = da;
-  /* Platz machen: das Blatt liegt auf der Seite, auf der der eigene Stein gerade nicht liegt. */
-  const a = S.G.aimDisc; if (a && S.G.phase === 'aim' && (!M || a.owner === S.seat())) { const x = S.toScreen(a.x, 0, a.z).x / S.view.W; if (seite === 0 && x < 0.42) seite = 1; else if (seite === 1 && x > 0.56) seite = 0; }
-  if (wo !== seite) { const t = dt / 0.45; wo = seite > wo ? Math.min(1, wo + t) : Math.max(0, wo - t); }
-  if (da) { legen(dt, neuDa || !q.l); durchsicht(dt, a && S.G.phase === 'aim' && (!M || a.owner === S.seat()) ? a : null); }
+  if (blatt.visible !== da) { blatt.visible = da; S.dirty(); } if (pult.visible !== (da && pultDa)) pult.visible = da && pultDa;
+  streife(z, da);
   const u = [S.G.tw, S.G.shots, S.G.streak], k = z ? JSON.stringify(z) : 'u' + u;
   if (da && k !== key) { key = k; if (z) malePartie(z); else maleUeben(u); tex.needsUpdate = true; }
 }
-window.__zettel = { takt, blatt, q };
+window.__zettel = { takt, blatt, papier, q, buehne };
