@@ -171,6 +171,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 @keyframes cueD{0%,40%{transform:translateX(0);opacity:1}78%{transform:translateX(62px);opacity:1}90%{transform:translateX(68px);opacity:0}100%{transform:translateX(0);opacity:0}}
 @keyframes cueL{0%,42%{opacity:0}52%{opacity:.9}80%{opacity:0}100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){#cue.show .fg,#cue.show .dk,#cue.show .ln{animation:none}}
+#rpChip{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c;font-variant-numeric:tabular-nums}
+#rpTag{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 104px);transform:translateX(-50%);padding:5px 16px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 15px var(--display);white-space:nowrap;pointer-events:none}
 #joinChip{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 58px);transform:translateX(-50%);min-height:44px;padding:8px 18px;border-radius:999px;border:2px solid #a8650c;background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606;font:700 16px var(--display);white-space:nowrap;cursor:pointer;box-shadow:0 3px 0 #a8650c}
 .big.pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 3px 0 #a8650c,0 0 0 6px rgba(255,201,74,.35)}}
@@ -239,6 +241,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #ovErr.open{display:grid}
 </style>
 <div id="cue" aria-hidden="true"><svg viewBox="0 0 132 40" width="132" height="40"><path class="tb" d="M4 33h124"/><g class="ln"><path d="M70 16h12M66 24h18"/></g><circle class="dk" cx="56" cy="22" r="9"/><g class="fg"><rect x="8" y="14" width="36" height="15" rx="7.5"/><path d="M33 17.5h7v6h-7z" class="nail"/></g></svg><span id="cueText"></span></div>
+<button id="rpChip" hidden></button>
+<div id="rpTag" hidden>Wiederholung · halbes Tempo</div>
 <button id="joinChip" hidden>Mitspieler wartet · Mitspielen</button>
 <div id="tut" hidden><b id="tutStep"></b><p id="tutText"></p><button id="tutSkip">Tutorial beenden</button></div>
 <div id="turn" hidden></div>
@@ -246,6 +250,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <div id="modes" role="group" aria-label="Was der Finger tut">
   <button class="ib" id="btnView" aria-label="Blick zurücksetzen" hidden><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v5h5"/></svg></button>
   <button id="modeFlick" aria-pressed="false">Ausrichten</button>
+  <button class="ib" id="btnReplay" aria-label="Letzten Schuss noch einmal ansehen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M11 7l-7 5 7 5V7zM20 7l-7 5 7 5V7z"/></svg></button>
 </div>
 <div id="menu" class="ov open"><div class="card">
   <h1>Crokinole</h1>
@@ -281,7 +286,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <p>Sonst ist der Schuss ungültig: Dein Stein und alle eigenen, die er bewegt hat, kommen vom Brett.</p>
     <p>Ein Stein, der die äußere Linie berührt, ist raus.</p>
     <h3>Anzeige</h3>
-    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
+    <ul class="legend"><li><i class="ic-disc"></i> Steine, die noch zu spielen sind</li><li><i class="ic-hole"></i> Punkte im Loch, sicher</li><li><b>Große Zahl:</b> der Stand, wenn die Runde jetzt endete. Was auf dem Brett liegt, kann noch weggeschossen werden.</li><li><b>Punkte neben „Runde“:</b> wer welche Runde gewonnen hat</li><li><b>Doppelpfeil unten:</b> den letzten Schuss noch einmal ansehen, in halbem Tempo. Auf zwei Handys muss der andere innerhalb von 10 Sekunden zustimmen.</li><li><b>Auge:</b> blendet alles aus. Das Auge oben rechts bleibt stehen und holt alles zurück.</li></ul>
     <h3>Zu zweit</h3>
     <p><b>Zwei Handys:</b> auf der Webseite „Zu zweit · zwei Handys“ antippen, QR-Code oder Link weitergeben. Die Partie beginnt von selbst.<br><b>Ein Handy:</b> abwechselnd schnipsen und weiterreichen.</p>
     <p>Beendete Partien stehen unter „Verlauf“, nur auf diesem Handy.</p>

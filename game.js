@@ -455,6 +455,7 @@ function restY(d) {
 const qYaw = new THREE.Quaternion(), qTilt = new THREE.Quaternion(), AX = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
 function syncMeshes(dt) {
   const sgn = sg();
+  if (replay && G.phase !== 'moving') return;      // the real discs wait unseen while the copies run
   for (const d of world.discs) {
     const m = meshes.get(d.id);
     if (!m) continue;
@@ -813,12 +814,87 @@ function launch(d, vx, vz, w = 0, fromNet = false) {
   const sp = Math.hypot(vx, vz);
   d.vx = vx; d.vz = vz; d.w = w;
   if (M && M.mode === 'online' && !fromNet) net.sendShot(d);
+  keepShot(d);
   K.beginShot(world, d);
   G.shots++; G.phi = d.phi; G.phis[d.owner] = d.phi;
   G.aimDisc = null; G.phase = 'moving'; G.movingT = 0;
   snd.flick(sp); buzz(Math.round(6 + 22 * clamp(sp / DISC_MAX, 0, 1)));
   hud();
 }
+/* ---------- replay of the last shot ----------
+   Every shot is noted as it starts: where each disc lay and how the shooter was struck. The physics gives the same
+   result for the same start, so a replay is the shot simply run again, on copies of the discs, at half speed, while the
+   real discs wait unseen. On one phone a tap starts it. On two phones one asks and the other has to agree within
+   RP_WINDOW; then it runs on both. The question travels as a short tag in what each phone tells the other anyway. */
+const RP_WINDOW = 10000;
+let lastShot = null, replay = null, rpOut = null, rpIn = null, rpSeen = null;
+const rpDone = new Set();
+function keepShot(d) {
+  lastShot = { key: (M ? M.id + '.' + (d.uid || 0) : 'p.' + G.shots), discs: world.discs.filter((x) => x.st !== GONE).map((x) => ({ o: x.owner, x: x.x, z: x.z, a: x.a, st: x.st, vx: x.vx, vz: x.vz, w: x.w, me: x === d })) };
+  rpOut = rpIn = null; $('rpChip').hidden = true;
+  if (M && M.mode === 'online') net.set({ rp: null });
+}
+const canReplay = () => !!lastShot && !replay && G.phase === 'aim' && (!M || M.phase === 'play') && !T;
+function askReplay() {
+  if (!canReplay()) return;
+  if (!M || M.mode !== 'online') return startReplay();
+  if (rpIn && performance.now() - rpIn.at < RP_WINDOW) return agreeReplay();          // the other one asked first: this tap is the yes
+  if (!net.opp) return toast('Gegner nicht verbunden.', 2);
+  rpOut = { rid: lastShot.key + ':' + Math.floor(Math.random() * 1e6), at: performance.now() };
+  net.set({ rp: rpOut.rid });
+  toast('Wiederholung angefragt. Der Gegner muss zustimmen.', 2.6);
+}
+function agreeReplay() {
+  if (!rpIn || !canReplay() || performance.now() - rpIn.at > RP_WINDOW) return;
+  net.set({ rp: rpIn.rid });                                   // saying the same tag back is the yes
+  rpDone.add(rpIn.rid); rpIn = null; startReplay();
+}
+function heardReplay(tag) {                    // what the other phone says about replays, each change seen once
+  if (tag === rpSeen) return;
+  rpSeen = tag;
+  if (typeof tag !== 'string' || tag.length > 40 || !lastShot || tag.indexOf(lastShot.key + ':') !== 0 || rpDone.has(tag)) return;
+  if (rpOut && tag === rpOut.rid) { if (performance.now() - rpOut.at < RP_WINDOW && canReplay()) { rpDone.add(tag); rpOut = null; startReplay(); } return; }
+  rpIn = { rid: tag, at: performance.now() };
+}
+function startReplay() {
+  if (!lastShot || replay) return;
+  const w = K.makeWorld(), ms = [];
+  for (const q of lastShot.discs) {
+    const d = K.addDisc(w, q.o, q.x, q.z); d.a = q.a; d.st = q.st;
+    if (q.me) { d.vx = q.vx; d.vz = q.vz; d.w = q.w; K.beginShot(w, d); }
+    const m = new THREE.Mesh(discGeo, discMats[q.o]); m.castShadow = m.receiveShadow = true; m.position.y = restY(d); scene.add(m); ms.push([d, m]);
+  }
+  for (const m of meshes.values()) { m.visible = false; m.userData.sh.visible = false; }
+  replay = { w, ms, t: 0, rest: 0 };
+  rpOut = rpIn = null; $('rpChip').hidden = true; $('rpTag').hidden = false;
+  stepReplay(0);
+}
+function stepReplay(dt) {
+  const r = replay, sgn = sg();
+  r.t += dt;
+  if (r.t > 0.6) { K.advance(r.w, dt * 0.5); drainEvents(dt * 0.5, r.w, true); if (K.atRest(r.w)) r.rest += dt; }       // a breath first, then the shot at half speed
+  for (const [d, m] of r.ms) {
+    m.position.set(d.x * sgn, m.position.y + (restY(d) - m.position.y) * Math.min(1, dt * 12), d.z * sgn);
+    qYaw.setFromAxisAngle(UP, -d.a); m.quaternion.copy(qYaw);
+  }
+  if (r.rest > 1.2 || r.t > 16) endReplay();
+}
+function endReplay() {
+  if (!replay) return;
+  for (const [, m] of replay.ms) scene.remove(m);
+  for (const m of meshes.values()) m.visible = true;
+  replay = null; $('rpTag').hidden = true;
+}
+function replayUi(now) {                       // once a frame: what of all this is on screen
+  const btn = $('btnReplay'), chip = $('rpChip'), can = canReplay();
+  if (btn.hidden === can) btn.hidden = !can;
+  if (rpOut && now - rpOut.at > RP_WINDOW) { rpOut = null; toast('Keine Zustimmung zur Wiederholung.', 2.2); }
+  if (rpIn && (now - rpIn.at > RP_WINDOW || !can)) rpIn = null;
+  const waiting = !!rpOut; if ((btn.getAttribute('aria-pressed') === 'true') !== waiting) btn.setAttribute('aria-pressed', String(waiting));
+  if (chip.hidden === !!rpIn) chip.hidden = !rpIn;
+  if (rpIn) { const left = Math.ceil((RP_WINDOW - (now - rpIn.at)) / 1000), txt = 'Wiederholung ansehen? · ' + left; if (chip.textContent !== txt) chip.textContent = txt; }
+}
+
 function freeDitchSpot(ang) {
   const rr = (C.R_SURF + C.R_DITCH) / 2;
   for (let k = 0; k < 80; k++) {
@@ -895,6 +971,7 @@ const closeOv = () => openOv(null);
 const lockSliders = (on) => { $('mu').disabled = on; $('rest').disabled = on; };
 
 function wipeBoard() {
+  endReplay(); lastShot = null; rpOut = rpIn = null;          // a cleared board has no last shot
   for (const d of world.discs) removeMesh(d);
   timers.length = 0;
   world = K.makeWorld(); G.aimDisc = null; G.phase = 'wait';
@@ -1307,6 +1384,7 @@ const net = {
       this.oppAim = clamp(pr.aim, -C.PHI_MAX, C.PHI_MAX);
       if (G.phase === 'aim' && G.aimDisc && G.aimDisc.owner !== seat && Math.abs(G.aimDisc.phi - this.oppAim) > 1e-4) setPhi(G.aimDisc, this.oppAim);
     }
+    heardReplay(pr.rp);
     this.checkShot();
     const st = stOf(o);
     if (!st || st.id !== M.id || st.v <= M.v) return;
@@ -1531,6 +1609,7 @@ function focusAt(x, y) {
 gl.addEventListener('pointerdown', (e) => {
   snd.resume();
   if (!$('sensPanel').hidden) { $('sensPanel').hidden = true; return; }       // a tap on the board closes the settings and does nothing else
+  if (replay) return;                                                       // watching: no flick, no look-around
   if (e.isPrimary) { touches.clear(); pinch = null; }        // a first finger means no other is down, whatever was left over
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { gl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
@@ -1680,6 +1759,8 @@ for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { setting
 click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 0, run: false }); applyRun(); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
 function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
+click('btnReplay', askReplay);
+click('rpChip', agreeReplay);
 click('btnBare', () => setBare(true));
 click('bareBack', () => setBare(false));
 click('xmasBtn', () => { settings.xmas = !settings.xmas; applyXmas(); saveSettings(); });
@@ -1690,22 +1771,22 @@ applyXmas();
 
 /* ---------- frame loop ---------- */
 const panOf = (x, z) => clamp((toScreen(x, 0, z).x / view.W - 0.5) * 1.3, -0.65, 0.65);
-function drainEvents(dtSim) {
-  if (!world.ev.length) return;
-  const t0 = world.time - dtSim, knocks = [];
-  for (const e of world.ev) {
+function drainEvents(dtSim, w = world, again = false) {
+  if (!w.ev.length) return;
+  const t0 = w.time - dtSim, knocks = [];
+  for (const e of w.ev) {
     const at = clamp(e.t - t0, 0, 0.05);
     if (e.k === 'dd') {
       if (e.v < 3) continue;
       knocks.push({ name: e.ditch ? 'wall' : 'clack', v: e.v, at, pan: panOf(e.x, e.z), key: Math.min(e.a, e.b) + ':' + Math.max(e.a, e.b), tune: (tuneOf(e.a) + tuneOf(e.b)) / 2 });
-      if (e.v > 150) buzz(8);
+      if (e.v > 150 && !again) buzz(8);
     } else if (e.k === 'peg') { if (e.v >= 3) knocks.push({ name: 'peg', v: e.v, at, pan: panOf(e.x, e.z), key: 'p' + e.a + ':' + Math.round(e.x) + ':' + Math.round(e.z), tune: 1 }); }
     else if (e.k === 'wall') { if (e.v >= 8) knocks.push({ name: 'wall', v: e.v * 0.8, at, pan: panOf(e.x, e.z), key: 'w' + e.a, tune: tuneOf(e.a) }); }
-    else if (e.k === 'ditch') { snd.ditch(e.v, at, panOf(e.x, e.z)); dustAt(e.x, e.z); pop('Raus!', 'sad', e.x * 0.94, e.z * 0.94); }
-    else if (e.k === 'hole') { snd.hole(at); buzz(22); }
+    else if (e.k === 'ditch') { snd.ditch(e.v, at, panOf(e.x, e.z)); if (!again) { dustAt(e.x, e.z); pop('Raus!', 'sad', e.x * 0.94, e.z * 0.94); } }
+    else if (e.k === 'hole') { snd.hole(at); if (!again) buzz(22); }
     else if (e.k === 'rim') snd.rim(at);          // skipped across the hole: the knock on the far rim says it
   }
-  world.ev.length = 0;
+  w.ev.length = 0;
   snd.knocks(knocks);
 }
 function tick(dt) {
@@ -1720,6 +1801,8 @@ function tick(dt) {
     t.t -= dt;
     if (t.t <= 0) { timers.splice(timers.indexOf(t), 1); t.fn(); }
   }
+  if (replay) stepReplay(dt);
+  replayUi(now);
   if (G.phase === 'moving') {                 // the physics runs in real time: no slow motion, no freeze, no camera effects
     K.advance(world, dt);
     drainEvents(dt);
@@ -1766,5 +1849,5 @@ function start() {
 const hot = window.claude && window.claude.hot;
 if (hot && hot.ready) hot.ready(start); else start();
 
-if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
+if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });
