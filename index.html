@@ -55,12 +55,18 @@ button,input{font:inherit;color:inherit}
 #count b{margin-left:5px;font:700 18px/1 var(--display);color:var(--cream);font-variant-numeric:tabular-nums}
 #count span:first-child b{color:#a9dc8f}
 #tools{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;width:132px;pointer-events:auto}
-#emoBar{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 104px);display:flex;gap:2px;padding:5px 6px;border-radius:999px;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.3)}
+/* Which finger does what: one button, both modes on it, the lit one is on. A tap anywhere on it changes over. */
+#modeBtn{display:flex;width:132px;height:44px;padding:3px;border-radius:14px;border:2px solid var(--line);background:var(--panel);cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.3)}
+#modeBtn span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:9px;color:var(--mute);font:600 10.5px/1 var(--display)}
+#modeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#modeBtn[aria-pressed=false] span:first-child,#modeBtn[aria-pressed=true] span:last-child{background:linear-gradient(#ffdf7a,#ffb62e);color:#4a2606}
+#modeBtn:active{transform:translateY(2px);box-shadow:none}
+#emoBar{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 154px);display:flex;gap:2px;padding:5px 6px;border-radius:999px;background:var(--panel);border:2px solid var(--line);box-shadow:0 3px 0 rgba(0,0,0,.3)}
 #emoBar button{width:42px;height:42px;border:0;border-radius:50%;background:none;font-size:25px;line-height:1;cursor:pointer}
 #emoBar button:active{background:rgba(255,243,220,.14)}
 #emoIn,#emoOut{position:absolute;top:calc(env(safe-area-inset-top) + 118px);font-style:normal;font-size:42px;line-height:1;opacity:0;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}
 #emoIn{left:calc(env(safe-area-inset-left) + 16px)}
-#emoOut{right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 104px);font-size:30px}
+#emoOut{right:calc(env(safe-area-inset-right) + 16px);top:calc(env(safe-area-inset-top) + 154px);font-size:30px}
 #emoIn.go,#emoOut.go{animation:emoGo 2.6s ease-out}
 @keyframes emoGo{0%{opacity:0;transform:scale(.4) translateY(8px)}10%{opacity:1;transform:scale(1.2)}18%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-10px)}}
 /* a tap of the other player: a fingertip touching the board, and the ring it leaves */
@@ -127,6 +133,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <button class="ib" id="btnMenu" aria-label="Menü"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <button class="ib" id="btnSens" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button class="ib" id="btnBare" aria-label="Alle Bedienelemente ausblenden"><svg viewBox="0 0 24 24"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/><path d="M4 20L20 4"/></svg></button>
+    <button id="modeBtn" type="button" aria-label="Ausrichten" aria-pressed="false"><span><svg viewBox="0 0 24 24"><circle cx="17" cy="12" r="4"/><path d="M3 12h7M7 8.5l3.5 3.5L7 15.5"/></svg>Schnipsen</span><span><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M9.5 5.5L12 3l2.5 2.5M9.5 18.5L12 21l2.5-2.5M5.5 9.5L3 12l2.5 2.5M18.5 9.5L21 12l-2.5 2.5"/></svg>Ausrichten</span></button>
     <button class="ib" id="btnReplay" aria-label="Letzten Schuss noch einmal ansehen" aria-pressed="false" hidden><svg viewBox="0 0 24 24"><path d="M11 7l-7 5 7 5V7zM20 7l-7 5 7 5V7z"/></svg></button>
     <button class="ib" id="btnEmo" aria-label="Dem Gegner ein Gesicht zeigen" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2c1 1.4 2.2 2 3.5 2s2.5-.6 3.5-2"/><path d="M9 10h.01M15 10h.01"/></svg></button>
   </div>
@@ -174,7 +181,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #bareBack{position:absolute;right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 10px);opacity:.8}
 #app.match #cue,#app.match #rpChip,#app.match #rpTag{top:calc(env(safe-area-inset-top) + 124px)}
 #app.tutor #cue{display:none}
-#app.tutor #toast{top:calc(env(safe-area-inset-top) + 176px)}
+#app.tutor #toast{top:calc(env(safe-area-inset-top) + 226px)}
 #app.match #toast{top:calc(env(safe-area-inset-top) + 180px)}
 #cue{position:absolute;left:50%;top:calc(env(safe-area-inset-top) + 60px);transform:translate(-50%,-10px);display:flex;align-items:center;gap:8px;padding:5px 16px 5px 8px;border-radius:999px;background:var(--panel);border:2px solid var(--gold);color:var(--gold);font:700 17px var(--display);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s,transform .25s}
 #cue.show{opacity:1;transform:translate(-50%,0)}
@@ -267,7 +274,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 .hRounds b{font-size:14px;color:var(--cream);font-variant-numeric:tabular-nums}
 #histClear{margin-top:10px;padding:8px 12px;min-height:40px;background:none;border:0;color:var(--mute);font-size:13.5px;text-decoration:underline;cursor:pointer}
 .ov,.card{touch-action:pan-y}
-#tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 58px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
+#tut{position:absolute;left:calc(env(safe-area-inset-left) + 10px);right:calc(env(safe-area-inset-right) + 10px);top:calc(env(safe-area-inset-top) + 110px);padding:9px 12px 8px;border-radius:16px;background:var(--panel);border:2px solid var(--gold)}
 #tutStep{font:700 15px var(--display);color:var(--gold)}
 #tutText{margin:3px 0 6px;font-size:14.5px;line-height:1.38;font-weight:500;color:var(--cream)}
 #tutSkip{border:0;background:transparent;color:var(--mute);font:600 13px var(--display);padding:6px 0;cursor:pointer;text-decoration:underline}
@@ -306,7 +313,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <h2>Hilfe</h2>
   <div id="helpText">
     <h3>Bedienung</h3>
-    <ul><li><b>Ein Finger neben dem Stein:</b> schnell durch ihn hindurchwischen. Das ist der Schuss. Schneller = weiter, Wischrichtung = Schussrichtung.</li><li><b>Ein Finger auf dem Stein:</b> auf der Linie verschieben</li><li><b>Zwei Finger:</b> den Blick bewegen. Gemeinsam schieben, auseinander- oder zusammenziehen, gegeneinander drehen.</li><li><b>Doppeltipp:</b> Blick zurück</li></ul>
+    <ul><li><b>Umschalter oben rechts:</b> wechselt zwischen „Schnipsen“ und „Ausrichten“. Bist du neu am Zug, steht er wieder auf „Schnipsen“.</li><li><b>Schnipsen:</b> den Finger neben den Stein setzen und schnell durch ihn hindurchwischen. Schneller = weiter, Wischrichtung = Schussrichtung. Der Blick bleibt dabei fest.</li><li><b>Ausrichten:</b> den Stein anfassen und auf der Linie verschieben. Daneben ziehen dreht und neigt den Blick. Mit zwei Fingern zoomen, schieben und drehen. Doppeltipp setzt den Blick zurück. Hier löst sich kein Schuss.</li></ul>
     <h3>So wird gezählt</h3>
     <p>Gezählt wird erst am Ende der Runde, wenn alle Steine gespielt sind.</p>
     <ul><li>Jeder Stein, der dann noch auf dem Brett liegt, zählt so viel wie sein Feld: außen 5, Mitte 10, innen 15.</li><li>Liegt er auf einer Linie, zählt das niedrigere Feld.</li><li>Ein Stein im Loch zählt 20. Er wird herausgenommen, die 20 sind sicher.</li><li>Vom Brett geschossene Steine zählen nichts.</li></ul>

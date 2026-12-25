@@ -945,7 +945,7 @@ function beginTurn() {
   const d = spawnAim(M.turn, own ? G.phis[M.turn] : net.oppAim);
   d.uid = (M.round - 1) * 2 * DISCS + (2 * DISCS - M.left[0] - M.left[1]) + 1;
   scoreHud();
-  if (own) { cue(M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : 'Du bist dran', M.turn); }
+  if (own) { if (G.mode !== 'flick') setMode('flick'); cue(M.mode === 'local' ? nameOf(M.turn) + ' ist dran' : 'Du bist dran', M.turn); }
   if (M.mode === 'online') { if (own) net.set({ aim: d.phi }); else net.checkShot(); }
 }
 function matchSettle() {
@@ -1106,7 +1106,8 @@ let T = null;
 const TUT = [
   { title: 'Schnipsen', text: 'Setz den Finger knapp neben den Stein, auf deiner Seite, und wisch schnell durch ihn hindurch, zur Brettmitte hin.', shot: () => true },
   { title: 'Dosieren', text: 'Je schneller der Finger, desto weiter läuft der Stein. Versuch, ihn im innersten Feld (15) liegen zu lassen oder ins Loch zu treffen.', shot: (r) => r.in20 || r.zone === 15, max: 4, miss: 'Fast. Etwas schneller oder langsamer wischen und nochmal.', setup: () => tutClear() },
-  { title: 'Stein verschieben', text: 'Leg den Finger auf den Stein und schieb ihn auf der Linie zur Seite. Mit zwei Fingern bewegst du den Blick: verschieben, auseinanderziehen, drehen. Doppeltipp setzt den Blick zurück.', poll: () => T.moved },
+  { title: 'Ausrichten', text: 'Tippe oben rechts auf „Ausrichten“. Fass dann den Stein an und schieb ihn auf der Linie zur Seite. Daneben ziehen dreht den Blick, mit zwei Fingern zoomst du.', poll: () => T.sawAim && T.moved && G.mode === 'flick',
+    hint: () => (T.sawAim && T.moved ? 'Gut. Tippe jetzt wieder oben rechts, dann kannst du schnipsen.' : null) },
   { title: 'Gegner treffen', text: 'Liegt ein gegnerischer Stein auf dem Brett, musst du ihn treffen, sonst kommt dein Stein vom Brett. Schnips den roten Stein an.', shot: (r) => r.hitOpp, max: 4, miss: 'Nicht getroffen. Schieb den Stein zurecht oder ziele etwas anders, und nochmal.',
     setup: () => { tutClear(); const d = K.addDisc(world, 1, 2, 12); addMesh(d, 2); G.phi = 0; if (G.aimDisc) setPhi(G.aimDisc, 0); } }
 ];
@@ -1146,6 +1147,7 @@ function tutShot(r) {                          // a practice shot has come to re
 function tutPoll() {                           // tasks that are not a shot
   const st = TUT[T.step];
   if (!st.poll) return;
+  if (G.mode === 'view') T.sawAim = true;
   if (G.aimDisc && Math.abs(G.aimDisc.phi - T.phi0) > 0.03) T.moved = true;
   if (st.poll()) return tutNext();
   const h = st.hint && st.hint();
@@ -1376,11 +1378,12 @@ function lobbyUi() {
   t.textContent = msg; t.classList.toggle('wait', wait);
 }
 /* ---------- touch ----------
-   Two modes, switched with the buttons at the bottom:
-   - "Schnipsen": every touch is a flick attempt. The finger has to come from outside the disc and strike it in one
-     quick stroke; a finger laid on the disc, or a slow push, does nothing. The view does not move in this mode.
-   - "Ausrichten": dragging moves the head, a finger on the disc slides it along the line, two fingers lean forward.
-     Nothing shoots in this mode. */
+   Two modes, switched with the button at the top (#modeBtn, setMode):
+   - 'flick', "Schnipsen": every touch is a flick attempt. The finger has to come from outside the disc and strike it
+     in one quick stroke; a finger laid on the disc, or a slow push, does nothing. The view does not move in this mode.
+     While it is the other player's turn a tap is shown to them.
+   - 'view', "Ausrichten": dragging moves the head, a finger on the disc slides it along the line, two fingers zoom,
+     shift and turn the view. Nothing shoots in this mode. */
 const REST = 55;            // px/s: below this the finger counts as standing still
 const MIN_FINGER = 10;      // cm/s on the glass: slower than this is a push, not a flick
 const PEAK_WAIT = 70;       // ms: how long after passing the disc a finger that is still speeding up is given to reach its top speed
@@ -1522,14 +1525,12 @@ function focusAt(x, y) {
   const b = toBoard(x, y, 0);
   if (b) { const r = Math.hypot(b.x, b.z), k = (r > 26 ? 26 / r : 1) * sg(); cs.fx = b.x * k; cs.fz = b.z * k; }
 }
-/* What a finger means is read from the fingers themselves, there is no mode to switch:
-   - one finger beside the disc: a flick;
-   - one finger that lands on the disc: slides it along the line (a finger on the disc can never flick it);
-   - two fingers: the view. Moved together they shift it, apart or together they lean in or sit back and, further
-     out, stand up to look down on the whole board; turned against each other they lean to the side;
-   - one finger while it is the other player's turn: a tap the other one sees. */
-const zoomOf = () => (cs.elT > EL_MIN + 1e-3 ? -(cs.elT - EL_MIN) / (EL_MAX - EL_MIN) : cs.fwT);          // -1 standing over the board ... 0 sitting back ... 1 leaning right in
-function setZoom(q) { q = clamp(q, -1, 1); if (q >= 0) { cs.fwT = q; cs.elT = EL_MIN; } else { cs.fwT = 0; cs.elT = EL_MIN + -q * (EL_MAX - EL_MIN); } }
+/* Fingers apart or together, d > 0 for apart: lean in or sit back from where the view was (f0, el0); drawn together
+   beyond sitting back, stand up to look down on the whole board. */
+function zoomFrom(f0, el0, d) {
+  const q = f0 + d;
+  cs.fwT = clamp(q, 0, 1); cs.elT = clamp(el0 + Math.max(0, -q) * (EL_MAX - EL_MIN), EL_MIN, EL_MAX);
+}
 const myTurn = () => !M || (M.phase === 'play' && (M.mode === 'local' || M.turn === seat));
 gl.addEventListener('pointerdown', (e) => {
   snd.resume();
@@ -1539,24 +1540,26 @@ gl.addEventListener('pointerdown', (e) => {
   if (e.isPrimary) { touches.clear(); pinch = null; }        // a first finger means no other is down, whatever was left over
   touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
   try { gl.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
-  if (touches.size === 2) {                           // a second finger: this is about the view; whatever the first one began is dropped
+  if (touches.size === 2) {                           // a second finger: whatever the first one began is dropped
     ptr.id = null; ptr.mode = null;
+    if (G.mode !== 'view') return;                    // flicking: the view stays put
     const t = twoFingers();
-    pinch = { d0: Math.max(20, t.d), q0: zoomOf(), a0: t.a, sx0: cs.sxT, x: t.x, y: t.y };
+    pinch = { d0: Math.max(20, t.d), f0: cs.fwT, el0: cs.elT, a0: t.a, sx0: cs.sxT, x: t.x, y: t.y };
     focusAt(t.x, t.y);
     return;
   }
   if (touches.size > 1) return;
   Object.assign(ptr, { id: e.pointerId, mode: 'dead', lx: e.clientX, ly: e.clientY, x0: e.clientX, y0: e.clientY, t0: e.timeStamp, moved: 0,
     s: [{ t: e.timeStamp, x: e.clientX, y: e.clientY, v: 0 }], sx: e.clientX, sy: e.clientY, pass: null });
-  if (mineDisc()) {
-    const p = discPx();
-    if (Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.core) {       // on the disc itself, where a flick could never start: slide it along the line
+  if (G.mode === 'view') {
+    ptr.mode = 'look';
+    const p = mineDisc() ? discPx() : null;
+    if (p && Math.hypot(e.clientX - p.x, e.clientY - p.y) < p.grab) {       // finger on the disc: slide it along the line
       ptr.mode = 'grab';
       const b = toBoard(e.clientX, e.clientY, 0);
       ptr.off = b ? phiAt(b, G.aimDisc.owner) - G.aimDisc.phi : 0;
-      return;
     }
+    return;
   }
   ptr.mode = myTurn() ? 'stroke' : 'tap';             // 'stroke' also before the disc is there
 });
@@ -1567,7 +1570,7 @@ gl.addEventListener('pointermove', (e) => {
   if (pinch) {
     if (touches.size >= 2) {
       const t = twoFingers(), r = Math.log2(t.d / pinch.d0), slack = 0.14;      // two fingers held together never keep their distance exactly: small changes are not a lean
-      setZoom(pinch.q0 + Math.sign(r) * Math.max(0, Math.abs(r) - slack) * 0.85);
+      zoomFrom(pinch.f0, pinch.el0, Math.sign(r) * Math.max(0, Math.abs(r) - slack) * 0.85);
       let da = t.a - pinch.a0; da -= Math.round(da / Math.PI) * Math.PI;        // the two fingers have no order: half a turn is no turn
       cs.sxT = clamp(pinch.sx0 + Math.sign(da) * Math.max(0, Math.abs(da) - 0.1) * 1.1, -1, 1);
       panBy(t.x - pinch.x, t.y - pinch.y); pinch.x = t.x; pinch.y = t.y;       // both fingers moved together: shift the view
@@ -1582,6 +1585,10 @@ gl.addEventListener('pointermove', (e) => {
   } else if (ptr.mode === 'grab') {
     const b = toBoard(e.clientX, e.clientY, 0);
     if (b && mineDisc()) { setPhi(G.aimDisc, phiAt(b, G.aimDisc.owner) - ptr.off); if (M && M.mode === 'online') net.set({ aim: G.aimDisc.phi }); }
+  } else if (ptr.mode === 'look') {                   // the world follows the finger, so the head goes the other way
+    cs.sxT = clamp(cs.sxT - (e.clientX - ptr.lx) * 0.0058, -1, 1);
+    cs.elT = clamp(cs.elT + (e.clientY - ptr.ly) * 0.0055, EL_MIN, EL_MAX);
+    ptr.lx = e.clientX; ptr.ly = e.clientY;
   }
 });
 function endPointer(e) {
@@ -1590,7 +1597,7 @@ function endPointer(e) {
   if (e.pointerId !== ptr.id) return;
   if (ptr.mode === 'stroke' && ptr.pass) strike();                        // lifted right after the disc: that was the flick
   else if (ptr.mode !== 'grab' && ptr.moved < 12 && e.timeStamp - ptr.t0 < 320) {      // a plain tap
-    if (e.timeStamp - lastTap < 380) { resetView(); lastTap = 0; }          // twice: sit up straight again
+    if (G.mode === 'view' && e.timeStamp - lastTap < 380) { resetView(); lastTap = 0; }          // twice: sit up straight again
     else { lastTap = e.timeStamp; if (ptr.mode === 'tap') sendTap(ptr.x0, ptr.y0); }
   }
   ptr.id = null; ptr.mode = null;
@@ -1602,9 +1609,16 @@ gl.addEventListener('contextmenu', (e) => e.preventDefault());
 gl.addEventListener('wheel', (e) => {                 // mouse wheel stands in for the pinch
   e.preventDefault();
   focusAt(e.clientX, e.clientY);
-  setZoom(zoomOf() - e.deltaY * 0.0012);
+  zoomFrom(cs.fwT, cs.elT, -e.deltaY * 0.0012);
 }, { passive: false });
-function setMode() { G.mode = 'flick'; ptr.id = null; ptr.mode = null; pinch = null; }      // (kept for callers: there is only one way of touching now)
+let toldView = false;
+function setMode(m) {
+  G.mode = m;
+  const b = $('modeBtn'), v = m === 'view';
+  b.setAttribute('aria-pressed', String(v));
+  ptr.id = null; ptr.mode = null; pinch = null; touches.clear(); lastTap = 0;
+  if (v && !toldView && !T) { toldView = true; toast('Ziehen: umsehen. Stein anfassen: verschieben. Zwei Finger: zoomen.', 4); }
+}
 
 /* ---------- a little company while waiting: a tap the other one sees, and six faces ----------
    Both travel in what each phone tells the other anyway, as a small tag with a running number. A tap is shown where it
@@ -1700,6 +1714,7 @@ click('passGo', () => { if (!M) return; seat = M.turn; resetView(); cs.sx = cs.s
 click('roundGo', nextRound);
 click('roundMenu', () => { leaveMatch(); wipeBoard(); $('mResume').hidden = true; openOv('menu'); lobbyUi(); });
 click('btnView', resetView);
+click('modeBtn', () => setMode(G.mode === 'view' ? 'flick' : 'view'));
 for (let i = 0; i < EMO.length; i++) { const b = document.createElement('button'); b.type = 'button'; b.textContent = EMO[i]; b.addEventListener('click', () => { snd.resume(); sendEmo(i); }); $('emoBar').appendChild(b); }
 click('btnEmo', () => { $('emoBar').hidden = !$('emoBar').hidden; $('sensPanel').hidden = true; });      // flicking is the normal state; looking around and sliding the disc is switched on here
 const SLIDERS = [['sens', 'sens', (v) => v + ' %'], ['mu', 'mu', (v) => (v / 100).toFixed(2).replace('.', ',')], ['rest', 'e', (v) => v + ' %'], ['off', 'off', (v) => v + ' %']];
@@ -1707,7 +1722,7 @@ function showSliders() { for (const [id, key, fmt] of SLIDERS) { $(id).value = s
 for (const [id, key] of SLIDERS) $(id).addEventListener('input', () => { settings[key] = +$(id).value; showSliders(); applyPhysics(); saveSettings(); });
 click('btnDefaults', () => { Object.assign(settings, { sens: 100, mu: 10, e: 80, off: 0, run: false }); applyRun(); showSliders(); applyPhysics(); saveSettings(); });
 showSliders();
-function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; $('emoBar').hidden = true; } }      // with the mode button gone, flicking is what a finger does
+function setBare(on) { $('app').classList.toggle('bare', on); $('bareBack').hidden = !on; if (on) { $('sensPanel').hidden = true; $('emoBar').hidden = true; if (G.mode !== 'flick') setMode('flick'); } }      // with the mode button gone, flicking is what a finger does
 SETS.forEach((S, i) => {
   const b = document.createElement('button'), sw = document.createElement('i'); b.type = 'button'; b.dataset.set = i;
   for (const h of S.hud) { const dot = document.createElement('b'); dot.style.background = h; sw.appendChild(dot); }
