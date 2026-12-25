@@ -1253,7 +1253,7 @@ const net = {
     }
     leaveMatch(); wipeBoard(); resetView();
     this.on = true; this.since = performance.now(); this.opp = null; this.pending = null;
-    openOv('lobby'); this.announce(); this.process(); lobbyUi();
+    openOv('lobby'); this.announce(); this.process(); lobbyUi(); $('joinChip').hidden = true;      // leaving the old match above may have offered it again
   },
   leave() { this.on = false; this.opp = null; this.pending = null; this.set({ on: false, st: null, shot: null }); },
   saved() {
