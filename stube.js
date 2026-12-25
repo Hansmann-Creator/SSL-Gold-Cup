@@ -3,12 +3,13 @@
    built (its light is stored in the vertices), so it costs next to nothing to draw. Units are centimetres, the middle of
    the board is 0/0/0, the player sits at +z. The person opposite sits close to the board: their arms need the place behind it (x -30 to 30, z beyond -40). */
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+import { baueSued } from './suedseite.js';
 
 export const TISCH = { x0: -98, x1: 98, z0: -64, z1: 80 };           // the edges of the table top
 const FLOOR = -78, CLOTH_R = 60, V2 = (a) => a.map((p) => new THREE.Vector2(p[0], p[1]));
 
 export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodField, paintWood, grain }) {
-  const Y = TABLE_Y, immer = new THREE.Group(), fest = new THREE.Group(), raum = new THREE.Group(), raumFest = new THREE.Group();
+  const Y = TABLE_Y, immer = new THREE.Group(), fest = new THREE.Group(), raum = new THREE.Group(), raumFest = new THREE.Group(), amTisch = new THREE.Group();        // amTisch: chair, rug and legs stay with the board when the room turns
   const zeit = { value: 0 }, flamme = { value: 1 }, kerzen = [], feuer = [];
   const M4 = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1), N3 = new THREE.Matrix3(), v = new THREE.Vector3(), nn = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
   const at = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) => new THREE.Matrix4().compose(P.set(x, y, z), Q.setFromEuler(E.set(rx, ry, rz, 'YXZ')), S.set(sx, sy, sz));
@@ -258,24 +259,25 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
 
   /* ====================================================================================================
      The room. Lit once, here: every corner of every shape gets the light of the lamps, the fire, the tree. */
-  const LAMPEN = [[-60, 150, 20, 1.0, 0.76, 0.5, 0.95, 260], [-168, -30, -380, 1.0, 0.42, 0.13, 1.5, 85], [130, 40, -270, 1.0, 0.72, 0.38, 0.75, 110], [285, 85, -300, 1.0, 0.72, 0.42, 1.5, 120], [-300, 70, -140, 1.0, 0.7, 0.4, 0.9, 130], [20, 70, -400, 0.45, 0.6, 1.0, 0.25, 60], [20, 8, -385, 1.0, 0.75, 0.42, 0.75, 45]];
+  const LAMPEN = [[-60, 150, 20, 1.0, 0.76, 0.5, 0.95, 260], [-168, -30, -380, 1.0, 0.42, 0.13, 1.5, 85], [130, 40, -270, 1.0, 0.72, 0.38, 0.75, 110], [285, 85, -300, 1.0, 0.72, 0.42, 1.5, 120], [-300, 70, -140, 1.0, 0.7, 0.4, 0.9, 130], [20, 70, -400, 0.45, 0.6, 1.0, 0.25, 60], [20, 8, -385, 1.0, 0.75, 0.42, 0.75, 45],
+    [286, 82, 330, 1.0, 0.72, 0.42, 1.5, 125], [-170, 75, 330, 1.0, 0.74, 0.42, 0.95, 95], [-10, 60, 365, 0.45, 0.6, 1.0, 0.3, 75], [-60, 30, 285, 1.0, 0.75, 0.45, 0.45, 90]];
   const beleuchte = (p, n, c) => {
     let r = 0.2 + 0.05 * n.y, g = 0.145 + 0.04 * n.y, b = 0.105 + 0.03 * n.y;
     for (const L of LAMPEN) { const dx = L[0] - p.x, dy = L[1] - p.y, dz = L[2] - p.z, d2 = dx * dx + dy * dy + dz * dz, d = Math.sqrt(d2), k = Math.max(0, (dx * n.x + dy * n.y + dz * n.z) / d * 0.8 + 0.2) * L[6] / (1 + d2 / (L[7] * L[7])); r += L[3] * k; g += L[4] * k; b += L[5] * k; }
-    const e = Math.min(1, 0.45 + (p.y - FLOOR) / 60) * Math.min(1, 0.55 + Math.abs(p.z + 432) / 60); c.r *= r * e; c.g *= g * e; c.b *= b * e;       // darker into the corners
+    const e = Math.min(1, 0.45 + (p.y - FLOOR) / 60) * Math.min(1, 0.55 + Math.min(Math.abs(p.z + 432), Math.abs(p.z - 402)) / 60); c.r *= r * e; c.g *= g * e; c.b *= b * e;       // darker into the corners
   };
-  const R = sammler(beleuchte), RF = sammler(beleuchte), RP = sammler(beleuchte), RB = sammler(beleuchte), basis = (o) => new THREE.MeshBasicMaterial(Object.assign({ fog: false }, o));
+  const T = sammler(beleuchte), R = sammler(beleuchte), RF = sammler(beleuchte), RP = sammler(beleuchte), RB = sammler(beleuchte), basis = (o) => new THREE.MeshBasicMaterial(Object.assign({ fog: false }, o));
   const wand = (w, h, m, col, map, uvr = [1, 1]) => { const s = sammler(beleuchte); s.add(new THREE.PlaneGeometry(w, h, 40, 24), m, col, [0, 0, uvr[0], uvr[1]]); raum.add(s.mesh(basis({ map: map || null }))); };
   const dielen = bild(1024, 1024, (g, W) => { g.drawImage(paintWood(woodField(512, 512, 66, { along: 3, across: 22, rings: 7, warp: 1.2, warpF: 2, wobble: 0.8, ringMix: 0.5, pore: 0.2 }), 512, 512, '#6b4122', '#ad7a48'), 0, 0, W, W); const r = K.mulberry(4); for (let i = 0; i < 8; i++) { g.fillStyle = r() < 0.5 ? 'rgba(40,18,6,.22)' : 'rgba(255,215,150,.1)'; g.fillRect(0, i * 128, W, 128); g.fillStyle = 'rgba(20,8,2,.75)'; g.fillRect(0, i * 128, W, 4); g.fillRect(r() * W, i * 128, 4, 128); } }, { repeat: [1, 1] });
   const tapete = bild(256, 256, (g) => { g.fillStyle = '#d6bf98'; g.fillRect(0, 0, 256, 256); g.strokeStyle = 'rgba(150,112,66,.4)'; g.fillStyle = 'rgba(150,112,66,.3)'; g.lineWidth = 3; for (const [x, y] of [[64, 64], [192, 192]]) { for (const s of [-1, 1]) { g.beginPath(); g.moveTo(x, y + 58); g.quadraticCurveTo(x + s * 50, y + 18, x, y - 52); g.stroke(); g.beginPath(); g.ellipse(x + s * 24, y + 8, 7, 17, s * 0.7, 0, 7); g.fill(); } g.beginPath(); g.arc(x, y - 4, 7, 0, 7); g.fill(); } }, { repeat: [1, 1] });
   const HW = -432, q = Math.PI / 2;
-  wand(700, 800, at(0, FLOOR, -50, -q, 0, 0), 0xffffff, dielen, [5, 6]);
-  wand(700, 270, at(0, FLOOR + 135, HW), 0xf0dcc0, tapete, [18, 7]); wand(800, 270, at(-345, FLOOR + 135, -50, 0, q), 0xf0dcc0, tapete, [20, 7]); wand(800, 270, at(345, FLOOR + 135, -50, 0, -q), 0xf0dcc0, tapete, [20, 7]); wand(700, 270, at(0, FLOOR + 135, 345, 0, 2 * q), 0xb98d62, tapete, [18, 7]); wand(700, 800, at(0, FLOOR + 270, -50, q), 0xe9d9bd);
+  wand(700, 860, at(0, FLOOR, -15, -q, 0, 0), 0xffffff, dielen, [5, 6]);
+  wand(700, 270, at(0, FLOOR + 135, HW), 0xf0dcc0, tapete, [18, 7]); wand(860, 270, at(-345, FLOOR + 135, -15, 0, q), 0xf0dcc0, tapete, [20, 7]); wand(860, 270, at(345, FLOOR + 135, -15, 0, -q), 0xf0dcc0, tapete, [20, 7]); wand(700, 860, at(0, FLOOR + 270, -15, q), 0xe9d9bd);
   // panelling along the walls, a rug under the table
   R.add(box(700, 78, 3, 40, 6, 1), at(0, FLOOR + 39, HW + 2), 0xe6dccb); R.add(box(700, 4, 6, 40, 1, 1), at(0, FLOOR + 80, HW + 3), 0xf3eadb); for (let x = -330; x <= 330; x += 44) R.add(box(34, 52, 1.6, 2, 4, 1), at(x + 6, FLOOR + 42, HW + 4), 0xf1e8d9); R.add(box(700, 9, 5, 40, 1, 1), at(0, FLOOR + 265, HW + 3), 0xf3eadb);
-  for (const s of [-1, 1]) { R.add(box(3, 78, 700, 1, 5, 40), at(s * 343, FLOOR + 39, -80), 0xe6dccb); R.add(box(6, 4, 700, 1, 1, 40), at(s * 342, FLOOR + 80, -80), 0xf3eadb); }
-  R.add(new THREE.CircleGeometry(185, 60).rotateX(-q), at(0, FLOOR + 0.6, -20), 0x7a2a26); R.add(new THREE.RingGeometry(150, 172, 60).rotateX(-q), at(0, FLOOR + 1, -20), 0xc9a566); R.add(new THREE.RingGeometry(60, 66, 48).rotateX(-q), at(0, FLOOR + 1, -20), 0xc9a566);
-  for (const x of [-80, 80]) for (const z of [-88, 64]) R.add(box(8, 70, 8, 1, 4, 1), at(x, FLOOR + 35, z), 0x7a4e2a);        // legs of the table
+  for (const s of [-1, 1]) { R.add(box(3, 78, 834, 1, 5, 48), at(s * 343, FLOOR + 39, -15), 0xe6dccb); R.add(box(6, 4, 834, 1, 1, 48), at(s * 342, FLOOR + 80, -15), 0xf3eadb); R.add(box(5, 9, 834, 1, 1, 48), at(s * 342, FLOOR + 265, -15), 0xf3eadb); }
+  T.add(new THREE.CircleGeometry(185, 60).rotateX(-q), at(0, FLOOR + 0.6, -20), 0x7a2a26); T.add(new THREE.RingGeometry(150, 172, 60).rotateX(-q), at(0, FLOOR + 1, -20), 0xc9a566); T.add(new THREE.RingGeometry(60, 66, 48).rotateX(-q), at(0, FLOOR + 1, -20), 0xc9a566);
+  for (const x of [-80, 80]) for (const z of [-88, 64]) T.add(box(8, 70, 8, 1, 4, 1), at(x, FLOOR + 35, z), 0x7a4e2a);        // legs of the table
 
   // the window: a snowy evening outside
   const FX = 22, FY = 84, FW = 124, FH = 138;
@@ -310,10 +312,13 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
     for (let e = 0; e < 7; e++) { R.add(box(44, 4, 180, 1, 1, 8), at(bx + 20, FLOOR + 2 + e * 37.5, bz), 0x6a4225); if (e < 6) for (let z = -84; z < 80;) { const w = 3.5 + r() * 5; if (r() < 0.07) { z += 14; continue; } const h = 22 + r() * 10; R.add(box(22 + r() * 6, h, w), at(bx + 22, FLOOR + 4 + e * 37.5 + h / 2, bz + z + w / 2), [0x7a2222, 0x2a4a3a, 0x283a5a, 0xc9a35c, 0xd8cbb2, 0x5a3218, 0x8c4a24][(r() * 7) | 0]); z += w + 0.4; } } }
   R.add(cyl(1.4, 1.4, 150, 8), at(262, FLOOR + 75, -352), 0xb98a3c); R.add(cyl(17, 19, 5, 24), at(262, FLOOR + 2, -352), 0xb98a3c); { const m = new THREE.Mesh(cyl(19, 30, 36, 28, true), basis({ color: new THREE.Color(2.0, 1.3, 0.72), side: THREE.DoubleSide })); m.position.set(262, FLOOR + 160, -352); raum.add(m); }
   { const s = (w, h, d, x, y, z, rx = 0) => { const g = kiste(w, h, d, Math.min(w, h, d) * 0.28); R.add(g, at(-108, FLOOR, -262, 0, 0.45, 0).multiply(at(x, y, z, rx)), 0x39584c); }; s(84, 26, 78, 0, 30, 0); s(82, 74, 22, 0, 72, -32, -0.16); s(18, 48, 78, -42, 42, 2); s(18, 48, 78, 42, 42, 2); }
-  { const h = 0x7a4a28, st = (w, hh, d, x, y, z, rx = 0) => R.add(kiste(w, hh, d, 0.8), at(4, FLOOR, -112).multiply(at(x, y, z, rx)), h); for (const s of [-1, 1]) st(4, 100, 4.4, s * 20, 50, -20, -0.05); for (const [y, hh] of [[92, 10], [76, 6], [62, 6]]) st(38, hh, 2.4, 0, y, -21 - (y - 50) * 0.05); st(46, 4.5, 44, 0, 45, 0); for (const s of [-1, 1]) st(4, 44, 4, s * 19, 22, 19); }
+  { const h = 0x7a4a28, st = (w, hh, d, x, y, z, rx = 0) => T.add(kiste(w, hh, d, 0.8), at(4, FLOOR, -112).multiply(at(x, y, z, rx)), h); for (const s of [-1, 1]) st(4, 100, 4.4, s * 20, 50, -20, -0.05); for (const [y, hh] of [[92, 10], [76, 6], [62, 6]]) st(38, hh, 2.4, 0, y, -21 - (y - 50) * 0.05); st(46, 4.5, 44, 0, 45, 0); for (const s of [-1, 1]) st(4, 44, 4, s * 19, 22, 19); }
   const rahmen = (x, y, w, h, wandZ, c) => { R.add(box(w, h, 3, 2, 2, 1), at(x, y, wandZ), 0xb98a3c); R.add(box(w - 7, h - 7, 3.4, 2, 2, 1), at(x, y, wandZ + 0.3), 0xeee4d0); R.add(box(w - 19, h - 19, 3.8, 2, 2, 1), at(x, y, wandZ + 0.5), c); };
   rahmen(182, 74, 44, 58, HW + 3, 0x47624e); rahmen(232, 92, 34, 34, HW + 3, 0x9a5a38); rahmen(232, 48, 34, 40, HW + 3, 0x2f4a68);
-  raum.add(R.mesh(basis({ side: THREE.DoubleSide })));
+  // side walls: a door with a wreath on one, a tall window on the other
+  { const D = at(338, FLOOR, 150, 0, -q, 0), t = (g, x, y, z, c) => R.add(g, D.clone().multiply(at(x, y, z)), c); t(box(104, 214, 6, 4, 8, 1), 0, 107, -1, weiss); t(box(86, 202, 7, 4, 8, 1), 0, 101, 0, 0xe9ddc6); for (const y of [48, 142]) for (const s of [-1, 1]) t(box(32, y > 90 ? 96 : 66, 8, 2, 4, 1), s * 20, y, 0.4, 0xf6efe2); t(ball(3.2, 12, 9), 36, 98, 7, 0xc99a48); }
+  { const D = at(-341, FLOOR, 160, 0, q, 0), t = (g, x, y, z, c) => R.add(g, D.clone().multiply(at(x, y, z)), c), m = new THREE.Mesh(new THREE.PlaneGeometry(110, 138), basis({ map: abend, color: new THREE.Color(1.1, 1.1, 1.15) })); m.applyMatrix4(D.clone().multiply(at(0, 162, 1))); raum.add(m); for (const s of [-1, 1]) { t(box(8, 150, 7, 1, 8, 1), s * 57, 162, 3, weiss); t(box(122, 8, 7, 8, 1, 1), 0, 162 + s * 72, 3, weiss); t(box(2.6, 138, 4, 1, 8, 1), s * 28, 162, 3, weiss); } t(box(4, 138, 5, 1, 8, 1), 0, 162, 3, weiss); for (const y of [140, 186]) t(box(110, 2.6, 4, 8, 1, 1), 0, y, 3, weiss); t(box(140, 5, 22, 8, 1, 2), 0, 88, 10, weiss); }
+  raum.add(R.mesh(basis({ side: THREE.DoubleSide }))); amTisch.add(T.mesh(basis({ side: THREE.DoubleSide })));
 
   /* ---------- Christmas in the room ---------- */
   const zweigTex = bild(256, 512, (g, W, H) => { const r = K.mulberry(8); g.lineCap = 'round'; const ast = (x0, y0, a, l, d) => { const x1 = x0 + Math.sin(a) * l, y1 = y0 - Math.cos(a) * l; g.strokeStyle = '#4a3018'; g.lineWidth = d ? 5 : 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); for (let i = 0; i < l / 2.1; i++) { const u = i / (l / 2.1), x = x0 + (x1 - x0) * u, y = y0 + (y1 - y0) * u; for (const s of [-1, 1]) { const b = a + s * (0.6 + r() * 0.5), q2 = (24 + r() * 14) * (1 - u * 0.45); g.strokeStyle = 'hsl(' + (138 + r() * 22) + ',' + (34 + r() * 18) + '%,' + (17 + r() * 21) + '%)'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.sin(b) * q2, y - Math.cos(b) * q2); g.stroke(); } } }; ast(W / 2, H, 0, H * 0.93, 1); for (let i = 0; i < 6; i++) for (const s of [-1, 1]) ast(W / 2, H * (0.94 - i * 0.135), s * 0.82, 112 - i * 13, 0); });
@@ -355,13 +360,16 @@ export function baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodF
   raumFest.add(RF.mesh(basis({ side: THREE.DoubleSide })));
   const rk = RB.mesh(new THREE.MeshStandardMaterial({ roughness: 0.2, metalness: 0.55, envMapIntensity: 1.2 })); raumFest.add(rk);
   raumFest.add(lichter(raumLicht, lichtMat));
-  { // snow outside the window
+  function schnee(FX, FY, FW, FH, HW) {           // snow falling outside a window
     const n = 90, g = new THREE.BufferGeometry(), p = [], a = []; for (let i = 0; i < n; i++) { p.push(FX + (r2() - 0.5) * (FW - 4), r2(), HW + 1.8 + r2()); a.push(r2()); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('aP', new THREE.Float32BufferAttribute(a, 1));
-    const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uT: zeit, uH: pxH }, transparent: true, depthWrite: false, vertexShader: `attribute float aP; uniform float uT, uH; void main(){ float h = fract(position.y - uT * (.035 + aP * .03)); vec4 p = modelViewMatrix * vec4(position.x + sin(uT * .5 + aP * 40.) * 3., ${(FY - FH / 2).toFixed(1)} + h * ${FH.toFixed(1)}, position.z, 1.); gl_Position = projectionMatrix * p; gl_PointSize = (1.2 + aP * 1.6) * uH / -p.z; }`, fragmentShader: 'void main(){ float r = length(gl_PointCoord * 2. - 1.); gl_FragColor = vec4(vec3(.95, .97, 1.), smoothstep(1., .3, r) * .85);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; raum.add(m);
+    const m = new THREE.Points(g, new THREE.ShaderMaterial({ uniforms: { uT: zeit, uH: pxH }, transparent: true, depthWrite: false, vertexShader: `attribute float aP; uniform float uT, uH; void main(){ float h = fract(position.y - uT * (.035 + aP * .03)); vec4 p = modelViewMatrix * vec4(position.x + sin(uT * .5 + aP * 40.) * 3., ${(FY - FH / 2).toFixed(1)} + h * ${FH.toFixed(1)}, position.z, 1.); gl_Position = projectionMatrix * p; gl_PointSize = (1.2 + aP * 1.6) * uH / -p.z; }`, fragmentShader: 'void main(){ float r = length(gl_PointCoord * 2. - 1.); gl_FragColor = vec4(vec3(.95, .97, 1.), smoothstep(1., .3, r) * .85);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); m.frustumCulled = false; return m;
   }
+  raum.add(schnee(FX, FY, FW, FH, HW));
+  const sued = baueSued({ K, FLOOR, HW: -402, at, box, cyl, ball, tube, kiste, lathe, bild, basis, sammler, beleuchte, packen, schleife, wedel, sternGeo, PAPIER, tapete, zweigTex, lichter, lichtMat, schnee, kugeln: kugelnR });
+  raum.add(sued.immer); raumFest.add(sued.fest);
 
   /* What the lacquer mirrors: this very room, with the lamp over the table. */
-  const spiegelLampe = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CircleGeometry(30, 32), basis({ color: new THREE.Color(15, 11.5, 7.8), side: THREE.DoubleSide })); m.position.set(-62, 124, 30); m.lookAt(0, 0, 0); spiegelLampe.add(m); const k = new THREE.Mesh(new THREE.PlaneGeometry(150, 90), basis({ color: new THREE.Color(1.6, 0.85, 0.4), side: THREE.DoubleSide })); k.position.set(60, 40, 330); spiegelLampe.add(k); }
+  const spiegelLampe = new THREE.Group(); { const m = new THREE.Mesh(new THREE.CircleGeometry(30, 32), basis({ color: new THREE.Color(15, 11.5, 7.8), side: THREE.DoubleSide })); m.position.set(-62, 124, 30); m.lookAt(0, 0, 0); spiegelLampe.add(m); }
 
-  return { immer, fest, raum, raumFest, spiegelLampe, kerzen, tischMat, deckeMat, pxH, takt(t, fl) { zeit.value = t; flamme.value = fl; for (const m of feuer) { const a = m.userData, k = 0.8 + 0.2 * Math.sin(t * 7.1 + a.ph) + 0.13 * Math.sin(t * 12.7 + a.ph * 2.3); m.scale.set(19 * (1.1 - 0.18 * k), a.h * k, 1); m.rotation.z = 0.09 * Math.sin(t * 4.3 + a.ph); } } };
+  return { immer, fest, raum, raumFest, amTisch, spiegelLampe, kerzen, tischMat, deckeMat, pxH, takt(t, fl) { zeit.value = t; flamme.value = fl; sued.takt(t); for (const m of feuer) { const a = m.userData, k = 0.8 + 0.2 * Math.sin(t * 7.1 + a.ph) + 0.13 * Math.sin(t * 12.7 + a.ph * 2.3); m.scale.set(19 * (1.1 - 0.18 * k), a.h * k, 1); m.rotation.z = 0.09 * Math.sin(t * 4.3 + a.ph); } } };
 }

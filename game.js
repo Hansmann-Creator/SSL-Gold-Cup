@@ -284,7 +284,7 @@ const brettMat = [], wirft = [];
 
 /* ---------- the table and the Christmas room round it: stube.js; the light on table and board: optik.js ---------- */
 const stube = baueStube({ K, C, TABLE_Y, R_OUT, canvasOf, texOf, noise2, woodField, paintWood, grain });
-scene.add(stube.immer, stube.fest, stube.raum, stube.raumFest);
+scene.add(stube.immer, stube.fest, stube.raum, stube.raumFest, stube.amTisch);
 scene.background = new THREE.Color(0x1a100a);
 const flames = stube.kerzen.map(([x, y, z]) => {
   const f = new THREE.Sprite(flameMat), h = new THREE.Sprite(haloMat);
@@ -294,12 +294,22 @@ for (const o of wirft) o.layers.enable(WIRFT);
 for (const g of [stube.immer, stube.fest]) g.traverse((o) => { if (o.isMesh && o.name !== 'tisch' && o.name !== 'decke') o.layers.enable(WIRFT); });
 const ofen = backofen(renderer, scene, { C, TABLE_Y, TISCH, lampe: lamp.position }), nach = nachbild(renderer, { RDISC: C.R_DISC, HDISC: C.H_DISC, HFOKUS: R_OUT });
 ofen.fuer(stube.tischMat, 'tisch'); ofen.fuer(stube.deckeMat, 'tisch'); for (const m of brettMat) ofen.fuer(m, 'brett');
-let spiegel = null;
-function lichtNeu() {                            // the decoration comes or goes: mirror picture and shadows are worked out again
-  const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), alt = spiegel, da = stube.raumFest.visible;
-  s.add(stube.raum, stube.spiegelLampe); if (da) s.add(stube.raumFest);
-  spiegel = pm.fromScene(s, 0.012, 1, 900); scene.add(stube.raum, stube.raumFest);
-  scene.environment = spiegel.texture; scene.environmentIntensity = 0.5; if (alt) alt.dispose(); pm.dispose();
+let spiegel = [null, null], seiteDa = -1;
+/* The room is a whole one, and each seat looks at its own half: for the far seat the room turns round the table, while
+   board, lamp and what lies on the table stay as they are. Each half has its own mirror picture for the lacquer. */
+function seite() {
+  if (seiteDa === seat) return;
+  seiteDa = seat; stube.raum.rotation.y = stube.raumFest.rotation.y = seat ? Math.PI : 0;
+  if (!spiegel[seat]) {
+    const s = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), da = stube.raumFest.visible;
+    s.add(stube.raum, stube.spiegelLampe); if (da) s.add(stube.raumFest);
+    spiegel[seat] = pm.fromScene(s, 0.012, 1, 900); scene.add(stube.raum, stube.raumFest); pm.dispose();
+  }
+  scene.environment = spiegel[seat].texture; scene.environmentIntensity = 0.5; shadowFrames = 20;
+}
+function lichtNeu() {                            // the decoration comes or goes: mirror pictures and shadows are worked out again
+  for (const s of spiegel) if (s) s.dispose();
+  spiegel = [null, null]; seiteDa = -1;
   ofen.start(stube.fest.visible ? stube.kerzen : []); shadowFrames = 20;
 }
 function applyXmas() {
@@ -1810,6 +1820,7 @@ let frameDt = 0.016, lastT = 0;
 function render() {
   if (G.phase !== 'aim' || replay || ptr.mode === 'grab') shadowFrames = 20;
   if (shadowFrames > 0) { shadowFrames--; renderer.shadowMap.needsUpdate = true; }
+  seite();
   for (let i = 0; i < 3; i++) ofen.schritt();
   stube.pxH.value = renderer.domElement.height / 2 * cam.projectionMatrix.elements[5];
   nach.zeichne(scene, cam, frameDt, replay ? replay.ms.map((q) => q[1]) : meshes.values()); drawFx(frameDt);
