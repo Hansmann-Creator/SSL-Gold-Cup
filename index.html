@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <script>
+// Das Spiel ist umgezogen. Alte Links, Lesezeichen und QR-Codes führen samt Raum-Code zur neuen Adresse.
+if (location.hostname === 'raw.githack.com') location.replace('https://hansmann-creator.github.io/crokinole/' + location.hash);
+</script>
+<script>
 /* Immer der neueste Stand. Der Webseiten-Dienst raw.githack.com gibt unter der Zweig-Adresse zuerst seine alte Kopie heraus und holt
    die neue erst danach; ein Zusatz wie ?v=2 hilft nicht. Darum fragt die Seite GitHub nach dem neuesten Commit und öffnet dessen eigene
    Adresse, dort passen alle Dateien zusammen. In der Adresszeile steht weiter der feste Link, auch für QR-Code und Lesezeichen.
