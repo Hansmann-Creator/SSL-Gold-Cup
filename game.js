@@ -647,15 +647,29 @@ function projR(x, z, r) {
   const rx = Math.hypot(p.x - s.x, p.y - s.y);
   return { x: s.x, y: s.y, rx, ry: rx * cs.sq };
 }
+/* While the disc is held: how far it can be slid. Only the outline of the disc's place at either end of its stretch,
+   faint as a pencil mark, fading in and out; none where the disc itself is lying. */
+let limA = 0;
+function limitMarks(dt) {
+  const on = mineDisc() && ptr.mode === 'grab';
+  limA += ((on ? 1 : 0) - limA) * (1 - Math.exp(-dt * 9));
+  const d = G.aimDisc;
+  if (limA < 0.02 || !d) return;
+  for (const end of [-C.PHI_MAX, C.PHI_MAX]) {
+    const q = K.shotPos(d.owner, end), near = clamp(Math.hypot(d.x - q.x, d.z - q.z) / C.R_DISC - 1.6, 0, 1);
+    if (!near) continue;
+    fxc.beginPath();
+    for (let i = 0; i < 40; i++) { const a = i / 40 * 6.2832, s = toScreen(q.x + Math.sin(a) * C.R_DISC, 0.05, q.z + Math.cos(a) * C.R_DISC); if (i) fxc.lineTo(s.x, s.y); else fxc.moveTo(s.x, s.y); }
+    fxc.closePath();
+    fxc.fillStyle = 'rgba(74,35,12,' + (0.07 * limA * near).toFixed(3) + ')'; fxc.fill();
+    fxc.strokeStyle = 'rgba(74,35,12,' + (0.34 * limA * near).toFixed(3) + ')'; fxc.lineWidth = 1.5; fxc.stroke();
+  }
+}
 function drawFx(dt) {
   fxc.setTransform(DPR, 0, 0, DPR, 0, 0);
   fxc.clearRect(0, 0, view.W, view.H);
   const now = performance.now();
-  if (mineDisc() && ptr.mode === 'grab') {      // while the disc is held: the stretch of line the disc can slide along
-    fxc.beginPath();
-    for (let a = -45; a <= 45; a += 5) { const b = K.shotPos(G.aimDisc.owner, a * Math.PI / 180), q = toScreen(b.x, 0.05, b.z); if (a === -45) fxc.moveTo(q.x, q.y); else fxc.lineTo(q.x, q.y); }
-    fxc.strokeStyle = 'rgba(255,243,220,.3)'; fxc.lineWidth = 6; fxc.lineCap = 'round'; fxc.stroke();
-  }
+  limitMarks(dt);
   fxc.lineCap = 'round';
   for (let i = fxRings.length - 1; i >= 0; i--) {
     const r = fxRings[i]; r.t += dt;
@@ -1427,11 +1441,12 @@ const ptr = { id: null, mode: null, s: [], off: 0, sx: 0, sy: 0, lx: 0, ly: 0, x
 const touches = new Map();
 let pinch = null, lastTap = 0;
 
-/* The disc on the screen. core: the disc itself, a finger put down there is lying on it. hit: how close a stroke has to
+/* The disc on the screen. core: the disc itself, a finger put down there is lying on it. grab: where a finger takes
+   hold of it to slide it, the disc and a fingertip's inaccuracy, so that anywhere else moves the view. hit: how close a stroke has to
    pass to strike it; wider than the disc, because a fingertip is. */
 function discPx() {
   const d = G.aimDisc, e = projR(d.x, d.z, C.R_DISC), hit = Math.max(26, e.rx * 2);
-  return { x: e.x, y: e.y, core: Math.max(13, e.rx * 1.15), hit, contact: hit, grab: Math.max(36, e.rx * 2.8) };
+  return { x: e.x, y: e.y, core: Math.max(13, e.rx * 1.15), hit, contact: hit, grab: Math.max(24, e.rx + 8) };
 }
 function velocity(s, win) {
   const n = s.length;
