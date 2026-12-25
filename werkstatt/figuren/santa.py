@@ -1,8 +1,8 @@
 """Der Weihnachtsmann. Kopfteile liegen im Raum des Kopfs, der Rumpf im Raum der Figur (Ursprung: Tischkante)."""
 from hand import *
 HA, WA, NA, WS = farbe('#eab795'), farbe('#e2725c'), farbe('#dd7a62'), farbe('#fbf7ef')
+HAAR = farbe('#e9e0d3'), WS                                              # Haar in den Tiefen und auf den Höhen
 AUGE = dict(x=4.6, y=2.7, r=2.75); teile = {}; g = np.random.default_rng(7)
-def kaemme(m, k): N = m['n']; k = k - N * (k * N).sum(1, keepdims=True); m['kamm'] = k / np.maximum(np.linalg.norm(k, axis=1, keepdims=True), 1e-3)
 def strahl(f, pts, r, k=0.35, dreh=2.2, faeden=3, n=13, spitz=0.16):
     """Eine Locke aus mehreren umeinander gedrehten Strähnen."""
     p = kurve(pts, n); t = np.linspace(0, 1, n); T = np.gradient(p, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); u = np.cross(T, v(0.13, 0.2, 1)); u /= np.linalg.norm(u, axis=1, keepdims=True); w = np.cross(T, u)
@@ -22,7 +22,7 @@ def gesicht():
     m['c'] = c; teile['gesicht'] = m; gx = np.linspace(-14, 14, 57); return hoehen(f, gx, gx)
 def haar(name, f, fein, grob, L, glatt=0.55):
     for n, z in ((name, fein), (name + 'F', grob)):
-        m = f.netz(z, glatt); P = m['p']; m['c'] = misch(farbe('#e9e0d3')[None], WS, stufe(0.3, 0.95, m['ao'])); m['fell'] = np.full(len(P), L, F); kaemme(m, np.stack([P[:, 0] * 0.05, np.full(len(P), -1.0), np.zeros(len(P))], 1)); teile[n] = m
+        m = f.netz(z, glatt); P = m['p']; m['c'] = misch(HAAR[0][None], HAAR[1], stufe(0.3, 0.95, m['ao'])); m['fell'] = np.full(len(P), L, F); kaemme(m, np.stack([P[:, 0] * 0.05, np.full(len(P), -1.0), np.zeros(len(P))], 1)); teile[n] = m
 def bart():
     f = Feld((-17, -27, -11), (17, 9, 17), 0.27)
     f.ell((0, -10.5, 2.4), (10.4, 7.6, 7.6)); f.ell((0, -6.6, 13.6), (4.1, 2.4, 5.5), 1.2, minus=True)
@@ -83,5 +83,6 @@ FING = [[-3.2, 0.86, 0.84], [-1.07, 0.9, 0.98], [1.07, 0.92, 1.0], [3.2, 0.89, 0
 def handschuh():
     m = hand(FING, GLIED, DAUM, 1, ballen=(4.0, 1.95, 4.3), ziel=4000, k=0.25); m.pop('feld'); m['c'] = np.tile(farbe('#ffffff'), (len(m['p']), 1)); teile['hand'] = m
     f = Feld((-8, -3, -8), (8, 7, 8), 0.3); a = np.linspace(0, 2 * np.pi, 33); f.strang(np.stack([4.1 * np.cos(a), 1.3 + 0 * a, 4.1 * np.sin(a)], 1), 1.75 + 0.15 * np.sin(a * 7), 0, n=40); pelz('stulpe', f, 1100, 700, 0.55)
-z = gesicht(); bart(); schnauzer(); braue(); haupthaar(); muetze(); zr = rumpf(); handschuh()
-schreibe('../../modell-santa.js', teile, dict(hoehe=np.round(z, 2).ravel().tolist(), rumpfhoehe=np.round(zr, 2).ravel().tolist(), auge=AUGE, finger=FING, glied=GLIED, daumen=DAUM, guertel=YB))
+if __name__ == '__main__':
+    z = gesicht(); bart(); schnauzer(); braue(); haupthaar(); muetze(); zr = rumpf(); handschuh()
+    schreibe('../../modell-santa.js', teile, dict(hoehe=np.round(z, 2).ravel().tolist(), rumpfhoehe=np.round(zr, 2).ravel().tolist(), auge=AUGE, finger=FING, glied=GLIED, daumen=DAUM, guertel=YB))

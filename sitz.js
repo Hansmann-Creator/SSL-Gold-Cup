@@ -1,20 +1,19 @@
 /* Wer sitzt gegenüber? Setzt die gewählte Figur an den Tisch, führt ihre Hand am Stein und lässt sie auf das Spiel antworten.
    Zwei Handys: gegenüber sitzt die Figur, die der andere gewählt hat. Ein Handy: die Figur dessen, der gerade wartet.
    Im Menü sitzt dort die eigene Wahl, damit man sie sieht. */
-import { figur, lade, NAMEN } from './figuren.js';
+import { figur, lade, bereit, NAMEN } from './figuren.js';
 const S = window.__szene, { THREE, scene, C } = S, KANTE = -64, SEITE = 4, GROSS = 0.92, KLEIN = 0.7, $ = (i) => document.getElementById(i);
 const EMO = ['winkt', 'klatscht', 'staunt', 'verlegen', 'weint', 'jubelt'], DAUER = [2.4, 2.4, 2.4, 2.6, 3.2, 2.6];
 const licht = new THREE.SpotLight(0xffe2c4, 1.5, 0, 0.42, 0.9, 0); licht.position.set(-34, 78, 40); licht.target.position.set(SEITE, 30, KANTE - 10); scene.add(licht, licht.target);
 
-const cache = {}, offen = {}; let akt = null, wer = '', farbe = '', mass = GROSS, gegner = null, bis = 0;
+const cache = {}; let gruss = ''; let akt = null, wer = '', farbe = '', mass = GROSS, gegner = null, bis = 0;
 const kennt = (w) => typeof w === 'string' && Object.hasOwn(NAMEN, w), wahl = () => (kennt(S.settings.fig) ? S.settings.fig : 'frida'), andere = (w) => (w === 'santa' ? 'rentier' : w === 'oskar' ? 'frida' : w === 'frida' ? 'oskar' : 'santa');
 function setze(w, f) {
   if (w !== wer) {
     // Modellierte Figuren kommen erst bei Bedarf übers Netz; bis dahin bleibt sitzen, wer schon da ist
-    if (!cache[w] && !offen[w]) { const l = lade(w); offen[w] = l ? l.catch(() => {}).then(() => { offen[w] = 'da'; S.dirty(); besetze(); }) : 'da'; }
-    if (!cache[w] && offen[w] !== 'da') return akt;
+    if (!bereit(w)) { lade(w).then(() => S.dirty(), () => {}); return akt; }
     if (akt) scene.remove(akt.group);
-    akt = cache[w] || (cache[w] = figur(THREE, w, f)); akt.group.position.set(SEITE, S.TABLE_Y, KANTE); akt.group.scale.setScalar(mass); scene.add(akt.group); akt.setMood('ruhig'); akt.setGreif(null); akt.setUmsehen(0, 0, 0); wer = w; farbe = ''; bis = 0; S.dirty();
+    akt = cache[w] || (cache[w] = figur(THREE, w, f)); akt.group.position.set(SEITE, S.TABLE_Y, KANTE); akt.group.scale.setScalar(mass); scene.add(akt.group); akt.setMood('ruhig'); akt.setGreif(null); akt.setUmsehen(0, 0, 0); wer = w; farbe = ''; bis = 0; S.dirty(); if (gruss === w) { gruss = ''; zeige('winkt', 1.8); }
   }
   if (f !== farbe) { akt.setFarbe(f); farbe = f; }
   return akt;
@@ -26,7 +25,9 @@ function besetze() {
   else if (m.mode === 'online') setze(gegner || andere(wahl()), f[1 - s]);
   else setze(s === 0 ? andere(wahl()) : wahl(), f[1 - s]);
 }
-function zeige(m, sek) { akt.setMood(m); bis = performance.now() + sek * 1000; }
+/* Im Menü schon holen, was beim Blättern als Nächstes kommt */
+function nachbarn() { const L = Object.keys(NAMEN), i = L.indexOf(wahl()); lade(L[i]).then(() => Promise.all([lade(L[(i + 1) % L.length]), lade(L[(i + L.length - 1) % L.length])])).catch(() => {}); }
+function zeige(m, sek) { if (!akt) return; akt.setMood(m); bis = performance.now() + sek * 1000; }
 
 /* So gross, dass das Gesicht unter den Knöpfen am oberen Rand bleibt; gemessen im normalen Sitz, neu bei jeder Bildschirmgrösse. */
 const P3 = new THREE.Vector3(); let fuer = '';
@@ -85,7 +86,7 @@ function antworte() {
 function knoepfe() { const b = $('mFigur'); if (b) for (const q of b.querySelectorAll('[data-w]')) q.setAttribute('aria-pressed', String(q.dataset.w === wahl())); }
 document.addEventListener('click', (e) => {
   const b = e.target.closest && e.target.closest('#mFigur [data-w]'); if (!b) return;
-  S.settings.fig = kennt(b.dataset.w) ? b.dataset.w : 'frida'; S.saveSettings(); knoepfe(); besetze(); zeige('winkt', 1.8); if (S.net.on) S.net.set({ fig: S.settings.fig });
+  S.settings.fig = kennt(b.dataset.w) ? b.dataset.w : 'frida'; S.saveSettings(); knoepfe(); gruss = wahl(); besetze(); nachbarn(); if (S.net.on) S.net.set({ fig: S.settings.fig });
 });
 
 /* ---------- Umschauen: jedes Handy sagt dem anderen, wo sein Kopf ist (Versatz vom normalen Sitz) und wohin er schaut ---------- */
@@ -105,7 +106,7 @@ function umsehen(now) {
 
 const blick = new THREE.Vector3(), t0 = performance.now();
 function schritt(now) {
-  besetze(); passe(); hand(now); antworte(); sageBlick(now); const sucht = umsehen(now);
+  besetze(); if (!akt) return; passe(); hand(now); antworte(); sageBlick(now); const sucht = umsehen(now);
   const G = S.G, sg = S.sg();
   let d = G.aimDisc; if (G.phase === 'moving') { let v = 4; for (const q of S.world().discs) if (q.st === 0) { const s = Math.hypot(q.vx, q.vz); if (s > v) { v = s; d = q; } } }
   if (d) blick.set(d.x * sg, 0, d.z * sg); else blick.set(0, 0, 0);

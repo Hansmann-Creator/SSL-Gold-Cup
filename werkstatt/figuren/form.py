@@ -62,6 +62,12 @@ def rausch(P, s, seed=0):
     r = np.random.default_rng(seed); o = 0
     for i in range(4): k = r.normal(size=3) * s * (1 + 0.6 * i); o = o + np.sin(P @ k.astype(F) + r.random() * 6.28) / 4
     return o
+def kaemme(m, k):
+    """Kämmrichtung k je Punkt, in die Fläche gelegt."""
+    N = m['n']; k = k - N * (k * N).sum(1, keepdims=True); m['kamm'] = k / np.maximum(np.linalg.norm(k, axis=1, keepdims=True), 1e-3)
+def zweimal(teile, name, f, fein, grob, glatt, male):
+    """Feines Netz für die Haut, grobes für die Fellschalen darüber, beide gleich bemalt."""
+    for n, z in ((name, fein), (name + 'F', grob)): m = f.netz(z, glatt); male(m); teile[n] = m
 def pack(m):
     """p int16, n int8, farbe uint8 (sRGB, AO im 4. Kanal), Fell: Länge und Kämmrichtung int8; Dreiecke uint16"""
     p = m['p']; lo, hi = p.min(0), p.max(0); q = np.round((p - lo) / (hi - lo) * 65535).astype('<u2'); e = lambda a: base64.b64encode(a.tobytes()).decode()

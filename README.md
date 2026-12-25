@@ -15,7 +15,7 @@ Jede Änderung kommt zuerst hierher und danach mit denselben Dateien in Claude, 
 - `stube.js` Tisch, Weihnachtsschmuck, Zimmer · `suedseite.js` die zweite Raumhälfte · `optik.js` Licht und Nachbearbeitung
 - `zettel.js` Zählzettel auf dem Tisch, Werte am Rundenende · `ui/`, Porträts (`frida.jpg` und so weiter), Bilder der Oberfläche
 - `figuren.js` die acht Figuren · `sitz.js` ihr Platz am Brett, Hand am Stein, Reaktionen, Auswahl im Menü
-- Fuchs und Weihnachtsmann sind modelliert: `sammelfigur.js` setzt sie zusammen, `modell.js` entpackt die Netze und macht das Fell, `modell-fuchs.js` und `modell-santa.js` entstehen aus `werkstatt/figuren/` (`python3 fuchs.py`, `python3 santa.py`; braucht numpy, scipy, scikit-image, fast-simplification) · `bewegung.js` bewegt alle acht
+- Alle acht Figuren sind modelliert: `sammelfigur.js` setzt sie zusammen (Kleidung und Merkmale je Figur in `ART`), `modell.js` entpackt die Netze und macht das Fell. Die Netze `modell-*.js` lädt das Spiel erst bei Bedarf; sie entstehen aus `werkstatt/figuren/` (`fuchs.py`, `santa.py`, `tiere.py` für Bär, Hase, Katze und Rentier, `oskar.py`, `frida.py`; braucht numpy, scipy, scikit-image, fast-simplification) · `bewegung.js` bewegt alle acht
 - `link.js`, `mqtt.min.js`, `qrcode.js`, `verbindung.html` Verbindung und QR-Code auf der Webseite
 
 ## Werkstatt
