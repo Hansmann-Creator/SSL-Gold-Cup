@@ -137,13 +137,13 @@ export function sammelfigur(THREE, wer, farbe, M) {
 
   /* ---------- Brauen: bewegen sich stufenlos ---------- */
   const brauen = [], [BF, BX, BY] = A.braue, BR = sa || os;
-  for (const s of [-1, 1]) { const b = new THREE.Group(), i = new THREE.Group(); kopf.add(b); b.add(i); if (!BR) { rohr(i, [[0, -0.3, 0], [s * 1.9, 0.75, 0.05], [s * 4.0, 0.8, -0.7], [s * 5.7, -0.2, -2.0]], [0.3, 0.56, 0.46, 0.1], phys({ color: BF, roughness: 0.9, sheen: 0.6, sheenColor: Farb('#c07850') }), { n: 20, m: 10, N0: UP, flach: 0.7 }); } else teil(i, 'braue', haar, { lagen: 4 }, s < 0).scale.set(1, 1.35, 1.35); brauen.push({ s, b, h: 0, w: 0 }); }
+  for (const s of [-1, 1]) { const b = new THREE.Group(), i = new THREE.Group(); kopf.add(b); b.add(i); if (!BR) { rohr(i, [[0, -0.3, 0], [s * 1.9, 0.75, 0.05], [s * 4.0, 0.8, -0.5], [s * 5.7, -0.2, -1.5]], [0.3, 0.56, 0.46, 0.1], phys({ color: BF, roughness: 0.9, sheen: 0.6, sheenColor: Farb('#c07850') }), { n: 20, m: 10, N0: UP, flach: 0.7 }); } else teil(i, 'braue', haar, { lagen: 4 }, s < 0).scale.set(1, 1.35, 1.35); brauen.push({ s, b, h: 0, w: 0 }); }
   /* je Gesicht: Höhe innen, Neigung (positiv: innen hoch), Bart tiefer, Schnurrbart höher */
   const MIMIK = { ruhig: !BR ? [0.3, 0.05, 0, 0] : [0.5, os ? 0 : 0.2, 0, 0], zielt: !BR ? [-1.3, -0.24, 0, 0] : [-0.8, -0.08, 0, 0], jubelt: [1.4, !BR ? 0.08 : 0.24, 1.5, 0.5], autsch: [0.9, 0.38, 0.5, 0.2], staunt: [2.0, 0.08, 1.7, 0.5], weint: [0.9, 0.42, 1.1, 0.1] };
   let kiefer = 0, schn = 0;
   function mimik(k, mood, ges, t, seit) {
     const [h, w, ki, sc] = MIMIK[ges], reden = ges === 'jubelt' ? 0.25 * Math.sin(seit * 13) * Math.exp(-seit * 0.4) : 0;
-    for (const b of brauen) { const links = ges === 'zielt' && b.s < 0; b.h += (h + (links ? 1.6 : 0) - b.h) * k; b.w += (w + (links ? 0.12 : 0) - b.w) * k; const y = BY + b.h; b.b.position.set(b.s * BX, y, gesicht(BX + 1, Math.min(y, 9.5)) + (tier ? 0.95 : fr ? 0.35 : 0.9)); b.b.rotation.set(!BR ? -0.12 : 0, b.s * (!BR ? 0.12 : 0.2), -b.s * b.w); }
+    for (const b of brauen) { const links = ges === 'zielt' && b.s < 0; b.h += (h + (links ? 1.6 : 0) - b.h) * k; b.w += (w + (links ? 0.12 : 0) - b.w) * k; const y = BY + b.h; b.b.position.set(b.s * BX, y, gesicht(BX + 1, Math.min(y, 9.5)) + (tier ? 1.1 : fr ? 0.35 : 0.9)); b.b.rotation.set(!BR ? -0.12 : 0, b.s * (!BR ? 0.12 : 0.2), -b.s * b.w); }
     for (const a of augen) { const zu = Math.max(0, Math.min(1, 1 - (a.u - a.oben.rotation.x) / 0.9)); a.a.position.z = a.z0 - RA * (tier ? 0.27 : 0.2) * zu; }      // geschlossene Augen liegen flacher
     kiefer += (ki + reden - kiefer) * k; schn += (sc - schn) * k; if (bart) { bart.position.y = -kiefer; bart.position.z = -kiefer * 0.15; schnauz.position.y = schn; schnauz.rotation.z = Math.sin(t * 0.7) * 0.012 + (ges === 'zielt' ? 0.05 : 0); }
   }

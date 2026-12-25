@@ -83,26 +83,29 @@ export function nachbild(renderer, { RDISC, HDISC, HFOKUS }) {
   const uPI = { value: new THREE.Matrix4() }, uP = { value: new THREE.Matrix4() }, tD = { value: bild.depthTexture }, tB = { value: bild.texture }, uPx = { value: new THREE.Vector2() }, uFok = { value: new THREE.Vector3(150, 300, 12) };
   const LIES = 'varying vec2 vUv; uniform highp sampler2D tD; uniform mat4 uPI;\nvec3 ort(vec2 uv){ vec4 q = uPI * vec4(vec3(uv, texture2D(tD, uv).r) * 2. - 1., 1.); return q.xyz / q.w; }\n';
   const HEIL = 'vec3 heil(vec3 c){ return vec3(c.r > 0. ? min(c.r, 60.) : 0., c.g > 0. ? min(c.g, 60.) : 0., c.b > 0. ? min(c.b, 60.) : 0.); }\n';      // a single broken pixel (not a number) must not spread through the blurs
+  /* Fur is made of thousands of loose hairs, so its depth is different in every picture. Whoever judges by depth would
+     flicker there. Fur therefore leaves alpha 0 in the picture (modell.js), and neither ambient occlusion nor lens look at it. */
+  const GLATT = 'float glatt(vec4 c){ return c.a > 0. ? min(c.a, 1.) : 0.; }\n';
   /* Ambient occlusion: twelve looks into the neighbourhood of every point, within 5 cm. */
-  const mAO = pass({ tD, uPI, uP, uPx }, LIES + `uniform mat4 uP; uniform vec2 uPx;
+  const mAO = pass({ tB, tD, uPI, uP, uPx }, LIES + GLATT + `uniform sampler2D tB; uniform mat4 uP; uniform vec2 uPx;
     void main(){
-      vec3 p = ort(vUv); if (-p.z > 260.) { gl_FragColor = vec4(1.); return; }
+      vec3 p = ort(vUv); float fest = glatt(texture2D(tB, vUv)); if (-p.z > 260. || fest < .05) { gl_FragColor = vec4(1.); return; }
       vec2 e = uPx; vec3 r = ort(vUv + vec2(e.x, 0.)), l = ort(vUv - vec2(e.x, 0.)), o = ort(vUv + vec2(0., e.y)), n = ort(vUv - vec2(0., e.y));
       vec3 dx = abs(r.z - p.z) < abs(l.z - p.z) ? r - p : p - l, dy = abs(o.z - p.z) < abs(n.z - p.z) ? o - p : p - n, N = normalize(cross(dx, dy));
       const float R = 5.; float rad = min(R * uP[1][1] * .5 / -p.z, .16), as = uPx.y / uPx.x;
       ivec2 c = ivec2(gl_FragCoord.xy) & 3; float ph = float((c.x * 5 + c.y * 11 + c.x * c.y * 3) & 15) / 16., sum = 0.;
-      for (int i = 0; i < 12; i++) { float t = (float(i) + .35 + ph * .65) / 12., a = (t * 3. + ph) * 6.28318; vec2 q = vUv + vec2(cos(a) / as, sin(a)) * rad * t; vec3 v = ort(q) - p; float d2 = dot(v, v), f = max(R * R - d2, 0.); sum += f * f * f * max(dot(v, N) - .03 - .0012 * -p.z, 0.) / (d2 + .06); }
-      float k = max(0., 1. - sum * 5.2 / (R * R * R * R * R * R * 12.) * R * .55); gl_FragColor = vec4(vec3(mix(k, 1., smoothstep(200., 260., -p.z))), 1.);
+      for (int i = 0; i < 12; i++) { float t = (float(i) + .35 + ph * .65) / 12., a = (t * 3. + ph) * 6.28318; vec2 q = vUv + vec2(cos(a) / as, sin(a)) * rad * t; vec3 v = ort(q) - p; float d2 = dot(v, v), f = max(R * R - d2, 0.); sum += glatt(texture2D(tB, q)) * f * f * f * max(dot(v, N) - .03 - .0012 * -p.z, 0.) / (d2 + .06); }
+      float k = max(0., 1. - sum * 5.2 / (R * R * R * R * R * R * 12.) * R * .55); gl_FragColor = vec4(vec3(mix(1., k, fest * (1. - smoothstep(200., 260., -p.z)))), 1.);
     }`);
   const mAO2 = pass({ tA: { value: ao.texture }, tD, uPI, uPx }, LIES + `uniform sampler2D tA; uniform vec2 uPx;
     void main(){ float z = ort(vUv).z, s = 0., w = 0.; for (int y = -2; y < 2; y++) for (int x = -2; x < 2; x++) { vec2 q = vUv + (vec2(x, y) + .5) * uPx; float g = exp(-abs(ort(q).z - z) * 1.2) + 1e-3; s += texture2D(tA, q).r * g; w += g; } gl_FragColor = vec4(vec3(s / w), 1.); }`);
   /* The lens is focused on the board. What lies behind the table is drawn as discs of light instead of points. */
-  const mWeich = pass({ tB, tD, uPI, uPx, uFok }, LIES + HEIL + `uniform sampler2D tB; uniform vec2 uPx; uniform vec3 uFok;
+  const mWeich = pass({ tB, tD, uPI, uPx, uFok }, LIES + HEIL + GLATT + `uniform sampler2D tB; uniform vec2 uPx; uniform vec3 uFok;
     float un(vec2 uv){ return uFok.z * smoothstep(uFok.x, uFok.y, -ort(uv).z); }
-    void main(){ float c = un(vUv); vec3 m = min(heil(texture2D(tB, vUv).rgb), 6.); if (c < .4) { gl_FragColor = vec4(m, 0.); return; }
-      vec3 s = m; float w = 1.; float dr = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) * 6.283;
-      for (int i = 1; i < 26; i++) { float r = sqrt(float(i) / 25.) * c, a = float(i) * 2.39996 + dr * .25; vec2 q = vUv + vec2(cos(a), sin(a)) * r * uPx; float g = smoothstep(r - 1., r + 1., un(q) + .5); s += min(heil(texture2D(tB, q).rgb), 6.) * g; w += g; }
-      gl_FragColor = vec4(s / w, clamp(c - .4, 0., 1.)); }`);
+    void main(){ float c = un(vUv); vec4 hier = texture2D(tB, vUv); if (c < .4) { gl_FragColor = vec4(0.); return; }
+      float w = glatt(hier) + .001; vec3 s = min(heil(hier.rgb), 6.) * w; float dr = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584)))) * 6.283;
+      for (int i = 1; i < 26; i++) { float r = sqrt(float(i) / 25.) * c, a = float(i) * 2.39996 + dr * .25; vec2 q = vUv + vec2(cos(a), sin(a)) * r * uPx; float g = smoothstep(r - 1., r + 1., un(q) + .5); vec4 t = texture2D(tB, q); g *= glatt(t); s += min(heil(t.rgb), 6.) * g; w += g; }
+      float k = clamp(c - .4, 0., 1.); gl_FragColor = vec4(s / w * k, k); }`);
   const uQ = { value: null }, uQp = { value: new THREE.Vector2() }, uSchw = { value: 1 };
   const mRunter = pass({ tQ: uQ, uQp, uSchw }, HEIL + `varying vec2 vUv; uniform sampler2D tQ; uniform vec2 uQp; uniform float uSchw; vec3 h(vec2 o){ vec3 c = min(heil(texture2D(tQ, vUv + o * uQp).rgb), 24.); float l = max(c.r, max(c.g, c.b)); return uSchw > 0. ? c * max(l - uSchw, 0.) / (l + 1.) : c; }
     void main(){ gl_FragColor = vec4((h(vec2(0.)) * 4. + h(vec2(-1.)) + h(vec2(1.)) + h(vec2(1., -1.)) + h(vec2(-1., 1.))) / 8., 1.); }`);
@@ -111,8 +114,8 @@ export function nachbild(renderer, { RDISC, HDISC, HFOKUS }) {
   /* The last step also blurs running discs. For every pixel near one: how much of the time the shutter was open did the
      disc cover it? The path is followed on the board itself, so the streak lies flat on the wood, in true perspective. */
   const uVP = { value: new THREE.Matrix4() }, uVPI = { value: new THREE.Matrix4() }, uN = { value: 0 }, uC = { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uW = { value: [0, 1, 2, 3].map(() => new THREE.Vector2()) }, uStufe = { value: 2 };
-  const mEnde = pass({ tB, tA: { value: ao2.texture }, tW: { value: weich.texture }, tG: { value: g1.texture }, uVP, uVPI, uN, uC, uW, uStufe, uZ: { value: 0 } }, HEIL + `varying vec2 vUv; uniform sampler2D tB, tA, tW, tG; uniform mat4 uVP, uVPI; uniform int uN; uniform vec3 uC[4]; uniform vec2 uW[4]; uniform float uStufe, uZ;
-    vec3 roh(vec2 uv){ vec3 c = heil(texture2D(tB, uv).rgb); if (uStufe > 1.5) { float a = texture2D(tA, uv).r; c *= mix(vec3(a) * vec3(1., .93, .86) , vec3(1.), a); vec4 w = texture2D(tW, uv); c = mix(c, w.rgb, w.a); } return c; }
+  const mEnde = pass({ tB, tA: { value: ao2.texture }, tW: { value: weich.texture }, tG: { value: g1.texture }, uVP, uVPI, uN, uC, uW, uStufe, uZ: { value: 0 } }, HEIL + GLATT + `varying vec2 vUv; uniform sampler2D tB, tA, tW, tG; uniform mat4 uVP, uVPI; uniform int uN; uniform vec3 uC[4]; uniform vec2 uW[4]; uniform float uStufe, uZ;
+    vec3 roh(vec2 uv){ vec4 t = texture2D(tB, uv); vec3 c = heil(t.rgb); if (uStufe > 1.5) { float a = texture2D(tA, uv).r; c *= mix(vec3(a) * vec3(1., .93, .86) , vec3(1.), a); vec4 w = texture2D(tW, uv); w *= glatt(t); c = c * (1. - w.a) + w.rgb; } return c; }
     vec2 bei(vec3 p){ vec4 q = uVP * vec4(p, 1.); return q.xy / q.w * .5 + .5; }
     void main(){
       vec3 c = roh(vUv);
@@ -142,7 +145,8 @@ export function nachbild(renderer, { RDISC, HDISC, HFOKUS }) {
     ok: () => !kaputt,
     /* laeufer: discs that move, as [mesh]; each remembers where it was one frame ago. */
     zeichne(scene, cam, dt, laeufer) {
-      if (kaputt) { renderer.setRenderTarget(null); renderer.render(scene, cam); return; }
+      if (kaputt) { scene.traverse((o) => { if (o.material && o.material.userData && o.material.userData.fell) o.material.blendDstAlpha = THREE.OneFactor; }); renderer.setRenderTarget(null);      // straight to the screen fur must stay opaque
+        renderer.render(scene, cam); return; }
       groesse(); renderer.setRenderTarget(bild); renderer.render(scene, cam);
       uP.value.copy(cam.projectionMatrix); uPI.value.copy(cam.projectionMatrixInverse); uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); uVPI.value.copy(uVP.value).invert();
       let n = 0; const schnell = [];

@@ -17,7 +17,8 @@ export function netz(THREE, d, spiegel = false) {
 }
 /* laenge: cm bei Fellwert 1; dichte: Haare je cm; hebe: Abstand der untersten Schale zur Haut; tiefe: Helligkeit am Haaransatz; kamm: wie stark die Haare liegen */
 export function fell(THREE, geo, { lagen = 10, laenge = 2.2, dichte = 2.9, kamm = 0.8, farbe = '#ffffff', glanz = 0.5, hebe = 0, tiefe = 0.66 } = {}) {
-  const mat = new THREE.MeshPhysicalMaterial({ color: farbe, vertexColors: true, roughness: 0.8, sheen: glanz, sheenRoughness: 0.45, sheenColor: new THREE.Color('#ffe2c4'), alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor });      // die Deckung steuert nur die Kantenglättung, das Bild selbst bleibt undurchsichtig
+  const mat = new THREE.MeshPhysicalMaterial({ color: farbe, vertexColors: true, roughness: 0.8, sheen: glanz, sheenRoughness: 0.45, sheenColor: new THREE.Color('#ffe2c4'), alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.ZeroFactor });      // die Deckung steuert nur die Kantenglättung; Alpha 0 im Bild heißt „hier ist Fell“, siehe optik.js
+  mat.userData.fell = true;
   mat.onBeforeCompile = (s) => {
     s.uniforms.uL = { value: laenge }; s.uniforms.uD = { value: dichte }; s.uniforms.uK = { value: kamm }; s.uniforms.uH = { value: hebe }; s.uniforms.uT = { value: tiefe };
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 fell; uniform float uL, uK, uH; varying vec3 vB; varying float vH; varying float vF;`)
@@ -27,9 +28,9 @@ export function fell(THREE, geo, { lagen = 10, laenge = 2.2, dichte = 2.9, kamm 
       float hs(vec3 p) { p = fract(p * .3183099 + vec3(.1, .27, .53)); p *= 17.; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       vec3 q = vB * uD, c = floor(q), e = fract(q) - .5; e += (vec3(hs(c), hs(c + 7.1), hs(c + 3.7)) - .5) * .5; float lg = .45 + .55 * hs(c + 1.3), br = .66 * (1. - vH / lg);
-      float weit = smoothstep(.6, 1.6, 1.4 * min(length(dFdx(q)), length(dFdy(q)))), w = .09 + .3 * weit, deck = vH > lg ? 0. : smoothstep(br + w, br - w, length(e));      // aus der Ferne verschmelzen die Haare
-      deck = mix(deck, .75 * pow(1. - vH, 2.), weit); if (vF < .1) deck = 0.; diffuseColor.a = deck; if (deck < .1) discard;
-      float tief = smoothstep(.0, .35, vF); diffuseColor.rgb *= mix(1., mix(uT, 1.14, pow(vH, .7)), tief) * mix(1., .88 + .24 * hs(c + 5.9), 1. - weit);`);
+      float weit = smoothstep(.6, 1.6, 1.1 * max(length(dFdx(q)), length(dFdy(q)))), w = .09 + .3 * weit, deck = vH > lg ? 0. : smoothstep(br + w, br - w, length(e));      // aus der Ferne verschmelzen die Haare
+      float frei = max(0., 1. - vH); deck = mix(deck, .75 * frei * frei, weit); if (vF < .1) deck = 0.; if (!(deck >= .1)) discard; diffuseColor.a = deck;
+      float tief = smoothstep(.0, .35, vF); diffuseColor.rgb *= mix(1., mix(uT, 1.14, pow(clamp(vH, 0., 1.), .7)), tief) * mix(1., .88 + .24 * hs(c + 5.9), 1. - weit);`);
   };
   mat.customProgramCacheKey = () => 'fell' + lagen;
   const m = new THREE.InstancedMesh(geo, mat, lagen), E = new THREE.Matrix4(); for (let i = 0; i < lagen; i++) m.setMatrixAt(i, E);
