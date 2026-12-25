@@ -382,8 +382,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 #mSets button,#mFigur button{border:2px solid transparent;border-radius:22px 18px 24px 17px;background:none;font:400 15px/1.05 var(--hand)}
 #mSets button{padding:3px 0 4px;min-height:50px}#mSets img{display:block;width:44px;height:32px;margin:0 auto}
 #mSets button[aria-pressed=true],#mFigur button[aria-pressed=true]{border-color:var(--ocker);background:none}
-#mFigur{flex:1;display:flex;gap:6px}
-#mFigur button{flex:1;display:flex;align-items:center;gap:8px;min-height:50px;padding:2px 8px 2px 4px;font-size:20px}
+#mFigur{flex:1;display:flex;flex-wrap:wrap;gap:2px}
+#mFigur button{flex:0 0 calc(25% - 2px);min-width:0;flex-direction:column;justify-content:center;display:flex;align-items:center;gap:1px;min-height:50px;padding:2px 0;font-size:14px}
 #mFigur img{width:44px;height:44px;border-radius:50%;object-fit:cover}
 .links{margin-top:0;gap:0;border-top:1.5px solid var(--line)}.links button{min-height:46px;font-size:19px;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .links button+button{border-left:0}
@@ -435,7 +435,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
   <button class="mZeile" id="mResume" hidden><b>Zurück zur Partie</b></button>
   <div class="mZwei"><button class="mZeile" id="mLocal"><b>Ein Handy</b><small>zu zweit, abwechselnd</small></button><button class="mZeile" id="mSolo"><b>Üben</b><small>allein, ohne Ende</small></button></div>
   <div class="mWahl" id="mFigurZeile"><p class="lbl" id="lblFigur">Ich bin</p>
-    <div id="mFigur" role="group" aria-labelledby="lblFigur"><button type="button" data-w="frida" aria-pressed="true"><img src="frida.jpg" alt="">Frida</button><button type="button" data-w="oskar" aria-pressed="false"><img src="oskar.jpg" alt="">Oskar</button></div></div>
+    <div id="mFigur" role="group" aria-labelledby="lblFigur"><button type="button" data-w="frida" aria-pressed="true"><img src="frida.jpg" alt="">Frida</button><button type="button" data-w="oskar" aria-pressed="false"><img src="oskar.jpg" alt="">Oskar</button><button type="button" data-w="santa" aria-pressed="false"><img src="santa.jpg" alt="">Weihnachtsmann</button><button type="button" data-w="fuchs" aria-pressed="false"><img src="fuchs.jpg" alt="">Fips</button><button type="button" data-w="baer" aria-pressed="false"><img src="baer.jpg" alt="">Bruno</button><button type="button" data-w="hase" aria-pressed="false"><img src="hase.jpg" alt="">Hanni</button><button type="button" data-w="katze" aria-pressed="false"><img src="katze.jpg" alt="">Minka</button><button type="button" data-w="rentier" aria-pressed="false"><img src="rentier.jpg" alt="">Rudi</button></div></div>
   <div class="mWahl"><p class="lbl" id="lblSteine">Steine</p>
     <div id="mSets" role="group" aria-labelledby="lblSteine"></div></div>
   <div class="links"><button id="mTut">Tutorial</button><button id="mHelp">Regeln</button><button id="mHist">Verlauf</button></div>

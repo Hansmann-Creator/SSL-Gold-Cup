@@ -697,9 +697,9 @@ function spawnAim(owner, at) {
   const phi = K.freePhi(world, owner, at || 0, null), q = K.shotPos(owner, phi);
   const d = K.addDisc(world, owner, q.x, q.z);
   d.phi = phi; G.aimDisc = d;
-  addMesh(d, 2.6);
+  const m = addMesh(d, 2.6);
   G.phase = 'aim';
-  snd.place();
+  if (!(M && M.mode === 'online' && owner !== seat && window.__sitz && window.__sitz.legtAuf(d, m, () => snd.place()))) snd.place();      // the figure opposite lays its disc down by hand
   return d;
 }
 function nextDisc() { if (M) return; if (T && T.setup) { const f = T.setup; T.setup = null; f(); } spawnAim(0, G.phi); if (T) T.phi0 = G.aimDisc.phi; if (!G.cued) { G.cued = true; cue('Schnipsen', 0); } }
@@ -990,7 +990,7 @@ function conclude(sum, st) {
   for (const u of sum.line) { const d = byUid(u); if (d) { pop('Raus', 'sad', d.x, d.z); toDitch(d); delay = 0.8; } }
   if (!sum.valid) {
     toast(sum.reason === 'nohit' ? 'Ungültig: kein gegnerischer Stein getroffen. Der Stein kommt vom Brett.' : 'Ungültig: Der Stein muss im 15er-Feld liegen bleiben. Er kommt vom Brett.', 3.6);
-    snd.fail(); delay = 0.9;
+    snd.fail(); delay = 0.9; if (window.__sitz) window.__sitz.ungueltig(sum.s);
   }
   if (n20) { banner(n20 > 1 ? n20 + '× 20!' : '20!'); snd.twenty(1); buzz([14, 40, 14, 40, 30]); confettiFrom(0, 0, 40); delay = 1.3; }
   for (const d of world.discs) {
@@ -1212,7 +1212,7 @@ function loadState(st) {
   if (M.phase === 'play') after(0.3, beginTurn); else showRound();
 }
 const net = {
-  room: null, status: 'off', on: false, cid: '', peers: [], others: [], opp: null, oppAim: 0, pending: null, pendT: 0, since: 0, acc: 0, dev: 0, fresh: true, waiting: false, link: false, code: '', invited: false,
+  room: null, status: 'off', on: false, cid: '', peers: [], others: [], opp: null, oppAim: 0, pending: null, pendT: 0, since: 0, acc: 0, dev: 0, holt: null, fresh: true, waiting: false, link: false, code: '', invited: false,
   async connect() {
     if (this.status !== 'off') return;
     this.status = 'connecting';
@@ -1313,10 +1313,11 @@ const net = {
     const pr = o.presence;
     if (typeof pr.aim === 'number' && Number.isFinite(pr.aim)) {
       this.oppAim = clamp(pr.aim, -C.PHI_MAX, C.PHI_MAX);
-      if (G.phase === 'aim' && G.aimDisc && G.aimDisc.owner !== seat && Math.abs(G.aimDisc.phi - this.oppAim) > 1e-4) setPhi(G.aimDisc, this.oppAim);
+      if (G.phase === 'aim' && G.aimDisc && G.aimDisc.owner !== seat && Math.abs(G.aimDisc.phi - this.oppAim) > 1e-4) G.aimDisc.phiT = this.oppAim;      // tick() slides it there, so the hand on it moves like a hand
     }
     heardReplay(pr.rp); heardExtras(pr);
     this.checkShot();
+    if (this.holt) return;                    // the figure is drawing back for the shot: what came of it is read afterwards
     const st = stOf(o);
     if (!st || st.id !== M.id || st.v <= M.v) return;
     if (st.seats[seat] !== this.cid) return;
@@ -1331,8 +1332,14 @@ const net = {
     if (!M || M.phase !== 'play' || !sh || typeof sh !== 'object' || sh.id !== M.id || sh.v !== M.v || M.turn === seat || G.phase !== 'aim' || !G.aimDisc || G.aimDisc.owner === seat) return;
     if (![sh.x, sh.z, sh.vx, sh.vz, sh.w].every(Number.isFinite)) return;
     if (Math.hypot(sh.vx, sh.vz) > DISC_MAX * 1.05 || Math.abs(sh.w) > 400 || Math.abs(Math.hypot(sh.x, sh.z) - C.R_LINE) > 0.01) return;     // not a shot a finger could make from the line
-    const d = G.aimDisc;
-    d.x = sh.x; d.z = sh.z;
+    if (this.holt) return;
+    const d = G.aimDisc, wait = window.__sitz ? window.__sitz.holtAus(d, sh) : 0;       // the figure opposite draws back first, then the disc goes
+    if (wait > 0) { d.phiT = phiAt(sh, d.owner); this.holt = { d, sh, t: wait }; } else this.shoot(d, sh);
+  },
+  shoot(d, sh) {
+    this.holt = null;
+    if (d !== G.aimDisc || G.phase !== 'aim' || !M || sh.id !== M.id || sh.v !== M.v) return;
+    d.anim = null; d.x = sh.x; d.z = sh.z;
     launch(d, sh.vx, sh.vz, sh.w, true);
   },
   tryAdopt() {
@@ -1342,6 +1349,9 @@ const net = {
     conclude(st.sum, st);
   },
   tick(dt) {
+    const a = G.aimDisc;
+    if (a && a.phiT !== undefined && G.phase === 'aim' && a.owner !== seat) { if (a.phiS === undefined) a.phiS = a.phi; const e = a.phiT - a.phiS, fertig = Math.abs(e) < 2e-4; a.phiS = fertig ? a.phiT : a.phiS + e * (1 - Math.exp(-dt * 11)); setPhi(a, a.phiS); if (fertig) a.phiT = undefined; }
+    if (this.holt && (this.holt.t -= dt) <= 0) this.shoot(this.holt.d, this.holt.sh);
     this.acc += dt;
     if (!this.on) { if (this.acc > 0.5) { this.acc = 0; this.process(); } return; }
     if (this.acc > 0.25) { this.acc = 0; this.process(); if (!M) lobbyUi(); }
@@ -1861,6 +1871,7 @@ if (hot && hot.ready) hot.ready(start); else start();
 window.__szene = { THREE, scene, cam, renderer, stube, nach, ofen, TABLE_Y, RAIL_TOP, R_OUT, discGeo, discMat, shadowGeo, shadowMat, G, cs, view, M: () => M, world: () => world, dirty: () => { shadowFrames = 20; },
   sg, C, settings, saveSettings, farben: () => SETS[curSet < 0 ? 0 : curSet].hud, replay: () => replay,
   K, ROUNDS, net, toScreen, resetView, nameOf, seat: () => seat, hist: () => hist,
+  kopf: () => headPose(cs.sx, cs.el, cs.fw, cs.fx, cs.fz, cs.px, cs.pz), heimKopf: () => headPose(SX0, EL_HOME, FW0, 0, 0),
   heim: (c) => { c.copy(cam, false); const p = headPose(SX0, EL_HOME, FW0, 0, 0); c.position.set(p[0], p[1], p[2]); c.lookAt(p[3], 0, p[4]); c.setViewOffset(view.W, view.H, 0, -view.shift, view.W, view.H); c.updateMatrixWorld(true); } };      // for the figure opposite
 if (TEST) window.__crok = { G, K, C, cs, view, settings, tick, render, toScreen, toBoard, discPx, ptr, setMode, world: () => world, launch, placeCamera, flickVector, snd, DISC_MAX, net, M: () => M, seat: () => seat, packState, validState, startLocal, startSolo, nextRound, startTutorial, T: () => T, addMesh, scoreHud, panBy, replay: () => replay, lastShot: () => lastShot, askReplay, strikeSpeed, hist: () => hist, showHist, finishRound, showRound };
 click('btnSens', () => { $('sensPanel').hidden = !$('sensPanel').hidden; });
